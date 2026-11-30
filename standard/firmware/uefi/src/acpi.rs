@@ -1,12 +1,12 @@
-mod boot_graphics_resource;
-mod extended_system_description;
-mod firmware_control;
-mod fixed_acpi_description;
+mod apic;
+mod bgr;
+mod facp;
+mod facs;
 pub mod generic;
 mod hpet;
-mod multiple_apic_description;
-pub mod root_system_description;
-mod windows_emulated_devices;
+pub mod rsd;
+mod wae;
+mod xsd;
 
 use core::{
     fmt::{self, Debug, Formatter},
@@ -48,12 +48,12 @@ impl Header {
     pub fn table(&self) -> &dyn Table {
         let header: *const Self = self as *const Self;
         match self.signature() {
-            "APIC" => unsafe { &*(header as *const multiple_apic_description::Table) },
-            "BGRT" => unsafe { &*(header as *const boot_graphics_resource::Table) },
-            "FACP" => unsafe { &*(header as *const fixed_acpi_description::Table) },
+            "APIC" => unsafe { &*(header as *const apic::Table) },
+            "BGRT" => unsafe { &*(header as *const bgr::Table) },
+            "FACP" => unsafe { &*(header as *const facp::Table) },
             "HPET" => unsafe { &*(header as *const hpet::Table) },
-            "RSDT" => unsafe { &*(header as *const root_system_description::Table) },
-            "WAET" => unsafe { &*(header as *const windows_emulated_devices::Table) },
+            "RSDT" => unsafe { &*(header as *const rsd::Table) },
+            "WAET" => unsafe { &*(header as *const wae::Table) },
             signature => panic!("Unknown type {:#x?}", signature),
         }
     }
@@ -61,12 +61,12 @@ impl Header {
     pub fn table_mut(&mut self) -> &mut dyn Table {
         let header: *mut Self = self as *mut Self;
         match self.signature() {
-            "APIC" => unsafe { &mut *(header as *mut multiple_apic_description::Table) },
-            "BGRT" => unsafe { &mut *(header as *mut boot_graphics_resource::Table) },
-            "FACP" => unsafe { &mut *(header as *mut fixed_acpi_description::Table) },
+            "APIC" => unsafe { &mut *(header as *mut apic::Table) },
+            "BGRT" => unsafe { &mut *(header as *mut bgr::Table) },
+            "FACP" => unsafe { &mut *(header as *mut facp::Table) },
             "HPET" => unsafe { &mut *(header as *mut hpet::Table) },
-            "RSDT" => unsafe { &mut *(header as *mut root_system_description::Table) },
-            "WAET" => unsafe { &mut *(header as *mut windows_emulated_devices::Table) },
+            "RSDT" => unsafe { &mut *(header as *mut rsd::Table) },
+            "WAET" => unsafe { &mut *(header as *mut wae::Table) },
             signature => panic!("Unknown type {:#x?}", signature),
         }
     }

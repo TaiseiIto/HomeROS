@@ -1,5 +1,5 @@
 use {
-    super::{Header, extended_system_description},
+    super::{Header, xsd},
     crate::{Guid, configuration, guid},
     alloc::vec::Vec,
     core::{
@@ -88,10 +88,9 @@ impl Pointer {
         str::from_utf8(&self.oemid).unwrap()
     }
 
-    fn get_xsdt(&self) -> Option<&extended_system_description::Table> {
-        self.is_extended().then(|| unsafe {
-            &*(self.xsdt() as usize as *const extended_system_description::Table)
-        })
+    fn get_xsdt(&self) -> Option<&xsd::Table> {
+        self.is_extended()
+            .then(|| unsafe { &*(self.xsdt() as usize as *const xsd::Table) })
     }
 
     fn is_extended(&self) -> bool {

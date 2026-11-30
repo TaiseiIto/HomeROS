@@ -1,5 +1,5 @@
 use {
-    super::{Header, firmware_control, generic},
+    super::{Header, facs, generic},
     core::fmt::{Debug, Formatter, Result},
 };
 
@@ -74,7 +74,7 @@ impl Table {
         }
     }
 
-    fn get_firmware_ctrl(&self) -> Option<&firmware_control::Structure> {
+    fn get_firmware_ctrl(&self) -> Option<&facs::Structure> {
         match (
             self.firmware_ctrl() as usize,
             self.x_firmware_ctrl() as usize,
@@ -83,7 +83,7 @@ impl Table {
             (firmware_ctrl, 0) => Some(firmware_ctrl as usize),
             (_, x_firmware_ctrl) => Some(x_firmware_ctrl as usize),
         }
-        .map(|firmware_ctrl| unsafe { &*(firmware_ctrl as *const firmware_control::Structure) })
+        .map(|firmware_ctrl| unsafe { &*(firmware_ctrl as *const facs::Structure) })
     }
 
     fn get_flags(&self) -> Flags {

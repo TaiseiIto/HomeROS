@@ -31,10 +31,8 @@ impl Pointer {
 
     pub fn initialize(&mut self) {
         match self.guid {
-            acpi::root_system_description::Pointer::VERSION1
-            | acpi::root_system_description::Pointer::VERSION2 => {
-                unsafe { &mut *(self.table as *mut acpi::root_system_description::Pointer) }
-                    .initialize()
+            acpi::rsd::Pointer::VERSION1 | acpi::rsd::Pointer::VERSION2 => {
+                unsafe { &mut *(self.table as *mut acpi::rsd::Pointer) }.initialize()
             }
             _ => {}
         }
@@ -42,9 +40,8 @@ impl Pointer {
 
     pub fn table(&self) -> &dyn Table {
         match self.guid {
-            acpi::root_system_description::Pointer::VERSION1
-            | acpi::root_system_description::Pointer::VERSION2 => unsafe {
-                &*(self.table as *const acpi::root_system_description::Pointer)
+            acpi::rsd::Pointer::VERSION1 | acpi::rsd::Pointer::VERSION2 => unsafe {
+                &*(self.table as *const acpi::rsd::Pointer)
             },
             debug_image::Table::GUID => unsafe { &*(self.table as *const debug_image::Table) },
             dxe::Table::GUID => unsafe { &*(self.table as *const dxe::Table) },
