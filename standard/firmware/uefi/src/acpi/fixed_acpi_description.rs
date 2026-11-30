@@ -67,6 +67,13 @@ pub struct Table {
 }
 
 impl Table {
+    fn get_dsdt(&self) -> usize {
+        match (self.dsdt() as usize, self.x_dsdt() as usize) {
+            (dsdt, 0) => dsdt,
+            (_, dsdt) => dsdt,
+        }
+    }
+
     fn get_firmware_ctrl(&self) -> Option<&firmware_control::Structure> {
         match (
             self.firmware_ctrl() as usize,
@@ -90,7 +97,7 @@ impl Debug for Table {
             .debug_struct("Table")
             .field("header", &self.header())
             .field("firmware_ctrl", &self.get_firmware_ctrl())
-            .field("dsdt", &self.dsdt())
+            .field("dsdt", &self.get_dsdt())
             .field("reserved0", &self.reserved0())
             .field("preferred_pm_profile", &self.preferred_pm_profile())
             .field("sci_int", &self.sci_int())
@@ -131,7 +138,6 @@ impl Debug for Table {
             .field("reset_value", &self.reset_value())
             .field("arm_boot_arch", &self.arm_boot_arch())
             .field("fadt_minor_vision", &self.fadt_minor_vision())
-            .field("x_dsdt", &self.x_dsdt())
             .field("x_pm1a_evt_blk", &self.x_pm1a_evt_blk())
             .field("x_pm1b_evt_blk", &self.x_pm1b_evt_blk())
             .field("x_pm1a_cnt_blk", &self.x_pm1a_cnt_blk())
