@@ -80,8 +80,8 @@ impl Table {
             self.x_firmware_ctrl() as usize,
         ) {
             (0, 0) => None,
-            (firmware_ctrl, 0) => Some(firmware_ctrl as usize),
-            (_, x_firmware_ctrl) => Some(x_firmware_ctrl as usize),
+            (firmware_ctrl, 0) => Some(firmware_ctrl),
+            (_, x_firmware_ctrl) => Some(x_firmware_ctrl),
         }
         .map(|firmware_ctrl| unsafe { &*(firmware_ctrl as *const facs::Structure) })
     }
