@@ -1,5 +1,6 @@
 mod apic;
 mod bgr;
+mod dsd;
 mod facp;
 mod facs;
 pub mod generic;

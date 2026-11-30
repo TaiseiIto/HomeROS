@@ -1,5 +1,5 @@
 use {
-    super::{Header, facs, generic},
+    super::{Header, dsd, facs, generic},
     core::fmt::{Debug, Formatter, Result},
 };
 
@@ -67,11 +67,12 @@ pub struct Table {
 }
 
 impl Table {
-    fn get_dsdt(&self) -> usize {
-        match (self.dsdt() as usize, self.x_dsdt() as usize) {
+    fn get_dsdt(&self) -> &dsd::Table {
+        let dsdt: usize = match (self.dsdt() as usize, self.x_dsdt() as usize) {
             (dsdt, 0) => dsdt,
             (_, dsdt) => dsdt,
-        }
+        };
+        unsafe { &*(dsdt as *const dsd::Table) }
     }
 
     fn get_firmware_ctrl(&self) -> Option<&facs::Structure> {
