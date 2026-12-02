@@ -10,13 +10,14 @@ use {
 
 pub struct Symbol {
     name: Ident,
+    terminal: Option<u8>,
     definition: Component,
 }
 
 impl From<DeriveInput> for Symbol {
     fn from(
         DeriveInput {
-            attrs: _,
+            attrs,
             vis: _,
             ident,
             generics: _,
@@ -25,6 +26,29 @@ impl From<DeriveInput> for Symbol {
     ) -> Self {
         Self {
             name: ident.clone(),
+            terminal: attrs.into_iter().find_map(|attribute| {
+                if let Attribute {
+                    pound_token: _,
+                    style: _,
+                    bracket_token: _,
+                    meta:
+                        Meta::NameValue(MetaNameValue {
+                            path,
+                            eq_token: _,
+                            value:
+                                Expr::Lit(ExprLit {
+                                    attrs: _,
+                                    lit: Lit::Byte(lit_byte),
+                                }),
+                        }),
+                } = attribute
+                    && path.is_ident("terminal")
+                {
+                    Some(lit_byte.value())
+                } else {
+                    None
+                }
+            }),
             definition: match data {
                 Data::Struct(DataStruct {
                     struct_token: _,

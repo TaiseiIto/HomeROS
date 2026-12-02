@@ -42,4 +42,5 @@ enum TermObj {
 /// # References
 /// * [ScopeOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#scopeop)
 #[derive(Symbol)]
+#[terminal = 0x10]
 struct ScopeOp;
