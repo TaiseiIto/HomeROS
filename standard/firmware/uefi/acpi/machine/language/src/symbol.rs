@@ -10,11 +10,42 @@ use {
 
 pub struct Symbol {
     name: Ident,
-    terminal: Option<u8>,
     definition: Component,
 }
 
 impl From<DeriveInput> for Symbol {
+    fn from(derive_input: DeriveInput) -> Self {
+        Self {
+            name: derive_input.ident.clone(),
+            definition: derive_input.into(),
+        }
+    }
+}
+
+impl From<Symbol> for TokenStream {
+    fn from(symbol: Symbol) -> Self {
+        quote! {}
+    }
+}
+
+pub enum Component {
+    Array {
+        unit: Box<Component>,
+        size: Expr,
+    },
+    Box(Box<Component>),
+    Enum(Vec<Component>),
+    Option(Box<Component>),
+    Part(Ident),
+    Terminal(u8),
+    Tuple {
+        name: Option<Ident>,
+        elements: Vec<Component>,
+    },
+    Vec(Box<Component>),
+}
+
+impl From<DeriveInput> for Component {
     fn from(
         DeriveInput {
             attrs,
@@ -24,9 +55,9 @@ impl From<DeriveInput> for Symbol {
             data,
         }: DeriveInput,
     ) -> Self {
-        Self {
-            name: ident.clone(),
-            terminal: attrs.into_iter().find_map(|attribute| {
+        attrs
+            .into_iter()
+            .find_map(|attribute| {
                 if let Attribute {
                     pound_token: _,
                     style: _,
@@ -44,12 +75,12 @@ impl From<DeriveInput> for Symbol {
                 } = attribute
                     && path.is_ident("terminal")
                 {
-                    Some(lit_byte.value())
+                    Some(Self::Terminal(lit_byte.value()))
                 } else {
                     None
                 }
-            }),
-            definition: match data {
+            })
+            .unwrap_or_else(|| match data {
                 Data::Struct(DataStruct {
                     struct_token: _,
                     fields,
@@ -58,50 +89,21 @@ impl From<DeriveInput> for Symbol {
                     Fields::Unnamed(FieldsUnnamed {
                         paren_token: _,
                         unnamed,
-                    }) => Component::Tuple {
+                    }) => Self::Tuple {
                         name: Some(ident.clone()),
                         elements: unnamed.into_iter().map(|field| field.ty.into()).collect(),
                     },
-                    Fields::Unit => Component::Part(ident),
+                    Fields::Unit => Self::Part(ident),
                     fields => panic!("Unknown fields={:#x?}", fields),
                 },
                 Data::Enum(DataEnum {
                     enum_token: _,
                     brace_token: _,
                     variants,
-                }) => Component::Enum {
-                    name: ident.clone(),
-                    variants: variants.into_iter().map(Into::into).collect(),
-                },
+                }) => Self::Enum(variants.into_iter().map(Into::into).collect()),
                 data => panic!("Unknown data={:#x?}", data),
-            },
-        }
+            })
     }
-}
-
-impl From<Symbol> for TokenStream {
-    fn from(symbol: Symbol) -> Self {
-        quote! {}
-    }
-}
-
-pub enum Component {
-    Array {
-        unit: Box<Component>,
-        size: Expr,
-    },
-    Box(Box<Component>),
-    Enum {
-        name: Ident,
-        variants: Vec<Component>,
-    },
-    Option(Box<Component>),
-    Part(Ident),
-    Tuple {
-        name: Option<Ident>,
-        elements: Vec<Component>,
-    },
-    Vec(Box<Component>),
 }
 
 impl From<Type> for Component {
