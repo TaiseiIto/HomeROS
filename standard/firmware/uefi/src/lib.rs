@@ -1,5 +1,5 @@
 #![no_std]
-#![feature(ascii_char, iter_array_chunks)]
+#![feature(ascii_char)]
 
 extern crate alloc;
 

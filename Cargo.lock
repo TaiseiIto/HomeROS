@@ -9,6 +9,7 @@ dependencies = [
  "hpet",
  "interrupt",
  "io",
+ "language",
  "packed",
  "uuid",
  "uuid_from_str",

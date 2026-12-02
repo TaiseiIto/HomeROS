@@ -10,7 +10,7 @@ use {
 };
 
 pub fn initialize(address: usize) {
-    let mut lock: Guard<OnceCell<&'static mut Registers>> = GLOBAL.0.lock();
+    let lock: Guard<OnceCell<&'static mut Registers>> = GLOBAL.0.lock();
     lock.get().is_none().then(|| {
         lock.set(unsafe { &mut *(address as *mut Registers) })
             .unwrap()

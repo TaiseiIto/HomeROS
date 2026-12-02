@@ -6,12 +6,6 @@ edition = "2024"
 [dependencies.acpi]
 path = "acpi"
 
-[dependencies.hpet]
-path = "../../../device/timer/hpet"
-
-[dependencies.interrupt]
-path = "../../../device/cpu/interrupt"
-
 [dependencies.io]
 path = "../../../tool/macro/io"
 
