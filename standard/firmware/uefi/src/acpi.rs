@@ -5,6 +5,7 @@ mod facp;
 mod facs;
 pub mod generic;
 mod hpet;
+pub mod machine;
 pub mod rsd;
 mod wae;
 mod xsd;
