@@ -73,9 +73,7 @@ pub enum Component {
         size: Expr,
     },
     Box(Box<Component>),
-    Enum {
-        variants: Vec<Component>,
-    },
+    Enum(Vec<Component>),
     Option(Box<Component>),
     Part(Ident),
     Terminal(char),
@@ -122,7 +120,7 @@ impl Component {
                     #value.map(|(symbol, string)| (Box::new(symbol), string))
                 }
             }
-            Self::Enum { variants } => {
+            Self::Enum(variants) => {
                 let variants: Vec<TokenStream> = variants
                     .iter()
                     .map(|variant| {
@@ -267,9 +265,7 @@ impl From<DeriveInput> for Component {
                     enum_token: _,
                     brace_token: _,
                     variants,
-                }) => Self::Enum {
-                    variants: variants.into_iter().map(Into::into).collect(),
-                },
+                }) => Self::Enum(variants.into_iter().map(Into::into).collect()),
                 data => panic!("Unknown data={:#x?}", data),
             })
     }
