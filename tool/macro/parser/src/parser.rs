@@ -10,7 +10,6 @@ use {
 
 pub struct Symbol {
     name: Ident,
-    terminal: Option<char>,
     definition: Component,
 }
 
@@ -26,116 +25,33 @@ impl Symbol {
     }
 
     fn to_char(&self) -> Option<TokenStream> {
-        if let Self {
-            name,
-            terminal: Some(terminal),
-            definition: _,
-        } = self
-        {
-            Some(quote! {
+        let Self { name, definition } = self;
+        definition.terminal().map(|terminal| {
+            quote! {
                 impl From<#name> for char {
                     fn from(_: #name) -> Self {
                         #terminal
                     }
                 }
-            })
-        } else {
-            None
-        }
+            }
+        })
     }
 
     fn parse(&self) -> TokenStream {
-        let value: TokenStream = self.value();
+        let value: TokenStream = self.definition.value();
         quote! {
             pub fn parse(string: &str) -> Option<(Self, &str)> {
                 #value
             }
         }
     }
-
-    fn value(&self) -> TokenStream {
-        let Self {
-            name: _,
-            terminal,
-            definition,
-        } = self;
-        if let Some(terminal) = terminal
-            && let Component::Part(_) = definition
-        {
-            quote! {
-                let mut string: ::core::str::Chars<'_> = string.chars();
-                string
-                    .next()
-                    .and_then(|character| (character == #terminal)
-                        .then_some((Self, string.as_str())))
-            }
-        } else {
-            definition.value()
-        }
-    }
 }
 
 impl From<DeriveInput> for Symbol {
-    fn from(
-        DeriveInput {
-            attrs,
-            vis: _,
-            ident,
-            generics: _,
-            data,
-        }: DeriveInput,
-    ) -> Self {
+    fn from(derive_input: DeriveInput) -> Self {
         Self {
-            name: ident.clone(),
-            terminal: attrs.into_iter().find_map(|attribute| {
-                if let Attribute {
-                    pound_token: _,
-                    style: _,
-                    bracket_token: _,
-                    meta:
-                        Meta::NameValue(MetaNameValue {
-                            path,
-                            eq_token: _,
-                            value:
-                                Expr::Lit(ExprLit {
-                                    attrs: _,
-                                    lit: Lit::Char(lit_char),
-                                }),
-                        }),
-                } = attribute
-                    && path.is_ident("terminal")
-                {
-                    Some(lit_char.value())
-                } else {
-                    None
-                }
-            }),
-            definition: match data {
-                Data::Struct(DataStruct {
-                    struct_token: _,
-                    fields,
-                    semi_token: _,
-                }) => match fields {
-                    Fields::Unnamed(FieldsUnnamed {
-                        paren_token: _,
-                        unnamed,
-                    }) => Component::Tuple {
-                        name: Some(ident.clone()),
-                        elements: unnamed.into_iter().map(|field| field.ty.into()).collect(),
-                    },
-                    Fields::Unit => Component::Part(ident),
-                    fields => panic!("Unknown fields={:#x?}", fields),
-                },
-                Data::Enum(DataEnum {
-                    enum_token: _,
-                    brace_token: _,
-                    variants,
-                }) => Component::Enum {
-                    name: ident.clone(),
-                    variants: variants.into_iter().map(Into::into).collect(),
-                },
-                data => panic!("Unknown data={:#x?}", data),
-            },
+            name: derive_input.ident.clone(),
+            definition: derive_input.into(),
         }
     }
 }
@@ -158,11 +74,11 @@ pub enum Component {
     },
     Box(Box<Component>),
     Enum {
-        name: Ident,
         variants: Vec<Component>,
     },
     Option(Box<Component>),
     Part(Ident),
+    Terminal(char),
     Tuple {
         name: Option<Ident>,
         elements: Vec<Component>,
@@ -171,46 +87,21 @@ pub enum Component {
 }
 
 impl Component {
-    fn ty(&self) -> TokenStream {
-        match self {
-            Self::Array { unit, size } => {
-                let unit: TokenStream = unit.ty();
-                quote! { [#unit; #size] }
-            }
-            Self::Box(component) => {
-                let component: TokenStream = component.ty();
-                quote! { Box<#component> }
-            }
-            Self::Enum { name, variants: _ } => quote! { #name },
-            Self::Option(component) => {
-                let component: TokenStream = component.ty();
-                quote! { Option<#component> }
-            }
-            Self::Part(ty) => quote! { #ty },
-            Self::Tuple { name, elements } => {
-                if let Some(name) = name {
-                    quote! { #name }
-                } else {
-                    let elements: Vec<TokenStream> = elements.iter().map(Component::ty).collect();
-                    quote! { (#(#elements),*) }
-                }
-            }
-            Self::Vec(component) => {
-                let component: TokenStream = component.ty();
-                quote! { Vec<#component> }
-            }
+    fn terminal(&self) -> Option<char> {
+        if let Self::Terminal(character) = self {
+            Some(*character)
+        } else {
+            None
         }
     }
 
     fn value(&self) -> TokenStream {
-        let ty: TokenStream = self.ty();
         match self {
             Self::Array { unit, size } => {
                 let value: TokenStream = unit.value();
-                let unit_type: TokenStream = unit.ty();
                 quote! {
                     {
-                        let mut symbols: Vec<#unit_type> = Vec::new();
+                        let mut symbols = Vec::new();
                         let mut string: &str = string;
                         for _ in 0..#size {
                             if let Some((symbol, remaining_string)) = #value {
@@ -231,7 +122,7 @@ impl Component {
                     #value.map(|(symbol, string)| (Box::new(symbol), string))
                 }
             }
-            Self::Enum { name: _, variants } => {
+            Self::Enum { variants } => {
                 let variants: Vec<TokenStream> = variants
                     .iter()
                     .map(|variant| {
@@ -274,6 +165,13 @@ impl Component {
                 }
             }
             Self::Part(ident) => quote! { #ident::parse(string) },
+            Self::Terminal(character) => quote! {
+                let mut string: ::core::str::Chars<'_> = string.chars();
+                string
+                    .next()
+                    .and_then(|character| (character == #character)
+                        .then_some((Self, string.as_str())))
+            },
             Self::Tuple { name, elements } => {
                 let (lets, symbols): (Vec<TokenStream>, Vec<Ident>) = elements
                     .iter()
@@ -300,7 +198,7 @@ impl Component {
                 let value: TokenStream = component.value();
                 quote! {
                     {
-                        let mut symbols: #ty = Vec::new();
+                        let mut symbols = Vec::new();
                         let mut string = string;
                         while let Some((symbol, remaining_string)) = #value {
                             symbols.push(symbol);
@@ -311,6 +209,69 @@ impl Component {
                 }
             }
         }
+    }
+}
+
+impl From<DeriveInput> for Component {
+    fn from(
+        DeriveInput {
+            attrs,
+            vis: _,
+            ident,
+            generics: _,
+            data,
+        }: DeriveInput,
+    ) -> Self {
+        attrs
+            .into_iter()
+            .find_map(|attribute| {
+                if let Attribute {
+                    pound_token: _,
+                    style: _,
+                    bracket_token: _,
+                    meta:
+                        Meta::NameValue(MetaNameValue {
+                            path,
+                            eq_token: _,
+                            value:
+                                Expr::Lit(ExprLit {
+                                    attrs: _,
+                                    lit: Lit::Char(lit_char),
+                                }),
+                        }),
+                } = attribute
+                    && path.is_ident("terminal")
+                {
+                    Some(Self::Terminal(lit_char.value()))
+                } else {
+                    None
+                }
+            })
+            .unwrap_or_else(|| match data {
+                Data::Struct(DataStruct {
+                    struct_token: _,
+                    fields,
+                    semi_token: _,
+                }) => match fields {
+                    Fields::Unnamed(FieldsUnnamed {
+                        paren_token: _,
+                        unnamed,
+                    }) => Self::Tuple {
+                        name: Some(ident.clone()),
+                        elements: unnamed.into_iter().map(|field| field.ty.into()).collect(),
+                    },
+                    Fields::Unit => Self::Part(ident),
+                    fields => panic!("Unknown fields={:#x?}", fields),
+                },
+                Data::Enum(DataEnum {
+                    enum_token: _,
+                    brace_token: _,
+                    variants,
+                }) => Self::Enum {
+                    variants: variants.into_iter().map(Into::into).collect(),
+                },
+                data => panic!("Unknown data={:#x?}", data),
+            })
     }
 }
 
