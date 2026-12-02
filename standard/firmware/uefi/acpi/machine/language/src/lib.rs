@@ -1,0 +1,14 @@
+mod symbol;
+
+use {
+    symbol::Symbol,
+    syn::{DeriveInput, parse_macro_input},
+};
+
+#[proc_macro_derive(Symbol)]
+pub fn symbol(input: proc_macro::TokenStream) -> proc_macro::TokenStream {
+    let input: DeriveInput = parse_macro_input!(input as DeriveInput);
+    let input: Symbol = input.into();
+    let token_stream: proc_macro2::TokenStream = input.into();
+    token_stream.into()
+}

@@ -22,6 +22,7 @@ members = [
 	"standard/firmware/tfa",
 	"standard/firmware/uefi",
 	"standard/firmware/uefi/acpi",
+	"standard/firmware/uefi/acpi/machine/language",
 	"standard/uuid",
 	"standard/uuid_from_str",
 	"tool/macro/endian",

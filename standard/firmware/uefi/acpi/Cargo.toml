@@ -12,6 +12,9 @@ path = "../../../../device/cpu/interrupt"
 [dependencies.io]
 path = "../../../../tool/macro/io"
 
+[dependencies.language]
+path = "machine/language"
+
 [dependencies.packed]
 path = "../../../../tool/macro/packed"
 
