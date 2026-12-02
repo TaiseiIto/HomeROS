@@ -219,8 +219,6 @@ name = "uefi"
 version = "0.1.0"
 dependencies = [
  "acpi",
- "hpet",
- "interrupt",
  "io",
  "packed",
  "smbios",
