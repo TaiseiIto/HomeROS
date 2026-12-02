@@ -13,6 +13,40 @@ pub struct Symbol {
     definition: Component,
 }
 
+impl Symbol {
+    fn implement(&self) -> TokenStream {
+        let name: &Ident = &self.name;
+        let parse: TokenStream = self.parse();
+        quote! {
+            impl #name {
+                #parse
+            }
+        }
+    }
+
+    fn to_u8(&self) -> Option<TokenStream> {
+        let Self { name, definition } = self;
+        definition.terminal().map(|terminal| {
+            quote! {
+                impl From<#name> for u8 {
+                    fn from(_: #name) -> Self {
+                        #terminal
+                    }
+                }
+            }
+        })
+    }
+
+    fn parse(&self) -> TokenStream {
+        let value: TokenStream = self.definition.value();
+        quote! {
+            fn parse(bytes: &[u8]) -> Option<(Self, &[u8])> {
+                #value
+            }
+        }
+    }
+}
+
 impl From<DeriveInput> for Symbol {
     fn from(derive_input: DeriveInput) -> Self {
         Self {
@@ -24,7 +58,12 @@ impl From<DeriveInput> for Symbol {
 
 impl From<Symbol> for TokenStream {
     fn from(symbol: Symbol) -> Self {
-        quote! {}
+        let implement: TokenStream = symbol.implement();
+        let to_u8: Option<TokenStream> = symbol.to_u8();
+        quote! {
+            #implement
+            #to_u8
+        }
     }
 }
 
@@ -43,6 +82,131 @@ pub enum Component {
         elements: Vec<Component>,
     },
     Vec(Box<Component>),
+}
+
+impl Component {
+    fn terminal(&self) -> Option<u8> {
+        if let Self::Terminal(byte) = self {
+            Some(*byte)
+        } else {
+            None
+        }
+    }
+
+    fn value(&self) -> TokenStream {
+        match self {
+            Self::Array { unit, size } => {
+                let value: TokenStream = unit.value();
+                quote! {
+                    {
+                        let mut symbols = Vec::new();
+                        let mut bytes: &[u8] = bytes;
+                        for _ in 0..#size {
+                            if let Some((symbol, remaining_bytes)) = #value {
+                                symbols.push(symbol);
+                                bytes = remaining_bytes;
+                            }
+                        }
+                        symbols
+                            .try_into()
+                            .ok()
+                            .map(|symbols| (symbols, bytes))
+                    }
+                }
+            }
+            Self::Box(component) => {
+                let value: TokenStream = component.value();
+                quote! {
+                    #value.map(|(symbol, bytes)| (Box::new(symbol), bytes))
+                }
+            }
+            Self::Enum(variants) => {
+                let variants: Vec<TokenStream> = variants
+                    .iter()
+                    .map(|variant| {
+                        if let Self::Tuple { name, elements } = variant {
+                            let (lets, symbols): (Vec<TokenStream>, Vec<Ident>) = elements
+                                .iter()
+                                .enumerate()
+                                .map(|(index, element)| {
+                                    let symbol: Ident =
+                                        Ident::new(&format!("symbol{}", index), Span::call_site());
+                                    let element_value: TokenStream = element.value();
+                                    let let_statement: TokenStream = quote! {
+                                        let Some((#symbol, bytes)) = #element_value
+                                    };
+                                    (let_statement, symbol)
+                                })
+                                .unzip();
+                            quote! {
+                                if #(#lets)&&* {
+                                    Some((Self::#name(#(#symbols),*), bytes))
+                                }
+                            }
+                        } else {
+                            panic!();
+                        }
+                    })
+                    .collect();
+                quote! {
+                    #(#variants)else* else { None }
+                }
+            }
+            Self::Option(component) => {
+                let value: TokenStream = component.value();
+                quote! {
+                    Some(if let Some((symbol, bytes)) = #value {
+                        (Some(symbol), bytes)
+                    } else {
+                        (None, bytes)
+                    })
+                }
+            }
+            Self::Part(ident) => quote! { #ident::parse(bytes) },
+            Self::Terminal(character) => quote! {
+                bytes
+                    .split_first()
+                    .and_then(|(byte, remaining_bytes)| (*byte == #character)
+                        .then_some((Self, remaining_bytes)))
+            },
+            Self::Tuple { name, elements } => {
+                let (lets, symbols): (Vec<TokenStream>, Vec<Ident>) = elements
+                    .iter()
+                    .enumerate()
+                    .map(|(index, element)| {
+                        let symbol: Ident =
+                            Ident::new(&format!("symbol{}", index), Span::call_site());
+                        let element_value: TokenStream = element.value();
+                        let let_statement: TokenStream = quote! {
+                            let Some((#symbol, bytes)) = #element_value
+                        };
+                        (let_statement, symbol)
+                    })
+                    .unzip();
+                quote! {
+                    if #(#lets)&&* {
+                        Some((#name(#(#symbols),*), bytes))
+                    } else {
+                        None
+                    }
+                }
+            }
+            Self::Vec(component) => {
+                let value: TokenStream = component.value();
+                quote! {
+                    {
+                        let mut symbols = Vec::new();
+                        let mut bytes = bytes;
+                        while let Some((symbol, remaining_bytes)) = #value {
+                            symbols.push(symbol);
+                            bytes = remaining_bytes;
+                        }
+                        Some((symbols, bytes))
+                    }
+                }
+            }
+        }
+    }
 }
 
 impl From<DeriveInput> for Component {
