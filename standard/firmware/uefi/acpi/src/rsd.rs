@@ -1,6 +1,5 @@
 use {
     super::{Header, xsd},
-    crate::{Guid, configuration, guid},
     alloc::vec::Vec,
     core::{
         fmt::{self, Debug, Formatter},
@@ -8,6 +7,8 @@ use {
         num::Wrapping,
         slice::from_raw_parts,
     },
+    uuid::Uuid,
+    uuid_from_str::uuid,
 };
 
 /// # References
@@ -29,8 +30,8 @@ pub struct Pointer {
 impl Pointer {
     /// # References
     /// * [Finding the RSDP on UEFI Enabled Systems](https://uefi.org/htmlspecs/ACPI_Spec_6_4_html/05_ACPI_Software_Programming_Model/ACPI_Software_Programming_Model.html#finding-the-rsdp-on-uefi-enabled-systems)
-    pub const VERSION1: Guid = guid!("eb9d2d30-2d88-11d3-9a16-0090273fc14d");
-    pub const VERSION2: Guid = guid!("8868e871-e4f1-11d3-bc22-0080c73c8881");
+    pub const VERSION1: Uuid = uuid!("eb9d2d30-2d88-11d3-9a16-0090273fc14d");
+    pub const VERSION2: Uuid = uuid!("8868e871-e4f1-11d3-bc22-0080c73c8881");
 
     pub fn initialize(&mut self) {
         self.get_rsdt_mut().initialize();
@@ -111,8 +112,6 @@ impl Debug for Pointer {
             .finish()
     }
 }
-
-impl configuration::Table for Pointer {}
 
 /// # References
 /// * [Root System Description TAble (RSDT)](https://uefi.org/htmlspecs/ACPI_Spec_6_4_html/05_ACPI_Software_Programming_Model/ACPI_Software_Programming_Model.html#root-system-description-table-rsdt)

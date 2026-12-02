@@ -1,0 +1,23 @@
+[package]
+name = "acpi"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies.hpet]
+path = "../../../../device/timer/hpet"
+
+[dependencies.interrupt]
+path = "../../../../device/cpu/interrupt"
+
+[dependencies.io]
+path = "../../../../tool/macro/io"
+
+[dependencies.packed]
+path = "../../../../tool/macro/packed"
+
+[dependencies.uuid]
+path = "../../../uuid"
+
+[dependencies.uuid_from_str]
+path = "../../../uuid_from_str"
+

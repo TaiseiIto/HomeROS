@@ -3,7 +3,6 @@
 
 extern crate alloc;
 
-mod acpi;
 mod configuration;
 mod pi;
 mod protocol;

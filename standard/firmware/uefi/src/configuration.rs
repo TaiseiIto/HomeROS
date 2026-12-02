@@ -4,7 +4,7 @@ mod memory;
 
 use {
     crate::{
-        Guid, Void, acpi, guid,
+        Guid, Void, guid,
         pi::{dxe, hob},
     },
     core::fmt::{self, Debug, Formatter},
@@ -69,5 +69,6 @@ impl Debug for Pointer {
 
 pub trait Table: Debug {}
 
+impl Table for acpi::rsd::Pointer {}
 impl Table for smbios::EntryPoint32 {}
 impl Table for smbios::EntryPoint64 {}

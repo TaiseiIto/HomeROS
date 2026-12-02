@@ -3,6 +3,18 @@
 version = 4
 
 [[package]]
+name = "acpi"
+version = "0.1.0"
+dependencies = [
+ "hpet",
+ "interrupt",
+ "io",
+ "packed",
+ "uuid",
+ "uuid_from_str",
+]
+
+[[package]]
 name = "allocator"
 version = "0.1.0"
 dependencies = [
@@ -196,6 +208,7 @@ dependencies = [
 name = "uefi"
 version = "0.1.0"
 dependencies = [
+ "acpi",
  "hpet",
  "interrupt",
  "io",

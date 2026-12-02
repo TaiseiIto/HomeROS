@@ -1,3 +1,8 @@
+#![feature(iter_array_chunks)]
+#![no_std]
+
+extern crate alloc;
+
 mod apic;
 mod bgr;
 mod dsd;
