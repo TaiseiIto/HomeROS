@@ -19,7 +19,7 @@ impl From<&[u8]> for TermList {
 /// * [ByteData](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#bytedata)
 #[derive(Debug, Symbol)]
 #[value(..)]
-struct ByteData;
+struct ByteData(u8);
 
 /// # DefScope
 /// # References

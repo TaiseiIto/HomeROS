@@ -143,11 +143,16 @@ impl Component {
             }
             Self::Part(ident) => quote! { #ident::parse(bytes) },
             Self::Terminal(values) => {
+                let result: TokenStream = match values.len() {
+                    0 => panic!(),
+                    1 => quote! { Self },
+                    2.. => quote! { Self(*byte) },
+                };
                 let values: Vec<u8> = values.iter().copied().collect();
                 quote! {
                     bytes
                         .split_first()
-                        .and_then(|(byte, remaining_bytes)| matches!(byte, #(#values)|*).then_some((Self, remaining_bytes)))
+                        .and_then(|(byte, remaining_bytes)| matches!(byte, #(#values)|*).then_some((#result, remaining_bytes)))
                 }
             }
             Self::Tuple { name, elements } => {
