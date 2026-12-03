@@ -43,6 +43,15 @@ enum Object {
     NameSpaceModifierObj(NameSpaceModifierObj),
 }
 
+/// # PkgLeadByte
+/// # References
+/// * [PkgLeadByte](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#pkgleadbyte)
+#[io::register]
+struct PkgLeadByte {
+    length: [bool; 6],
+    byte_data_count: [bool; 2],
+}
+
 /// # TermObj
 /// # References
 /// * [TermObj](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#termobj)
