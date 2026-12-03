@@ -52,6 +52,14 @@ struct PkgLeadByte {
     byte_data_count: [bool; 2],
 }
 
+impl PkgLeadByte {
+    fn parse(bytes: &[u8]) -> Option<(Self, &[u8])> {
+        bytes
+            .split_first()
+            .map(|(byte, remaining_bytes)| (PkgLeadByteRaw(*byte).into(), remaining_bytes))
+    }
+}
+
 /// # TermObj
 /// # References
 /// * [TermObj](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#termobj)
