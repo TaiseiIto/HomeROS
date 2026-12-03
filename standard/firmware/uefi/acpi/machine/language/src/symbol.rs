@@ -220,7 +220,7 @@ impl From<DeriveInput> for Component {
                             },
                         ),
                 } = attribute
-                    && path.is_ident("terminal")
+                    && path.is_ident("value")
                     && let Ok(expr) = meta_list.parse_args()
                 {
                     match expr {
