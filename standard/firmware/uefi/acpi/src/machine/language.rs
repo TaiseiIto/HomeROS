@@ -14,6 +14,13 @@ impl From<&[u8]> for TermList {
     }
 }
 
+/// # ByteData
+/// # References
+/// * [ByteData](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#bytedata)
+#[derive(Debug, Symbol)]
+#[terminal(..)]
+struct ByteData;
+
 /// # DefScope
 /// # References
 /// * [DefScope](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defscope)
@@ -48,5 +55,5 @@ enum TermObj {
 /// # References
 /// * [ScopeOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#scopeop)
 #[derive(Debug, Symbol)]
-#[terminal = 0x10]
+#[terminal(0x10)]
 struct ScopeOp;

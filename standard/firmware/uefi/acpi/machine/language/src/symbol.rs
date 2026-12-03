@@ -1,10 +1,12 @@
 use {
     proc_macro2::{Span, TokenStream},
     quote::quote,
+    std::collections::HashSet,
     syn::{
         AngleBracketedGenericArguments, Attribute, Data, DataEnum, DataStruct, DeriveInput, Expr,
-        ExprLit, Fields, FieldsUnnamed, GenericArgument, Ident, Lit, Meta, MetaNameValue, Path,
-        PathArguments, PathSegment, Type, TypeArray, TypePath, TypeTuple, Variant,
+        ExprLit, ExprRange, Fields, FieldsUnnamed, GenericArgument, Ident, Lit, Meta, MetaList,
+        Path, PathArguments, PathSegment, RangeLimits, Type, TypeArray, TypePath, TypeTuple,
+        Variant,
     },
 };
 
@@ -22,19 +24,6 @@ impl Symbol {
                 #parse
             }
         }
-    }
-
-    fn to_u8(&self) -> Option<TokenStream> {
-        let Self { name, definition } = self;
-        definition.terminal().map(|terminal| {
-            quote! {
-                impl From<#name> for u8 {
-                    fn from(_: #name) -> Self {
-                        #terminal
-                    }
-                }
-            }
-        })
     }
 
     fn parse(&self) -> TokenStream {
@@ -59,10 +48,8 @@ impl From<DeriveInput> for Symbol {
 impl From<Symbol> for TokenStream {
     fn from(symbol: Symbol) -> Self {
         let implement: TokenStream = symbol.implement();
-        let to_u8: Option<TokenStream> = symbol.to_u8();
         quote! {
             #implement
-            #to_u8
         }
     }
 }
@@ -76,7 +63,7 @@ pub enum Component {
     Enum(Vec<Component>),
     Option(Box<Component>),
     Part(Ident),
-    Terminal(u8),
+    Terminal(HashSet<u8>),
     Tuple {
         name: Option<Ident>,
         elements: Vec<Component>,
@@ -85,14 +72,6 @@ pub enum Component {
 }
 
 impl Component {
-    fn terminal(&self) -> Option<u8> {
-        if let Self::Terminal(byte) = self {
-            Some(*byte)
-        } else {
-            None
-        }
-    }
-
     fn value(&self) -> TokenStream {
         match self {
             Self::Array { unit, size } => {
@@ -163,12 +142,14 @@ impl Component {
                 }
             }
             Self::Part(ident) => quote! { #ident::parse(bytes) },
-            Self::Terminal(character) => quote! {
-                bytes
-                    .split_first()
-                    .and_then(|(byte, remaining_bytes)| (*byte == #character)
-                        .then_some((Self, remaining_bytes)))
-            },
+            Self::Terminal(values) => {
+                let values: Vec<u8> = values.iter().copied().collect();
+                quote! {
+                    bytes
+                        .split_first()
+                        .and_then(|(byte, remaining_bytes)| matches!(byte, #(#values)|*).then_some((Self, remaining_bytes)))
+                }
+            }
             Self::Tuple { name, elements } => {
                 let (lets, symbols): (Vec<TokenStream>, Vec<Ident>) = elements
                     .iter()
@@ -231,19 +212,62 @@ impl From<DeriveInput> for Component {
                     style: _,
                     bracket_token: _,
                     meta:
-                        Meta::NameValue(MetaNameValue {
-                            path,
-                            eq_token: _,
-                            value:
-                                Expr::Lit(ExprLit {
-                                    attrs: _,
-                                    lit: Lit::Int(lit_int),
-                                }),
-                        }),
+                        Meta::List(
+                            ref meta_list @ MetaList {
+                                ref path,
+                                delimiter: _,
+                                tokens: _,
+                            },
+                        ),
                 } = attribute
                     && path.is_ident("terminal")
+                    && let Ok(expr) = meta_list.parse_args()
                 {
-                    Some(Self::Terminal(lit_int.base10_parse().unwrap()))
+                    match expr {
+                        Expr::Lit(ExprLit {
+                            attrs: _,
+                            lit: Lit::Int(ref lit_int),
+                        }) => Some(Self::Terminal(HashSet::from([lit_int
+                            .base10_parse()
+                            .unwrap()]))),
+                        Expr::Range(ExprRange {
+                            attrs: _,
+                            start,
+                            limits,
+                            end,
+                        }) => Some(Self::Terminal(
+                            (0x00..=0xff)
+                                .filter(|value| {
+                                    start.as_ref().is_none_or(|start| {
+                                        if let Expr::Lit(ExprLit {
+                                            attrs: _,
+                                            lit: Lit::Int(ref lit_int),
+                                        }) = **start
+                                        {
+                                            lit_int.base10_parse::<u8>().unwrap() <= *value
+                                        } else {
+                                            panic!("Unknown start {:#x?}", start)
+                                        }
+                                    }) && end.as_ref().is_none_or(|end| {
+                                        if let Expr::Lit(ExprLit {
+                                            attrs: _,
+                                            lit: Lit::Int(ref lit_int),
+                                        }) = **end
+                                        {
+                                            let end: u8 = lit_int.base10_parse().unwrap();
+                                            match limits {
+                                                RangeLimits::HalfOpen(_) => *value < end,
+                                                RangeLimits::Closed(_) => *value <= end,
+                                            }
+                                        } else {
+                                            panic!("Unknown end {:#x?}", end)
+                                        }
+                                    })
+                                })
+                                .collect(),
+                        )),
+                        _ => None,
+                    }
                 } else {
                     None
                 }
