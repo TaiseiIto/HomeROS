@@ -53,10 +53,33 @@ struct PkgLeadByte {
 }
 
 impl PkgLeadByte {
+    fn byte_data_count(&self) -> usize {
+        self.read_byte_data_count_shift() as usize
+    }
+
     fn parse(bytes: &[u8]) -> Option<(Self, &[u8])> {
         bytes
             .split_first()
             .map(|(byte, remaining_bytes)| (PkgLeadByteRaw(*byte).into(), remaining_bytes))
+    }
+}
+
+/// # PkgLength
+/// # References
+/// * [PkgLength](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#pkglength)
+struct PkgLength(PkgLeadByte, Vec<ByteData>);
+
+impl PkgLength {
+    fn parse(bytes: &[u8]) -> Option<(Self, &[u8])> {
+        let (pkg_lead_byte, mut remaining_bytes): (PkgLeadByte, &[u8]) =
+            PkgLeadByte::parse(bytes).unwrap();
+        let mut lengths: Vec<ByteData> = Vec::default();
+        for _ in (0..pkg_lead_byte.byte_data_count()) {
+            let (length, bytes) = ByteData::parse(remaining_bytes).unwrap();
+            lengths.push(length);
+            remaining_bytes = bytes;
+        }
+        Some((Self(pkg_lead_byte, lengths), remaining_bytes))
     }
 }
 
