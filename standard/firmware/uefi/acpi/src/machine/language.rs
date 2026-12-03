@@ -1,6 +1,10 @@
 //! [ACPI Machine Language (AML) Specification](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#acpi-machine-language-aml-specification)
 
-use {alloc::vec::Vec, language::Symbol};
+use {
+    alloc::vec::Vec,
+    core::fmt::{Debug, Formatter, Result},
+    language::Symbol,
+};
 
 /// # TermList
 /// # References
@@ -25,7 +29,7 @@ struct ByteData(u8);
 /// # References
 /// * [DefScope](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defscope)
 #[derive(Debug, Symbol)]
-struct DefScope(ScopeOp);
+struct DefScope(ScopeOp, PkgLength);
 
 /// # NameSpaceModifierObj
 /// # References
@@ -70,16 +74,37 @@ impl PkgLeadByte {
 struct PkgLength(PkgLeadByte, Vec<ByteData>);
 
 impl PkgLength {
+    fn length(&self) -> usize {
+        let Self(pkg_lead_byte, lengths) = self;
+        lengths
+            .iter()
+            .rev()
+            .map(|ByteData(byte)| *byte as usize)
+            .fold(0, |length, byte| (length << u8::BITS) + byte)
+            << 4 + pkg_lead_byte.read_length_shift() as usize
+    }
+
     fn parse(bytes: &[u8]) -> Option<(Self, &[u8])> {
         let (pkg_lead_byte, mut remaining_bytes): (PkgLeadByte, &[u8]) =
             PkgLeadByte::parse(bytes).unwrap();
         let mut lengths: Vec<ByteData> = Vec::default();
-        for _ in (0..pkg_lead_byte.byte_data_count()) {
+        for _ in 0..pkg_lead_byte.byte_data_count() {
             let (length, bytes) = ByteData::parse(remaining_bytes).unwrap();
             lengths.push(length);
             remaining_bytes = bytes;
         }
-        Some((Self(pkg_lead_byte, lengths), remaining_bytes))
+        let pkg_length: Self = Self(pkg_lead_byte, lengths);
+        let length: usize = pkg_length.length();
+        Some((pkg_length, &remaining_bytes[..length]))
+    }
+}
+
+impl Debug for PkgLength {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        formatter
+            .debug_tuple("PkgLength")
+            .field(&self.length())
+            .finish()
     }
 }
 
