@@ -248,28 +248,33 @@ impl From<DeriveInput> for Component {
                             (0x00..=0xff)
                                 .filter(|value| {
                                     start.as_ref().is_none_or(|start| {
-                                        if let Expr::Lit(ExprLit {
-                                            attrs: _,
-                                            lit: Lit::Int(ref lit_int),
-                                        }) = **start
-                                        {
-                                            lit_int.base10_parse::<u8>().unwrap() <= *value
-                                        } else {
-                                            panic!("Unknown start {:#x?}", start)
-                                        }
+                                        let start: u8 = match **start {
+                                            Expr::Lit(ExprLit {
+                                                attrs: _,
+                                                lit: Lit::Int(ref lit_int),
+                                            }) => lit_int.base10_parse::<u8>().unwrap(),
+                                            Expr::Lit(ExprLit {
+                                                attrs: _,
+                                                lit: Lit::Char(ref lit_char),
+                                            }) => lit_char.value() as u8,
+                                            _ => panic!(),
+                                        };
+                                        start <= *value
                                     }) && end.as_ref().is_none_or(|end| {
-                                        if let Expr::Lit(ExprLit {
-                                            attrs: _,
-                                            lit: Lit::Int(ref lit_int),
-                                        }) = **end
-                                        {
-                                            let end: u8 = lit_int.base10_parse().unwrap();
-                                            match limits {
-                                                RangeLimits::HalfOpen(_) => *value < end,
-                                                RangeLimits::Closed(_) => *value <= end,
-                                            }
-                                        } else {
-                                            panic!("Unknown end {:#x?}", end)
+                                        let end: u8 = match **end {
+                                            Expr::Lit(ExprLit {
+                                                attrs: _,
+                                                lit: Lit::Int(ref lit_int),
+                                            }) => lit_int.base10_parse().unwrap(),
+                                            Expr::Lit(ExprLit {
+                                                attrs: _,
+                                                lit: Lit::Char(ref lit_char),
+                                            }) => lit_char.value() as u8,
+                                            _ => panic!(),
+                                        };
+                                        match limits {
+                                            RangeLimits::HalfOpen(_) => *value < end,
+                                            RangeLimits::Closed(_) => *value <= end,
                                         }
                                     })
                                 })

@@ -29,6 +29,32 @@ struct ByteData(u8);
 struct DefScope(ScopeOp, PkgLength, NameString);
 
 /// # References
+/// * [LeadNameChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#leadnamechar)
+#[derive(Debug, Symbol)]
+enum LeadNameChar {
+    Uppercase(Uppercase),
+    Underscore(Underscore),
+}
+
+/// # References
+/// * [NamePath](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#namepath)
+#[derive(Debug, Symbol)]
+enum NamePath {
+    NameSeg(NameSeg),
+    // DualNamePath(DualNamePath),
+    // MultiNamePath(MultiNamePath),
+    // NullName(NullName),
+}
+
+/// # References
+/// * [NameSeg](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#nameseg)
+#[derive(Debug, Symbol)]
+struct NameSeg(
+    LeadNameChar,
+    // [NameChar; 3],
+);
+
+/// # References
 /// * [NameSpaceModifierObj](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#namespacemodifierobj)
 #[derive(Debug, Symbol)]
 enum NameSpaceModifierObj {
@@ -39,8 +65,8 @@ enum NameSpaceModifierObj {
 /// * [NameString](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#namestring)
 #[derive(Debug, Symbol)]
 enum NameString {
-    Absolute(RootChar),
-    Relative(PrefixPath),
+    Absolute(RootChar, NamePath),
+    Relative(PrefixPath, NamePath),
 }
 
 /// # References
@@ -136,3 +162,11 @@ enum TermObj {
 #[derive(Debug, Symbol)]
 #[value(0x10)]
 struct ScopeOp;
+
+#[derive(Debug, Symbol)]
+#[value('_')]
+struct Underscore;
+
+#[derive(Debug, Symbol)]
+#[value('A'..='Z')]
+struct Uppercase(u8);
