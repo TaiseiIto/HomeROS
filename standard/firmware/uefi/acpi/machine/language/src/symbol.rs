@@ -249,27 +249,25 @@ impl From<DeriveInput> for Component {
                                 .filter(|value| {
                                     start.as_ref().is_none_or(|start| {
                                         let start: u8 = match **start {
-                                            Expr::Lit(ExprLit {
-                                                attrs: _,
-                                                lit: Lit::Int(ref lit_int),
-                                            }) => lit_int.base10_parse::<u8>().unwrap(),
-                                            Expr::Lit(ExprLit {
-                                                attrs: _,
-                                                lit: Lit::Char(ref lit_char),
-                                            }) => lit_char.value() as u8,
+                                            Expr::Lit(ExprLit { attrs: _, ref lit }) => match lit {
+                                                Lit::Char(lit_char) => lit_char.value() as u8,
+                                                Lit::Int(lit_int) => {
+                                                    lit_int.base10_parse::<u8>().unwrap()
+                                                }
+                                                _ => panic!(),
+                                            },
                                             _ => panic!(),
                                         };
                                         start <= *value
                                     }) && end.as_ref().is_none_or(|end| {
                                         let end: u8 = match **end {
-                                            Expr::Lit(ExprLit {
-                                                attrs: _,
-                                                lit: Lit::Int(ref lit_int),
-                                            }) => lit_int.base10_parse().unwrap(),
-                                            Expr::Lit(ExprLit {
-                                                attrs: _,
-                                                lit: Lit::Char(ref lit_char),
-                                            }) => lit_char.value() as u8,
+                                            Expr::Lit(ExprLit { attrs: _, ref lit }) => match lit {
+                                                Lit::Char(lit_char) => lit_char.value() as u8,
+                                                Lit::Int(lit_int) => {
+                                                    lit_int.base10_parse().unwrap()
+                                                }
+                                                _ => panic!(),
+                                            },
                                             _ => panic!(),
                                         };
                                         match limits {
