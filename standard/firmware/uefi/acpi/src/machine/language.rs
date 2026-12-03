@@ -5,19 +5,25 @@ use {alloc::vec::Vec, language::Symbol};
 /// # TermList
 /// # References
 /// * [TermList](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#termlist)
-#[derive(Symbol)]
+#[derive(Debug, Symbol)]
 pub struct TermList(Vec<TermObj>);
+
+impl From<&[u8]> for TermList {
+    fn from(term_list: &[u8]) -> Self {
+        Self::parse(term_list).unwrap().0
+    }
+}
 
 /// # DefScope
 /// # References
 /// * [DefScope](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defscope)
-#[derive(Symbol)]
+#[derive(Debug, Symbol)]
 struct DefScope(ScopeOp);
 
 /// # NameSpaceModifierObj
 /// # References
 /// * [NameSpaceModifierObj](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#namespacemodifierobj)
-#[derive(Symbol)]
+#[derive(Debug, Symbol)]
 enum NameSpaceModifierObj {
     DefScope(DefScope),
 }
@@ -25,7 +31,7 @@ enum NameSpaceModifierObj {
 /// # Object
 /// # References
 /// * [Object](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#object)
-#[derive(Symbol)]
+#[derive(Debug, Symbol)]
 enum Object {
     NameSpaceModifierObj(NameSpaceModifierObj),
 }
@@ -33,7 +39,7 @@ enum Object {
 /// # TermObj
 /// # References
 /// * [TermObj](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#termobj)
-#[derive(Symbol)]
+#[derive(Debug, Symbol)]
 enum TermObj {
     Object(Object),
 }
@@ -41,6 +47,6 @@ enum TermObj {
 /// # ScopeOp
 /// # References
 /// * [ScopeOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#scopeop)
-#[derive(Symbol)]
+#[derive(Debug, Symbol)]
 #[terminal = 0x10]
 struct ScopeOp;

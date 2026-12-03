@@ -1,5 +1,6 @@
 use {
     super::Header,
+    crate::machine::language::TermList,
     core::{
         fmt::{Debug, Formatter, Result},
         marker::PhantomData,
@@ -18,11 +19,11 @@ pub struct Table {
 }
 
 impl Table {
-    fn get_definition_block(&self) -> &[u8] {
+    fn get_definition_block(&self) -> TermList {
         let definition_block: *const u8 =
             &self.definition_block as *const PhantomData<u8> as *const u8;
         let length: usize = self.header.length() - offset_of!(Self, definition_block);
-        unsafe { from_raw_parts(definition_block, length) }
+        unsafe { from_raw_parts(definition_block, length) }.into()
     }
 }
 

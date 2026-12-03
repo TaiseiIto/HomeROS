@@ -197,9 +197,13 @@ impl Component {
                     {
                         let mut symbols = Vec::new();
                         let mut bytes = bytes;
-                        while let Some((symbol, remaining_bytes)) = #value {
-                            symbols.push(symbol);
-                            bytes = remaining_bytes;
+                        while !bytes.is_empty() {
+                            if let Some((symbol, remaining_bytes)) = #value {
+                                symbols.push(symbol);
+                                bytes = remaining_bytes;
+                            } else {
+                                panic!("bytes = {:#x?}", bytes);
+                            }
                         }
                         Some((symbols, bytes))
                     }
