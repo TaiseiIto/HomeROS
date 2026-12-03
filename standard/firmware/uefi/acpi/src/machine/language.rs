@@ -6,7 +6,6 @@ use {
     language::Symbol,
 };
 
-/// # TermList
 /// # References
 /// * [TermList](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#termlist)
 #[derive(Debug, Symbol)]
@@ -18,20 +17,17 @@ impl From<&[u8]> for TermList {
     }
 }
 
-/// # ByteData
 /// # References
 /// * [ByteData](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#bytedata)
 #[derive(Debug, Symbol)]
 #[value(..)]
 struct ByteData(u8);
 
-/// # DefScope
 /// # References
 /// * [DefScope](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defscope)
 #[derive(Debug, Symbol)]
-struct DefScope(ScopeOp, PkgLength);
+struct DefScope(ScopeOp, PkgLength, NameString);
 
-/// # NameSpaceModifierObj
 /// # References
 /// * [NameSpaceModifierObj](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#namespacemodifierobj)
 #[derive(Debug, Symbol)]
@@ -39,7 +35,14 @@ enum NameSpaceModifierObj {
     DefScope(DefScope),
 }
 
-/// # Object
+/// # References
+/// * [NameString](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#namestring)
+#[derive(Debug, Symbol)]
+enum NameString {
+    Absolute(RootChar),
+    Relative(PrefixPath),
+}
+
 /// # References
 /// * [Object](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#object)
 #[derive(Debug, Symbol)]
@@ -47,7 +50,12 @@ enum Object {
     NameSpaceModifierObj(NameSpaceModifierObj),
 }
 
-/// # PkgLeadByte
+/// # References
+/// * [ParentPrefixChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#parentprefixchar)
+#[derive(Debug, Symbol)]
+#[value('^')]
+struct ParentPrefixChar;
+
 /// # References
 /// * [PkgLeadByte](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#pkgleadbyte)
 #[io::register]
@@ -68,7 +76,6 @@ impl PkgLeadByte {
     }
 }
 
-/// # PkgLength
 /// # References
 /// * [PkgLength](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#pkglength)
 struct PkgLength(PkgLeadByte, Vec<ByteData>);
@@ -93,9 +100,7 @@ impl PkgLength {
             lengths.push(length);
             remaining_bytes = bytes;
         }
-        let pkg_length: Self = Self(pkg_lead_byte, lengths);
-        let length: usize = pkg_length.length();
-        Some((pkg_length, &remaining_bytes[..length]))
+        Some((Self(pkg_lead_byte, lengths), remaining_bytes))
     }
 }
 
@@ -108,7 +113,17 @@ impl Debug for PkgLength {
     }
 }
 
-/// # TermObj
+/// # References
+/// * [PrefixPath](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#prefixpath)
+#[derive(Debug, Symbol)]
+struct PrefixPath(Vec<ParentPrefixChar>);
+
+/// # References
+/// * [RootChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#rootchar)
+#[derive(Debug, Symbol)]
+#[value('\\')]
+struct RootChar;
+
 /// # References
 /// * [TermObj](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#termobj)
 #[derive(Debug, Symbol)]
@@ -116,7 +131,6 @@ enum TermObj {
     Object(Object),
 }
 
-/// # ScopeOp
 /// # References
 /// * [ScopeOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#scopeop)
 #[derive(Debug, Symbol)]

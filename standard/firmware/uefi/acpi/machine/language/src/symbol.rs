@@ -231,6 +231,10 @@ impl From<DeriveInput> for Component {
                     match expr {
                         Expr::Lit(ExprLit {
                             attrs: _,
+                            lit: Lit::Char(ref lit_char),
+                        }) => Some(Self::Terminal(HashSet::from([lit_char.value() as u8]))),
+                        Expr::Lit(ExprLit {
+                            attrs: _,
                             lit: Lit::Int(ref lit_int),
                         }) => Some(Self::Terminal(HashSet::from([lit_int
                             .base10_parse()
