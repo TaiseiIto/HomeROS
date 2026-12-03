@@ -237,13 +237,13 @@ impl From<DeriveInput> for Component {
                             value:
                                 Expr::Lit(ExprLit {
                                     attrs: _,
-                                    lit: Lit::Byte(lit_byte),
+                                    lit: Lit::Int(lit_int),
                                 }),
                         }),
                 } = attribute
                     && path.is_ident("terminal")
                 {
-                    Some(Self::Terminal(lit_byte.value()))
+                    Some(Self::Terminal(lit_int.base10_parse().unwrap()))
                 } else {
                     None
                 }
