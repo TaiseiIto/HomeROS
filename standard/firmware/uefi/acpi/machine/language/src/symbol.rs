@@ -63,7 +63,10 @@ pub enum Component {
     Enum(Vec<Component>),
     Option(Box<Component>),
     Part(Ident),
-    Terminal(HashSet<u8>),
+    Terminal {
+        inner: Option<Ident>,
+        values: HashSet<u8>,
+    },
     Tuple {
         name: Option<Ident>,
         elements: Vec<Component>,
@@ -142,11 +145,13 @@ impl Component {
                 }
             }
             Self::Part(ident) => quote! { #ident::parse(bytes) },
-            Self::Terminal(values) => {
-                let result: TokenStream = match values.len() {
-                    0 => panic!(),
-                    1 => quote! { Self },
-                    2.. => quote! { Self(*byte) },
+            Self::Terminal { inner, values } => {
+                let inner: Option<String> = inner.as_ref().map(ToString::to_string);
+                let result: TokenStream = match inner.as_ref().map(|inner| inner.as_str()) {
+                    None => quote! { Self },
+                    Some("u8") => quote! { Self(*byte) },
+                    Some("char") => quote! { Self(*byte as char) },
+                    _ => panic!(),
                 };
                 let values: Vec<u8> = values.iter().copied().collect();
                 quote! {
@@ -232,19 +237,17 @@ impl From<DeriveInput> for Component {
                         Expr::Lit(ExprLit {
                             attrs: _,
                             lit: Lit::Char(ref lit_char),
-                        }) => Some(Self::Terminal(HashSet::from([lit_char.value() as u8]))),
+                        }) => Some(HashSet::from([lit_char.value() as u8])),
                         Expr::Lit(ExprLit {
                             attrs: _,
                             lit: Lit::Int(ref lit_int),
-                        }) => Some(Self::Terminal(HashSet::from([lit_int
-                            .base10_parse()
-                            .unwrap()]))),
+                        }) => Some(HashSet::from([lit_int.base10_parse().unwrap()])),
                         Expr::Range(ExprRange {
                             attrs: _,
                             start,
                             limits,
                             end,
-                        }) => Some(Self::Terminal(
+                        }) => Some(
                             (0x00..=0xff)
                                 .filter(|value| {
                                     start.as_ref().is_none_or(|start| {
@@ -277,12 +280,37 @@ impl From<DeriveInput> for Component {
                                     })
                                 })
                                 .collect(),
-                        )),
+                        ),
                         _ => None,
                     }
                 } else {
                     None
                 }
+            })
+            .map(|values| {
+                let inner: Option<Ident> = match &data {
+                    Data::Struct(DataStruct {
+                        struct_token: _,
+                        fields,
+                        semi_token: _,
+                    }) => match fields {
+                        Fields::Unnamed(FieldsUnnamed {
+                            paren_token: _,
+                            unnamed,
+                        }) => match unnamed.iter().next().unwrap().ty {
+                            Type::Path(TypePath {
+                                attrs: _,
+                                qself: _,
+                                ref path,
+                            }) => Some(path.get_ident().unwrap().clone()),
+                            _ => panic!(),
+                        },
+                        Fields::Unit => None,
+                        _ => panic!(),
+                    },
+                    _ => panic!(),
+                };
+                Self::Terminal { inner, values }
             })
             .unwrap_or_else(|| match data {
                 Data::Struct(DataStruct {
@@ -298,14 +326,14 @@ impl From<DeriveInput> for Component {
                         elements: unnamed.into_iter().map(|field| field.ty.into()).collect(),
                     },
                     Fields::Unit => Self::Part(ident),
-                    fields => panic!("Unknown fields={:#x?}", fields),
+                    _ => panic!(),
                 },
                 Data::Enum(DataEnum {
                     enum_token: _,
                     brace_token: _,
                     variants,
                 }) => Self::Enum(variants.into_iter().map(Into::into).collect()),
-                data => panic!("Unknown data={:#x?}", data),
+                _ => panic!(),
             })
     }
 }

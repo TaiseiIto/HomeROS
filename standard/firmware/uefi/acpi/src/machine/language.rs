@@ -169,4 +169,4 @@ struct Underscore;
 
 #[derive(Debug, Symbol)]
 #[value('A'..='Z')]
-struct Uppercase(u8);
+struct Uppercase(char);
