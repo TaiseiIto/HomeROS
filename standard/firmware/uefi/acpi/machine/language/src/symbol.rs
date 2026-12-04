@@ -214,127 +214,121 @@ impl From<DeriveInput> for Component {
             data,
         }: DeriveInput,
     ) -> Self {
-        attrs
-            .into_iter()
-            .find_map(|attribute| {
-                if let Attribute {
-                    pound_token: _,
-                    style: _,
-                    bracket_token: _,
-                    meta:
-                        Meta::List(
-                            ref meta_list @ MetaList {
-                                ref path,
-                                delimiter: _,
-                                tokens: _,
-                            },
-                        ),
-                } = attribute
-                    && path.is_ident("value")
-                    && let Ok(expr) = meta_list.parse_args()
-                {
-                    match expr {
-                        Expr::Lit(ExprLit {
-                            attrs: _,
-                            lit: Lit::Char(ref lit_char),
-                        }) => Some(HashSet::from([lit_char.value() as u8])),
-                        Expr::Lit(ExprLit {
-                            attrs: _,
-                            lit: Lit::Int(ref lit_int),
-                        }) => Some(HashSet::from([lit_int.base10_parse().unwrap()])),
-                        Expr::Range(ExprRange {
-                            attrs: _,
-                            start,
-                            limits,
-                            end,
-                        }) => Some(
-                            (0x00..=0xff)
-                                .filter(|value| {
-                                    start.as_ref().is_none_or(|start| {
-                                        let start: u8 = match **start {
-                                            Expr::Lit(ExprLit { attrs: _, ref lit }) => match lit {
-                                                Lit::Char(lit_char) => lit_char.value() as u8,
-                                                Lit::Int(lit_int) => {
-                                                    lit_int.base10_parse::<u8>().unwrap()
-                                                }
-                                                _ => panic!(),
-                                            },
+        let values: Option<HashSet<u8>> = attrs.into_iter().find_map(|attribute| {
+            if let Attribute {
+                pound_token: _,
+                style: _,
+                bracket_token: _,
+                meta:
+                    Meta::List(
+                        ref meta_list @ MetaList {
+                            ref path,
+                            delimiter: _,
+                            tokens: _,
+                        },
+                    ),
+            } = attribute
+                && path.is_ident("value")
+                && let Ok(expr) = meta_list.parse_args()
+            {
+                match expr {
+                    Expr::Lit(ExprLit {
+                        attrs: _,
+                        lit: Lit::Char(ref lit_char),
+                    }) => Some(HashSet::from([lit_char.value() as u8])),
+                    Expr::Lit(ExprLit {
+                        attrs: _,
+                        lit: Lit::Int(ref lit_int),
+                    }) => Some(HashSet::from([lit_int.base10_parse().unwrap()])),
+                    Expr::Range(ExprRange {
+                        attrs: _,
+                        start,
+                        limits,
+                        end,
+                    }) => Some(
+                        (0x00..=0xff)
+                            .filter(|value| {
+                                start.as_ref().is_none_or(|start| {
+                                    let start: u8 = match **start {
+                                        Expr::Lit(ExprLit { attrs: _, ref lit }) => match lit {
+                                            Lit::Char(lit_char) => lit_char.value() as u8,
+                                            Lit::Int(lit_int) => {
+                                                lit_int.base10_parse::<u8>().unwrap()
+                                            }
                                             _ => panic!(),
-                                        };
-                                        start <= *value
-                                    }) && end.as_ref().is_none_or(|end| {
-                                        let end: u8 = match **end {
-                                            Expr::Lit(ExprLit { attrs: _, ref lit }) => match lit {
-                                                Lit::Char(lit_char) => lit_char.value() as u8,
-                                                Lit::Int(lit_int) => {
-                                                    lit_int.base10_parse().unwrap()
-                                                }
-                                                _ => panic!(),
-                                            },
+                                        },
+                                        _ => panic!(),
+                                    };
+                                    start <= *value
+                                }) && end.as_ref().is_none_or(|end| {
+                                    let end: u8 = match **end {
+                                        Expr::Lit(ExprLit { attrs: _, ref lit }) => match lit {
+                                            Lit::Char(lit_char) => lit_char.value() as u8,
+                                            Lit::Int(lit_int) => lit_int.base10_parse().unwrap(),
                                             _ => panic!(),
-                                        };
-                                        match limits {
-                                            RangeLimits::HalfOpen(_) => *value < end,
-                                            RangeLimits::Closed(_) => *value <= end,
-                                        }
-                                    })
+                                        },
+                                        _ => panic!(),
+                                    };
+                                    match limits {
+                                        RangeLimits::HalfOpen(_) => *value < end,
+                                        RangeLimits::Closed(_) => *value <= end,
+                                    }
                                 })
-                                .collect(),
-                        ),
-                        _ => None,
-                    }
-                } else {
-                    None
+                            })
+                            .collect(),
+                    ),
+                    _ => None,
                 }
-            })
-            .map(|values| {
-                let inner: Option<Ident> = match &data {
-                    Data::Struct(DataStruct {
-                        struct_token: _,
-                        fields,
-                        semi_token: _,
-                    }) => match fields {
-                        Fields::Unnamed(FieldsUnnamed {
-                            paren_token: _,
-                            unnamed,
-                        }) => match unnamed.iter().next().unwrap().ty {
+            } else {
+                None
+            }
+        });
+        match data {
+            Data::Struct(DataStruct {
+                struct_token: _,
+                fields,
+                semi_token: _,
+            }) => match fields {
+                Fields::Unnamed(FieldsUnnamed {
+                    paren_token: _,
+                    unnamed,
+                }) => {
+                    if let Some(values) = values {
+                        let inner: Option<Ident> = match unnamed.iter().next().unwrap().ty {
                             Type::Path(TypePath {
                                 attrs: _,
                                 qself: _,
                                 ref path,
                             }) => Some(path.get_ident().unwrap().clone()),
                             _ => panic!(),
-                        },
-                        Fields::Unit => None,
-                        _ => panic!(),
-                    },
-                    _ => panic!(),
-                };
-                Self::Terminal { inner, values }
-            })
-            .unwrap_or_else(|| match data {
-                Data::Struct(DataStruct {
-                    struct_token: _,
-                    fields,
-                    semi_token: _,
-                }) => match fields {
-                    Fields::Unnamed(FieldsUnnamed {
-                        paren_token: _,
-                        unnamed,
-                    }) => Self::Tuple {
-                        name: Some(ident.clone()),
-                        elements: unnamed.into_iter().map(|field| field.ty.into()).collect(),
-                    },
-                    Fields::Unit => Self::Part(ident),
-                    _ => panic!(),
-                },
-                Data::Enum(DataEnum {
-                    enum_token: _,
-                    brace_token: _,
-                    variants,
-                }) => Self::Enum(variants.into_iter().map(Into::into).collect()),
+                        };
+                        Self::Terminal { inner, values }
+                    } else {
+                        Self::Tuple {
+                            name: Some(ident.clone()),
+                            elements: unnamed.into_iter().map(|field| field.ty.into()).collect(),
+                        }
+                    }
+                }
+                Fields::Unit => {
+                    if let Some(values) = values {
+                        Self::Terminal {
+                            inner: None,
+                            values,
+                        }
+                    } else {
+                        Self::Part(ident)
+                    }
+                }
                 _ => panic!(),
-            })
+            },
+            Data::Enum(DataEnum {
+                enum_token: _,
+                brace_token: _,
+                variants,
+            }) => Self::Enum(variants.into_iter().map(Into::into).collect()),
+            _ => panic!(),
+        }
     }
 }
 
