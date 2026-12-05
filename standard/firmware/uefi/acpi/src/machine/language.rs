@@ -54,6 +54,40 @@ enum LeadNameChar {
 }
 
 /// # References
+/// * [MultiNamePath](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#multinamepath)
+#[derive(Debug)]
+struct MultiNamePath(MultiNamePrefix, SegCount, Vec<NameSeg>);
+
+impl MultiNamePath {
+    fn parse(bytes: &[u8], read_all: bool) -> Option<(Self, &[u8])> {
+        if let Some((multi_name_prefix, bytes)) = MultiNamePrefix::parse(bytes, false)
+            && let Some((seg_count @ SegCount(ByteData(number_of_name_segments)), bytes)) =
+                SegCount::parse(bytes, false)
+        {
+            let mut name_segments: Vec<NameSeg> = Vec::default();
+            let mut bytes: &[u8] = bytes;
+            for _ in 0..number_of_name_segments {
+                let (name_segment, remaining_bytes) = NameSeg::parse(bytes, false).unwrap();
+                name_segments.push(name_segment);
+                bytes = remaining_bytes;
+            }
+            Some((
+                MultiNamePath(multi_name_prefix, seg_count, name_segments),
+                bytes,
+            ))
+        } else {
+            None
+        }
+    }
+}
+
+/// # References
+/// * [MultiNamePrefix](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#multinameprefix)
+#[derive(Debug, Symbol)]
+#[value(0x2f)]
+struct MultiNamePrefix;
+
+/// # References
 /// * [NameChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#namechar)
 #[derive(Debug, Symbol)]
 enum NameChar {
@@ -67,7 +101,7 @@ enum NameChar {
 enum NamePath {
     NameSeg(NameSeg),
     DualNamePath(DualNamePath),
-    // MultiNamePath(MultiNamePath),
+    MultiNamePath(MultiNamePath),
     NullName(NullName),
 }
 
@@ -177,6 +211,11 @@ struct PrefixPath(Vec<ParentPrefixChar>);
 #[derive(Debug, Symbol)]
 #[value('\\')]
 struct RootChar;
+
+/// # References
+/// * [SegCount](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#segcount)
+#[derive(Debug, Symbol)]
+struct SegCount(ByteData);
 
 /// # References
 /// * [TermObj](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#termobj)
