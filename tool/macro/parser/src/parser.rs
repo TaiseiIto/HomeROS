@@ -197,7 +197,7 @@ impl Component {
                 quote! {
                     {
                         let mut symbols = Vec::new();
-                        let mut string = string;
+                        let mut string: &str = string;
                         while let Some((symbol, remaining_string)) = #value {
                             symbols.push(symbol);
                             string = remaining_string;

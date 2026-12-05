@@ -187,15 +187,15 @@ impl Component {
                 quote! {
                     {
                         let mut symbols = Vec::new();
-                        let mut bytes = bytes;
-                        while !bytes.is_empty() {
-                            if let Some((symbol, remaining_bytes)) = #value {
-                                symbols.push(symbol);
-                                bytes = remaining_bytes;
-                            } else {
-                                panic!("bytes = {:#x?}", bytes);
-                            }
+                        let mut bytes: &[u8] = bytes;
+                        while let Some((symbol, remaining_bytes)) = {
+                            let read_all: bool = false;
+                            #value
+                        } {
+                            symbols.push(symbol);
+                            bytes = remaining_bytes;
                         }
+                        assert!(!read_all || bytes.is_empty(), "bytes = {:#x?}", bytes);
                         Some((symbols, bytes))
                     }
                 }
