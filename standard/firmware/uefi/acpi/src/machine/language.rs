@@ -25,8 +25,25 @@ struct ByteData(u8);
 
 /// # References
 /// * [DefScope](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defscope)
-#[derive(Debug, Symbol)]
+#[derive(Debug)]
 struct DefScope(ScopeOp, PkgLength, NameString, TermList);
+
+impl DefScope {
+    fn parse(bytes: &[u8], read_all: bool) -> Option<(Self, &[u8])> {
+        if let Some((symbol0, bytes)) = ScopeOp::parse(bytes, read_all)
+            && let Some((symbol1, bytes, remaining_bytes)) = PkgLength::parse(bytes, read_all)
+            && let Some((symbol2, bytes)) = NameString::parse(bytes, read_all)
+            && let Some((symbol3, bytes)) = TermList::parse(bytes, true)
+        {
+            Some((
+                DefScope(symbol0, symbol1, symbol2, symbol3),
+                remaining_bytes,
+            ))
+        } else {
+            None
+        }
+    }
+}
 
 /// # References
 /// * [DigitChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#digitchar)
@@ -169,7 +186,12 @@ impl PkgLeadByte {
 struct PkgLength(PkgLeadByte, Vec<ByteData>);
 
 impl PkgLength {
-    fn length(&self) -> usize {
+    fn my_length(&self) -> usize {
+        let Self(_, option_bytes) = self;
+        1 + option_bytes.len()
+    }
+
+    fn package_length(&self) -> usize {
         let Self(pkg_lead_byte, lengths) = self;
         lengths
             .iter()
@@ -179,7 +201,7 @@ impl PkgLength {
             << 4 + pkg_lead_byte.read_length_shift() as usize
     }
 
-    fn parse(bytes: &[u8], read_all: bool) -> Option<(Self, &[u8])> {
+    fn parse(bytes: &[u8], read_all: bool) -> Option<(Self, &[u8], &[u8])> {
         let (pkg_lead_byte, mut remaining_bytes): (PkgLeadByte, &[u8]) =
             PkgLeadByte::parse(bytes, false).unwrap();
         let mut lengths: Vec<ByteData> = Vec::default();
@@ -188,7 +210,10 @@ impl PkgLength {
             lengths.push(length);
             remaining_bytes = bytes;
         }
-        Some((Self(pkg_lead_byte, lengths), remaining_bytes))
+        let pkg_length: Self = Self(pkg_lead_byte, lengths);
+        let (package_bytes, remaining_bytes): (&[u8], &[u8]) =
+            remaining_bytes.split_at(pkg_length.package_length() - pkg_length.my_length());
+        Some((pkg_length, package_bytes, remaining_bytes))
     }
 }
 
@@ -196,7 +221,7 @@ impl Debug for PkgLength {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
         formatter
             .debug_tuple("PkgLength")
-            .field(&self.length())
+            .field(&self.package_length())
             .finish()
     }
 }
