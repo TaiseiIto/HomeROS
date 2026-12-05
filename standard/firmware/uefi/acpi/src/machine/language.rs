@@ -26,7 +26,7 @@ struct ByteData(u8);
 /// # References
 /// * [DefScope](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defscope)
 #[derive(Debug, Symbol)]
-struct DefScope(ScopeOp, PkgLength, NameString);
+struct DefScope(ScopeOp, PkgLength, NameString, TermList);
 
 /// # References
 /// * [DigitChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#digitchar)
