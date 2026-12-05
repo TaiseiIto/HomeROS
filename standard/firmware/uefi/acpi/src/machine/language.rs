@@ -13,7 +13,7 @@ pub struct TermList(Vec<TermObj>);
 
 impl From<&[u8]> for TermList {
     fn from(term_list: &[u8]) -> Self {
-        Self::parse(term_list).unwrap().0
+        Self::parse(term_list, true).unwrap().0
     }
 }
 
@@ -95,7 +95,7 @@ impl PkgLeadByte {
         self.read_byte_data_count_shift() as usize
     }
 
-    fn parse(bytes: &[u8]) -> Option<(Self, &[u8])> {
+    fn parse(bytes: &[u8], read_all: bool) -> Option<(Self, &[u8])> {
         bytes
             .split_first()
             .map(|(byte, remaining_bytes)| (PkgLeadByteRaw(*byte).into(), remaining_bytes))
@@ -117,12 +117,12 @@ impl PkgLength {
             << 4 + pkg_lead_byte.read_length_shift() as usize
     }
 
-    fn parse(bytes: &[u8]) -> Option<(Self, &[u8])> {
+    fn parse(bytes: &[u8], read_all: bool) -> Option<(Self, &[u8])> {
         let (pkg_lead_byte, mut remaining_bytes): (PkgLeadByte, &[u8]) =
-            PkgLeadByte::parse(bytes).unwrap();
+            PkgLeadByte::parse(bytes, false).unwrap();
         let mut lengths: Vec<ByteData> = Vec::default();
         for _ in 0..pkg_lead_byte.byte_data_count() {
-            let (length, bytes) = ByteData::parse(remaining_bytes).unwrap();
+            let (length, bytes) = ByteData::parse(remaining_bytes, false).unwrap();
             lengths.push(length);
             remaining_bytes = bytes;
         }
