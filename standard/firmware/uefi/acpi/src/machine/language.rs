@@ -193,12 +193,13 @@ impl PkgLength {
 
     fn package_length(&self) -> usize {
         let Self(pkg_lead_byte, lengths) = self;
-        lengths
+        (lengths
             .iter()
             .rev()
             .map(|ByteData(byte)| *byte as usize)
             .fold(0, |length, byte| (length << u8::BITS) + byte)
-            << 4 + pkg_lead_byte.read_length_shift() as usize
+            << 4)
+            + pkg_lead_byte.read_length_shift() as usize
     }
 
     fn parse(bytes: &[u8], read_all: bool) -> Option<(Self, &[u8], &[u8])> {
