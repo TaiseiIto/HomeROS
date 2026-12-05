@@ -29,6 +29,23 @@ struct ByteData(u8);
 struct DefScope(ScopeOp, PkgLength, NameString);
 
 /// # References
+/// * [DigitChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#digitchar)
+#[derive(Debug, Symbol)]
+#[value('0'..='9')]
+struct DigitChar(char);
+
+/// # References
+/// * [DualNamePath](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#dualnamepath)
+#[derive(Debug, Symbol)]
+struct DualNamePath(DualNamePrefix, [NameSeg; 2]);
+
+/// # References
+/// * [DualNamePrefix](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#dualnameprefix)
+#[derive(Debug, Symbol)]
+#[value(0x2e)]
+struct DualNamePrefix;
+
+/// # References
 /// * [LeadNameChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#leadnamechar)
 #[derive(Debug, Symbol)]
 enum LeadNameChar {
@@ -37,22 +54,27 @@ enum LeadNameChar {
 }
 
 /// # References
+/// * [NameChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#namechar)
+#[derive(Debug, Symbol)]
+enum NameChar {
+    DigitChar(DigitChar),
+    LeadNameChar(LeadNameChar),
+}
+
+/// # References
 /// * [NamePath](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#namepath)
 #[derive(Debug, Symbol)]
 enum NamePath {
     NameSeg(NameSeg),
-    // DualNamePath(DualNamePath),
+    DualNamePath(DualNamePath),
     // MultiNamePath(MultiNamePath),
-    // NullName(NullName),
+    NullName(NullName),
 }
 
 /// # References
 /// * [NameSeg](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#nameseg)
 #[derive(Debug, Symbol)]
-struct NameSeg(
-    LeadNameChar,
-    // [NameChar; 3],
-);
+struct NameSeg(LeadNameChar, [NameChar; 3]);
 
 /// # References
 /// * [NameSpaceModifierObj](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#namespacemodifierobj)
@@ -68,6 +90,12 @@ enum NameString {
     Absolute(RootChar, NamePath),
     Relative(PrefixPath, NamePath),
 }
+
+/// # References
+/// * [NullName](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#nullname)
+#[derive(Debug, Symbol)]
+#[value(0x00)]
+struct NullName;
 
 /// # References
 /// * [Object](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#object)
