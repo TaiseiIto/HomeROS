@@ -24,6 +24,11 @@ impl From<&[u8]> for TermList {
 struct ByteData(u8);
 
 /// # References
+/// * [DefOpRegion](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defopregion)
+#[derive(Debug, Symbol)]
+struct DefOpRegion(OpRegionOp, NameString);
+
+/// # References
 /// * [DefScope](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defscope)
 #[derive(Debug, Symbol)]
 struct DefScope(ScopeOp, PkgLength, NameString, TermList);
@@ -44,6 +49,12 @@ struct DualNamePath(DualNamePrefix, [NameSeg; 2]);
 #[derive(Debug, Symbol)]
 #[value(0x2e)]
 struct DualNamePrefix;
+
+/// # References
+/// * [ExtOpPrefix](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#extopprefix)
+#[derive(Debug, Symbol)]
+#[value(0x5b)]
+struct ExtOpPrefix;
 
 /// # References
 /// * [LeadNameChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#leadnamechar)
@@ -126,6 +137,13 @@ enum NameString {
 }
 
 /// # References
+/// * [NamedObj](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#namedobj)
+#[derive(Debug, Symbol)]
+enum NamedObj {
+    DefOpRegion(DefOpRegion),
+}
+
+/// # References
 /// * [NullName](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#nullname)
 #[derive(Debug, Symbol)]
 #[value(0x00)]
@@ -136,7 +154,19 @@ struct NullName;
 #[derive(Debug, Symbol)]
 enum Object {
     NameSpaceModifierObj(NameSpaceModifierObj),
+    NamedObj(NamedObj),
 }
+
+/// # References
+/// * [OpRegionOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#opregionop)
+#[derive(Debug, Symbol)]
+struct OpRegionOp(ExtOpPrefix, OpRegionOpSuffix);
+
+/// # References
+/// * [OpRegionOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#opregionop)
+#[derive(Debug, Symbol)]
+#[value(0x80)]
+struct OpRegionOpSuffix;
 
 /// # References
 /// * [ParentPrefixChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#parentprefixchar)
