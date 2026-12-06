@@ -334,6 +334,11 @@ struct DefLGreater(LGreaterOp, [Operand; 2]);
 struct DefLLess(LLessOp, [Operand; 2]);
 
 /// # References
+/// * [DefLNot](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#deflnot)
+#[derive(Debug, Symbol)]
+struct DefLNot(LNotOp, Operand);
+
+/// # References
 /// * [DefMid](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defmid)
 #[derive(Debug, Symbol)]
 struct DefMid(MidOp, MidObj, [TermArg; 2], Target);
@@ -432,7 +437,7 @@ enum ExpressionOpcode {
     DefLGreater(DefLGreater),
     DefLLess(DefLLess),
     DefMid(DefMid),
-    // DefLNot(DefLNot),
+    DefLNot(DefLNot),
     // DefLoadTable(DefLoadTable),
     // DefLOr(DefLOr),
     // DefMatch(DefMatch),
@@ -530,6 +535,12 @@ struct LGreaterOp;
 #[derive(Debug, Symbol)]
 #[value(0x95)]
 struct LLessOp;
+
+/// # References
+/// * [LNotOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#lnotop)
+#[derive(Debug, Symbol)]
+#[value(0x92)]
+struct LNotOp;
 
 /// # References
 /// * [LeadNameChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#leadnamechar)
