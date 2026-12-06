@@ -364,6 +364,11 @@ struct DefMid(MidOp, MidObj, [TermArg; 2], Target);
 struct DefMod(ModOp, Dividend, Divisor, Target);
 
 /// # References
+/// * [DefMultiply](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defmultiply)
+#[derive(Debug, Symbol)]
+struct DefMultiply(MultiplyOp, [Operand; 2], Target);
+
+/// # References
 /// * [DefName](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defname)
 #[derive(Debug, Symbol)]
 struct DefName(NameOp, NameString, DataRefObject);
@@ -462,7 +467,7 @@ enum ExpressionOpcode {
     DefLOr(DefLOr),
     DefMatch(DefMatch),
     DefMod(DefMod),
-    // DefMultiply(DefMultiply),
+    DefMultiply(DefMultiply),
     // DefNAnd(DefNAnd),
     // DefNOr(DefNOr),
     // DefNot(DefNot),
@@ -652,6 +657,12 @@ impl MultiNamePath {
 #[derive(Debug, Symbol)]
 #[value(0x2f)]
 struct MultiNamePrefix;
+
+/// # References
+/// * [MultiplyOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#multiplyop)
+#[derive(Debug, Symbol)]
+#[value(0x77)]
+struct MultiplyOp;
 
 /// # References
 /// * [MutexObject](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#mutexobject)
