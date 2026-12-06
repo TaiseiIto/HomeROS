@@ -428,6 +428,36 @@ struct DefRefOf(RefOfOp, SuperName);
 struct DefScope(ScopeOp, PkgLength, NameString, TermList);
 
 /// # References
+/// * [DefShiftLeft](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defshiftleft)
+#[derive(Debug, Symbol)]
+struct DefShiftLeft(ShiftLeftOp, Operand, ShiftCount, Target);
+
+/// # References
+/// * [DefShiftRight](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defshiftright)
+#[derive(Debug, Symbol)]
+struct DefShiftRight(ShiftRightOp, Operand, ShiftCount, Target);
+
+/// # References
+/// * [DefSizeOf](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defsizeof)
+#[derive(Debug, Symbol)]
+struct DefSizeOf(SizeOfOp, SuperName);
+
+/// # References
+/// * [DefStore](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defstore)
+#[derive(Debug, Symbol)]
+struct DefStore(StoreOp, TermArg, SuperName);
+
+/// # References
+/// * [DefSubtract](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defsubtract)
+#[derive(Debug, Symbol)]
+struct DefSubtract(SubtractOp, [Operand; 2], Target);
+
+/// # References
+/// * [DefTimer](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#deftimer)
+#[derive(Debug, Symbol)]
+struct DefTimer(TimerOp);
+
+/// # References
 /// * [DefVarPackage](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defvarpackage)
 #[derive(Debug, Symbol)]
 struct DefVarPackage(VarPackageOp, PkgLength, VarNumElements, PackageElementList);
@@ -515,7 +545,7 @@ enum ExpressionOpcode {
     DefSizeOf(DefSizeOf),
     DefStore(DefStore),
     DefSubtract(DefSubtract),
-    // DefTimer(DefTimer),
+    DefTimer(DefTimer),
     // DefToBcd(DefToBcd),
     // DefToBuffer(DefToBuffer),
     // DefToDecimalString(DefToDecimalString),
@@ -975,31 +1005,6 @@ enum ReferenceTypeOpcode {
 }
 
 /// # References
-/// * [DefShiftLeft](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defshiftleft)
-#[derive(Debug, Symbol)]
-struct DefShiftLeft(ShiftLeftOp, Operand, ShiftCount, Target);
-
-/// # References
-/// * [DefShiftRight](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defshiftright)
-#[derive(Debug, Symbol)]
-struct DefShiftRight(ShiftRightOp, Operand, ShiftCount, Target);
-
-/// # References
-/// * [DefSizeOf](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defsizeof)
-#[derive(Debug, Symbol)]
-struct DefSizeOf(SizeOfOp, SuperName);
-
-/// # References
-/// * [DefStore](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defstore)
-#[derive(Debug, Symbol)]
-struct DefStore(StoreOp, TermArg, SuperName);
-
-/// # References
-/// * [DefSubtract](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defsubtract)
-#[derive(Debug, Symbol)]
-struct DefSubtract(SubtractOp, [Operand; 2], Target);
-
-/// # References
 /// * [RegionLen](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#regionlen)
 #[derive(Debug, Symbol)]
 struct RegionLen(TermArg);
@@ -1170,6 +1175,15 @@ enum TermObj {
 /// * [Timeout](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#timeout)
 #[derive(Debug, Symbol)]
 struct Timeout(WordData);
+
+/// # References
+/// * [TimerOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#timerop)
+#[derive(Debug, Symbol)]
+struct TimerOp(ExtOpPrefix, TimerOpSuffix);
+
+#[derive(Debug, Symbol)]
+#[value(0x33)]
+struct TimerOpSuffix;
 
 #[derive(Debug, Symbol)]
 #[value('_')]
