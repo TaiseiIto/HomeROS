@@ -733,8 +733,8 @@ struct StringPrefix;
 /// * [SuperName](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#supername)
 #[derive(Debug, Symbol)]
 enum SuperName {
-    SimpleName(Box<SimpleName>),
-    DebugObj(Box<DebugObj>),
+    SimpleName(SimpleName),
+    DebugObj(DebugObj),
     ReferenceTypeOpcode(Box<ReferenceTypeOpcode>),
 }
 
@@ -752,8 +752,8 @@ enum Target {
 enum TermArg {
     ExpressionOpcode(Box<ExpressionOpcode>),
     DataObject(Box<DataObject>),
-    ArgObj(Box<ArgObj>),
-    LocalObj(Box<LocalObj>),
+    ArgObj(ArgObj),
+    LocalObj(LocalObj),
 }
 
 /// # References
