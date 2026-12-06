@@ -111,8 +111,16 @@ struct DWordPrefix;
 #[derive(Debug, Symbol)]
 enum DataObject {
     ComputationalData(ComputationalData),
-    // DefPackage(DefPackage),
+    DefPackage(DefPackage),
     // DefVarPackage(DefVarPackage),
+}
+
+/// # References
+/// * [DataRefObject](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#datarefobject)
+#[derive(Debug, Symbol)]
+enum DataRefObject {
+    DataObject(DataObject),
+    ObjReference(ObjReference),
 }
 
 /// # References
@@ -124,6 +132,11 @@ struct DefBuffer(BufferOp, PkgLength, BufferSize, ByteList);
 /// * [DefOpRegion](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defopregion)
 #[derive(Debug, Symbol)]
 struct DefOpRegion(OpRegionOp, NameString, RegionSpace, RegionOffset, RegionLen);
+
+/// # References
+/// * [DefPackage](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defpackage)
+#[derive(Debug, Symbol)]
+struct DefPackage(PackageOp, PkgLength, NumElements, PackageElementList);
 
 /// # References
 /// * [DefScope](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defscope)
@@ -261,6 +274,16 @@ struct NullChar;
 struct NullName;
 
 /// # References
+/// * [NumElements](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#numelements)
+#[derive(Debug, Symbol)]
+struct NumElements(ByteData);
+
+/// # References
+/// * [ObjReference](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#objreference)
+#[derive(Debug, Symbol)]
+struct ObjReference(TermArg);
+
+/// # References
 /// * [Object](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#object)
 #[derive(Debug, Symbol)]
 enum Object {
@@ -288,6 +311,25 @@ struct OpRegionOp(ExtOpPrefix, OpRegionOpSuffix);
 #[derive(Debug, Symbol)]
 #[value(0x80)]
 struct OpRegionOpSuffix;
+
+/// # References
+/// * [PackageElement](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#packageelement)
+#[derive(Debug, Symbol)]
+enum PackageElement {
+    DataRefObject(DataRefObject),
+    NameString(NameString),
+}
+
+/// # References
+/// * [PackageElementList](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#packageelementlist)
+#[derive(Debug, Symbol)]
+struct PackageElementList(Vec<PackageElement>);
+
+/// # References
+/// * [PackageOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#packageop)
+#[derive(Debug, Symbol)]
+#[value(0x12)]
+struct PackageOp;
 
 /// # References
 /// * [ParentPrefixChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#parentprefixchar)
