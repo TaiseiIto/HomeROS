@@ -60,9 +60,18 @@ enum ComputationalData {
     DWordConst(DWordConst),
     QWordConst(QWordConst),
     String(String),
-    // ConstObj(ConstObj),
+    ConstObj(ConstObj),
     // RevisionOp(RevisionOp),
     // DefBuffer(DefBuffer),
+}
+
+/// # References
+/// * [ConstObj](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#constobj)
+#[derive(Debug, Symbol)]
+enum ConstObj {
+    ZeroOp(ZeroOp),
+    // OneOp(OneOp),
+    // OnesOp(OnesOp),
 }
 
 /// # References
@@ -427,3 +436,9 @@ struct WordData([ByteData; 2]);
 #[derive(Debug, Symbol)]
 #[value(0x0b)]
 struct WordPrefix;
+
+/// # References
+/// * [ZeroOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#zeroop)
+#[derive(Debug, Symbol)]
+#[value(0x00)]
+struct ZeroOp;
