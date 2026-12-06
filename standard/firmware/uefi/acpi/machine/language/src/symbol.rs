@@ -63,6 +63,7 @@ pub enum Component {
     Enum(Vec<Component>),
     Option(Box<Component>),
     Part(Ident),
+    PkgLength,
     Terminal {
         inner: Option<Ident>,
         values: HashSet<u8>,
@@ -145,6 +146,7 @@ impl Component {
                 }
             }
             Self::Part(ident) => quote! { #ident::parse(bytes, read_all) },
+            Self::PkgLength => quote! { PkgLength::parse(bytes, read_all) },
             Self::Terminal { inner, values } => {
                 let inner: Option<String> = inner.as_ref().map(ToString::to_string);
                 let result: TokenStream = match inner.as_ref().map(|inner| inner.as_str()) {
@@ -161,22 +163,48 @@ impl Component {
                 }
             }
             Self::Tuple { name, elements } => {
-                let (lets, symbols): (Vec<TokenStream>, Vec<Ident>) = elements
+                let (lets, (symbols, element_is_pkg_length)): (
+                    Vec<TokenStream>,
+                    (Vec<Ident>, Vec<bool>),
+                ) = elements
                     .iter()
                     .enumerate()
                     .map(|(index, element)| {
                         let symbol: Ident =
                             Ident::new(&format!("symbol{}", index), Span::call_site());
                         let element_value: TokenStream = element.value();
-                        let let_statement: TokenStream = quote! {
-                            let Some((#symbol, bytes)) = #element_value
-                        };
-                        (let_statement, symbol)
+                        let (let_statement, element_is_pkg_length): (TokenStream, bool) =
+                            match element {
+                                Self::PkgLength => (
+                                    quote! {
+                                        let Some((#symbol, bytes, remaining_bytes)) = #element_value
+                                    },
+                                    true,
+                                ),
+                                _ => (
+                                    quote! {
+                                        let Some((#symbol, bytes)) = #element_value
+                                    },
+                                    false,
+                                ),
+                            };
+                        (let_statement, (symbol, element_is_pkg_length))
                     })
                     .unzip();
+                let bytes: Ident = Ident::new(
+                    if element_is_pkg_length
+                        .into_iter()
+                        .any(|element_is_pkg_length| element_is_pkg_length)
+                    {
+                        "remaining_bytes"
+                    } else {
+                        "bytes"
+                    },
+                    Span::call_site(),
+                );
                 quote! {
                     if #(#lets)&&* {
-                        Some((#name(#(#symbols),*), bytes))
+                        Some((#name(#(#symbols),*), #bytes))
                     } else {
                         None
                     }
@@ -379,6 +407,7 @@ impl From<Type> for Component {
                         }
                         _ => panic!("Unknown arguments"),
                     },
+                    "PkgLength" => Self::PkgLength,
                     _ => Self::Part(ident),
                 }
             }

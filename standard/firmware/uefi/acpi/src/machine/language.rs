@@ -25,25 +25,8 @@ struct ByteData(u8);
 
 /// # References
 /// * [DefScope](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defscope)
-#[derive(Debug)]
+#[derive(Debug, Symbol)]
 struct DefScope(ScopeOp, PkgLength, NameString, TermList);
-
-impl DefScope {
-    fn parse(bytes: &[u8], read_all: bool) -> Option<(Self, &[u8])> {
-        if let Some((symbol0, bytes)) = ScopeOp::parse(bytes, read_all)
-            && let Some((symbol1, bytes, remaining_bytes)) = PkgLength::parse(bytes, read_all)
-            && let Some((symbol2, bytes)) = NameString::parse(bytes, read_all)
-            && let Some((symbol3, bytes)) = TermList::parse(bytes, true)
-        {
-            Some((
-                DefScope(symbol0, symbol1, symbol2, symbol3),
-                remaining_bytes,
-            ))
-        } else {
-            None
-        }
-    }
-}
 
 /// # References
 /// * [DigitChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#digitchar)
