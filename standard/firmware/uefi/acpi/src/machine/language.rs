@@ -61,7 +61,7 @@ enum ComputationalData {
     QWordConst(QWordConst),
     String(String),
     ConstObj(ConstObj),
-    // RevisionOp(RevisionOp),
+    RevisionOp(RevisionOp),
     // DefBuffer(DefBuffer),
 }
 
@@ -264,8 +264,6 @@ struct OnesOp;
 #[derive(Debug, Symbol)]
 struct OpRegionOp(ExtOpPrefix, OpRegionOpSuffix);
 
-/// # References
-/// * [OpRegionOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#opregionop)
 #[derive(Debug, Symbol)]
 #[value(0x80)]
 struct OpRegionOpSuffix;
@@ -377,6 +375,15 @@ struct RegionOffset(TermArg);
 /// * [RegionSpace](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#regionspace)
 #[derive(Debug, Symbol)]
 struct RegionSpace(ByteData);
+
+/// # References
+/// * [RevisionOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#revisionop)
+#[derive(Debug, Symbol)]
+struct RevisionOp(ExtOpPrefix, RevisionOpSuffix);
+
+#[derive(Debug, Symbol)]
+#[value(0x30)]
+struct RevisionOpSuffix;
 
 /// # References
 /// * [RootChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#rootchar)
