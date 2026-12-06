@@ -18,6 +18,12 @@ impl From<&[u8]> for TermList {
 }
 
 /// # References
+/// * [AliasOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#aliasop)
+#[derive(Debug, Symbol)]
+#[value(0x06)]
+struct AliasOp;
+
+/// # References
 /// * [ArgObj](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#argobj)
 #[derive(Debug, Symbol)]
 #[value(0x68..=0x6e)]
@@ -122,6 +128,11 @@ enum DataRefObject {
     DataObject(DataObject),
     ObjReference(ObjReference),
 }
+
+/// # References
+/// * [DefAlias](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defalias)
+#[derive(Debug, Symbol)]
+struct DefAlias(AliasOp, [NameString; 2]);
 
 /// # References
 /// * [DefBuffer](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defbuffer)
@@ -246,7 +257,7 @@ struct NameSeg(LeadNameChar, [NameChar; 3]);
 /// * [NameSpaceModifierObj](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#namespacemodifierobj)
 #[derive(Debug, Symbol)]
 enum NameSpaceModifierObj {
-    // DefAlias(DefAlias),
+    DefAlias(DefAlias),
     // DefName(DefName),
     DefScope(DefScope),
 }
