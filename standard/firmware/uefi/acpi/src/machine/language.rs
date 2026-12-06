@@ -284,6 +284,11 @@ struct DefDerefOf(DerefOfOp, ObjReference);
 struct DefDivide(DivideOp, Dividend, Divisor, Remainder, Quotient);
 
 /// # References
+/// * [DefFindSetLeftBit](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#deffindsetleftbit)
+#[derive(Debug, Symbol)]
+struct DefFindSetLeftBit(FindSetLeftBitOp, Operand, Target);
+
+/// # References
 /// * [DefIndex](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defindex)
 #[derive(Debug, Symbol)]
 struct DefIndex(IndexOp, BuffPkgStrObj, IndexValue, Target);
@@ -372,7 +377,7 @@ enum ExpressionOpcode {
     DefDecrement(DefDecrement),
     DefDerefOf(DefDerefOf),
     DefDivide(DefDivide),
-    // DefFindSetLeftBit(DefFindSetLeftBit),
+    DefFindSetLeftBit(DefFindSetLeftBit),
     // DefFindSetRightBit(DefFindSetRightBit),
     // DefFromBCD(DefFromBCD),
     // DefIncrement(DefIncrement),
@@ -421,6 +426,12 @@ enum ExpressionOpcode {
 #[derive(Debug, Symbol)]
 #[value(0x5b)]
 struct ExtOpPrefix;
+
+/// # References
+/// * [FindSetLeftBitOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#findsetleftbitop)
+#[derive(Debug, Symbol)]
+#[value(0x81)]
+struct FindSetLeftBitOp;
 
 /// # References
 /// * [IndexOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#indexop)
