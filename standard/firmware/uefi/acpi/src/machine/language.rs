@@ -1,7 +1,7 @@
 //! [ACPI Machine Language (AML) Specification](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#acpi-machine-language-aml-specification)
 
 use {
-    alloc::vec::Vec,
+    alloc::{boxed::Box, vec::Vec},
     core::fmt::{Debug, Formatter, Result},
     language::Symbol,
 };
@@ -35,6 +35,17 @@ struct AsciiChar(char);
 struct AsciiCharList(Vec<AsciiChar>);
 
 /// # References
+/// * [BufferOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#bufferop)
+#[derive(Debug, Symbol)]
+#[value(0x11)]
+struct BufferOp;
+
+/// # References
+/// * [BufferSize](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#buffersize)
+#[derive(Debug, Symbol)]
+struct BufferSize(TermArg);
+
+/// # References
 /// * [ByteConst](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#byteconst)
 #[derive(Debug, Symbol)]
 struct ByteConst(BytePrefix, ByteData);
@@ -44,6 +55,11 @@ struct ByteConst(BytePrefix, ByteData);
 #[derive(Debug, Symbol)]
 #[value(..)]
 struct ByteData(u8);
+
+/// # References
+/// * [ByteList](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#bytelist)
+#[derive(Debug, Symbol)]
+struct ByteList(Vec<ByteData>);
 
 /// # References
 /// * [BytePrefix](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#byteprefix)
@@ -62,7 +78,7 @@ enum ComputationalData {
     String(String),
     ConstObj(ConstObj),
     RevisionOp(RevisionOp),
-    // DefBuffer(DefBuffer),
+    DefBuffer(DefBuffer),
 }
 
 /// # References
@@ -98,6 +114,11 @@ enum DataObject {
     // DefPackage(DefPackage),
     // DefVarPackage(DefVarPackage),
 }
+
+/// # References
+/// * [DefBuffer](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defbuffer)
+#[derive(Debug, Symbol)]
+struct DefBuffer(BufferOp, PkgLength, BufferSize, ByteList);
 
 /// # References
 /// * [DefOpRegion](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defopregion)
@@ -400,10 +421,10 @@ struct SegCount(ByteData);
 /// * [TermArg](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#termarg)
 #[derive(Debug, Symbol)]
 enum TermArg {
-    // ExpressionOpcode(ExpressionOpcode),
-    DataObject(DataObject),
-    ArgObj(ArgObj),
-    LocalObj(LocalObj),
+    // ExpressionOpcode(Box<ExpressionOpcode>),
+    DataObject(Box<DataObject>),
+    ArgObj(Box<ArgObj>),
+    LocalObj(Box<LocalObj>),
 }
 
 /// # References
