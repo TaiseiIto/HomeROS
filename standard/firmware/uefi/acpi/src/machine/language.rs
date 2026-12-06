@@ -512,7 +512,7 @@ enum ExpressionOpcode {
     DefRefOf(DefRefOf),
     DefShiftLeft(DefShiftLeft),
     DefShiftRight(DefShiftRight),
-    // DefSizeOf(DefSizeOf),
+    DefSizeOf(DefSizeOf),
     // DefStore(DefStore),
     // DefSubtract(DefSubtract),
     // DefTimer(DefTimer),
@@ -985,6 +985,11 @@ struct DefShiftLeft(ShiftLeftOp, Operand, ShiftCount, Target);
 struct DefShiftRight(ShiftRightOp, Operand, ShiftCount, Target);
 
 /// # References
+/// * [DefSizeOf](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defsizeof)
+#[derive(Debug, Symbol)]
+struct DefSizeOf(SizeOfOp, SuperName);
+
+/// # References
 /// * [RegionLen](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#regionlen)
 #[derive(Debug, Symbol)]
 struct RegionLen(TermArg);
@@ -1060,6 +1065,12 @@ enum SimpleName {
     ArgObj(ArgObj),
     LocalObj(LocalObj),
 }
+
+/// # References
+/// * [SizeOfOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#sizeofop)
+#[derive(Debug, Symbol)]
+#[value(0x87)]
+struct SizeOfOp;
 
 /// # References
 /// * [StartIndex](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#startindex)
