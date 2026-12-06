@@ -47,7 +47,7 @@ enum ComputationalData {
     ByteConst(ByteConst),
     WordConst(WordConst),
     DWordConst(DWordConst),
-    // QWordConst(QWordConst),
+    QWordConst(QWordConst),
     // String(String),
     // ConstObj(ConstObj),
     // RevisionOp(RevisionOp),
@@ -308,6 +308,22 @@ impl Debug for PkgLength {
 /// * [PrefixPath](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#prefixpath)
 #[derive(Debug, Symbol)]
 struct PrefixPath(Vec<ParentPrefixChar>);
+
+/// # References
+/// * [QWordConst](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#qwordconst)
+#[derive(Debug, Symbol)]
+struct QWordConst(QWordPrefix, QWordData);
+
+/// # References
+/// * [QWordData](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#qworddata)
+#[derive(Debug, Symbol)]
+struct QWordData([DWordData; 2]);
+
+/// # References
+/// * [QWordPrefix](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#qwordprefix)
+#[derive(Debug, Symbol)]
+#[value(0x0e)]
+struct QWordPrefix;
 
 /// # References
 /// * [RegionLen](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#regionlen)
