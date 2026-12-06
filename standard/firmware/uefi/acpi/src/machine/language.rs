@@ -498,6 +498,11 @@ struct DefVarPackage(VarPackageOp, PkgLength, VarNumElements, PackageElementList
 struct DefWait(WaitOp, EventObject, Operand);
 
 /// # References
+/// * [DefXOr](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defxor)
+#[derive(Debug, Symbol)]
+struct DefXOr(XOrOp, [Operand; 2], Target);
+
+/// # References
 /// * [DerefOfOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#derefofop)
 #[derive(Debug, Symbol)]
 #[value(0x83)]
@@ -593,7 +598,7 @@ enum ExpressionOpcode {
     DefToInteger(DefToInteger),
     DefToString(DefToString),
     DefWait(DefWait),
-    // DefXOr(DefXOr),
+    DefXOr(DefXOr),
     // MethodInvocation(MethodInvocation),
 }
 
@@ -1312,6 +1317,12 @@ struct WordData([ByteData; 2]);
 #[derive(Debug, Symbol)]
 #[value(0x0b)]
 struct WordPrefix;
+
+/// # References
+/// * [XOrOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#xorop)
+#[derive(Debug, Symbol)]
+#[value(0x7f)]
+struct XOrOp;
 
 /// # References
 /// * [ZeroOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#zeroop)
