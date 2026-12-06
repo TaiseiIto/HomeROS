@@ -473,6 +473,11 @@ struct DefToBuffer(ToBufferOp, Operand, Target);
 struct DefToDecimalString(ToDecimalStringOp, Operand, Target);
 
 /// # References
+/// * [DefToHexString](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#deftohexstring)
+#[derive(Debug, Symbol)]
+struct DefToHexString(ToHexStringOp, Operand, Target);
+
+/// # References
 /// * [DefVarPackage](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defvarpackage)
 #[derive(Debug, Symbol)]
 struct DefVarPackage(VarPackageOp, PkgLength, VarNumElements, PackageElementList);
@@ -564,7 +569,7 @@ enum ExpressionOpcode {
     DefToBcd(DefToBcd),
     DefToBuffer(DefToBuffer),
     DefToDecimalString(DefToDecimalString),
-    // DefToHexString(DefToHexString),
+    DefToHexString(DefToHexString),
     // DefToInteger(DefToInteger),
     // DefToString(DefToString),
     // DefWait(DefWait),
@@ -1220,6 +1225,12 @@ struct ToBcdOpSuffix;
 #[derive(Debug, Symbol)]
 #[value(0x97)]
 struct ToDecimalStringOp;
+
+/// # References
+/// * [ToHexStringOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#tohexstringop)
+#[derive(Debug, Symbol)]
+#[value(0x98)]
+struct ToHexStringOp;
 
 #[derive(Debug, Symbol)]
 #[value('_')]
