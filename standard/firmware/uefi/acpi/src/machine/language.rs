@@ -174,7 +174,7 @@ impl PkgLength {
         1 + option_bytes.len()
     }
 
-    fn package_length(&self) -> usize {
+    fn pkg_length(&self) -> usize {
         let Self(pkg_lead_byte, lengths) = self;
         (lengths
             .iter()
@@ -195,9 +195,9 @@ impl PkgLength {
             remaining_bytes = bytes;
         }
         let pkg_length: Self = Self(pkg_lead_byte, lengths);
-        let (package_bytes, remaining_bytes): (&[u8], &[u8]) =
-            remaining_bytes.split_at(pkg_length.package_length() - pkg_length.my_length());
-        Some((pkg_length, package_bytes, remaining_bytes))
+        let (pkg_bytes, remaining_bytes): (&[u8], &[u8]) =
+            remaining_bytes.split_at(pkg_length.pkg_length() - pkg_length.my_length());
+        Some((pkg_length, pkg_bytes, remaining_bytes))
     }
 }
 
@@ -205,7 +205,7 @@ impl Debug for PkgLength {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
         formatter
             .debug_tuple("PkgLength")
-            .field(&self.package_length())
+            .field(&self.pkg_length())
             .finish()
     }
 }
