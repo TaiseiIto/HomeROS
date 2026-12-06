@@ -311,6 +311,11 @@ struct DefDerefOf(DerefOfOp, ObjReference);
 struct DefDivide(DivideOp, Dividend, Divisor, Remainder, Quotient);
 
 /// # References
+/// * [DefFatal](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#deffatal)
+#[derive(Debug, Symbol)]
+struct DefFatal(FatalOp, FatalType, FatalCode, FatalArg);
+
+/// # References
 /// * [DefFindSetLeftBit](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#deffindsetleftbit)
 #[derive(Debug, Symbol)]
 struct DefFindSetLeftBit(FindSetLeftBitOp, Operand, Target);
@@ -629,6 +634,30 @@ enum ExpressionOpcode {
 #[derive(Debug, Symbol)]
 #[value(0x5b)]
 struct ExtOpPrefix;
+
+/// # References
+/// * [FatalArg](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#fatalarg)
+#[derive(Debug, Symbol)]
+struct FatalArg(TermArg);
+
+/// # References
+/// * [FatalCode](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#fatalcode)
+#[derive(Debug, Symbol)]
+struct FatalCode(DWordData);
+
+/// # References
+/// * [FatalOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#fatalop)
+#[derive(Debug, Symbol)]
+struct FatalOp(ExtOpPrefix, FatalOpSuffix);
+
+#[derive(Debug, Symbol)]
+#[value(0x32)]
+struct FatalOpSuffix;
+
+/// # References
+/// * [FatalType](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#fataltype)
+#[derive(Debug, Symbol)]
+struct FatalType(ByteData);
 
 /// # References
 /// * [FindSetLeftBitOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#findsetleftbitop)
@@ -1171,7 +1200,7 @@ enum StatementOpcode {
     DefBreak(DefBreak),
     DefBreakPoint(DefBreakPoint),
     DefContinue(DefContinue),
-    // DefFatal(DefFatal),
+    DefFatal(DefFatal),
     // DefIfElse(DefIfElse),
     // DefNoop(DefNoop),
     // DefNotify(DefNotify),
