@@ -45,7 +45,7 @@ struct BytePrefix;
 #[derive(Debug, Symbol)]
 enum ComputationalData {
     ByteConst(ByteConst),
-    // WordConst(WordConst),
+    WordConst(WordConst),
     // DWordConst(DWordConst),
     // QWordConst(QWordConst),
     // String(String),
@@ -171,6 +171,8 @@ struct NameSeg(LeadNameChar, [NameChar; 3]);
 /// * [NameSpaceModifierObj](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#namespacemodifierobj)
 #[derive(Debug, Symbol)]
 enum NameSpaceModifierObj {
+    // DefAlias(DefAlias),
+    // DefName(DefName),
     DefScope(DefScope),
 }
 
@@ -332,6 +334,8 @@ enum TermArg {
 #[derive(Debug, Symbol)]
 enum TermObj {
     Object(Object),
+    // StatementOpcode(StatementOpcode),
+    // ExpressionOpcode(ExpressionOpcode),
 }
 
 /// # References
@@ -347,3 +351,19 @@ struct Underscore;
 #[derive(Debug, Symbol)]
 #[value('A'..='Z')]
 struct Uppercase(char);
+
+/// # References
+/// * [WordConst](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#wordconst)
+#[derive(Debug, Symbol)]
+struct WordConst(WordPrefix, WordData);
+
+/// # References
+/// * [WordData](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#worddata)
+#[derive(Debug, Symbol)]
+struct WordData([ByteData; 2]);
+
+/// # References
+/// * [WordPrefix](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#wordprefix)
+#[derive(Debug, Symbol)]
+#[value(0x0b)]
+struct WordPrefix;
