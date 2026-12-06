@@ -334,6 +334,11 @@ struct DefLGreater(LGreaterOp, [Operand; 2]);
 struct DefLLess(LLessOp, [Operand; 2]);
 
 /// # References
+/// * [DefMid](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defmid)
+#[derive(Debug, Symbol)]
+struct DefMid(MidOp, MidObj, [TermArg; 2], Target);
+
+/// # References
 /// * [DefName](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defname)
 #[derive(Debug, Symbol)]
 struct DefName(NameOp, NameString, DataRefObject);
@@ -426,7 +431,7 @@ enum ExpressionOpcode {
     DefLEqual(DefLEqual),
     DefLGreater(DefLGreater),
     DefLLess(DefLLess),
-    // DefMid(DefMid),
+    DefMid(DefMid),
     // DefLNot(DefLNot),
     // DefLoadTable(DefLoadTable),
     // DefLOr(DefLOr),
@@ -539,6 +544,17 @@ enum LeadNameChar {
 #[derive(Debug, Symbol)]
 #[value(0x60..=0x67)]
 struct LocalObj(u8);
+
+/// # References
+/// * [MidObj](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#midobj)
+#[derive(Debug, Symbol)]
+struct MidObj(TermArg);
+
+/// # References
+/// * [MidOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#midop)
+#[derive(Debug, Symbol)]
+#[value(0x9e)]
+struct MidOp;
 
 /// # References
 /// * [MultiNamePath](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#multinamepath)
