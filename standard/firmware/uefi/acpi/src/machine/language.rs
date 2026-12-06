@@ -46,13 +46,29 @@ struct BytePrefix;
 enum ComputationalData {
     ByteConst(ByteConst),
     WordConst(WordConst),
-    // DWordConst(DWordConst),
+    DWordConst(DWordConst),
     // QWordConst(QWordConst),
     // String(String),
     // ConstObj(ConstObj),
     // RevisionOp(RevisionOp),
     // DefBuffer(DefBuffer),
 }
+
+/// # References
+/// * [DWordConst](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#dwordconst)
+#[derive(Debug, Symbol)]
+struct DWordConst(DWordPrefix, DWordData);
+
+/// # References
+/// * [DWordData](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#dworddata)
+#[derive(Debug, Symbol)]
+struct DWordData([WordData; 2]);
+
+/// # References
+/// * [DWordPrefix](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#dwordprefix)
+#[derive(Debug, Symbol)]
+#[value(0x0c)]
+struct DWordPrefix;
 
 /// # References
 /// * [DataObject](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#dataobject)
