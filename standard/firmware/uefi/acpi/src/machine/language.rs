@@ -251,6 +251,11 @@ struct DefOpRegion(OpRegionOp, NameString, RegionSpace, RegionOffset, RegionLen)
 struct DefPackage(PackageOp, PkgLength, NumElements, PackageElementList);
 
 /// # References
+/// * [DefRefOf](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defrefof)
+#[derive(Debug, Symbol)]
+struct DefRefOf(RefOfOp, SuperName);
+
+/// # References
 /// * [DefScope](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defscope)
 #[derive(Debug, Symbol)]
 struct DefScope(ScopeOp, PkgLength, NameString, TermList);
@@ -318,7 +323,7 @@ enum ExpressionOpcode {
     // DefOr(DefOr),
     DefPackage(DefPackage),
     DefVarPackage(DefVarPackage),
-    // DefRefOf(DefRefOf),
+    DefRefOf(DefRefOf),
     // DefShiftLeft(DefShiftLeft),
     // DefShiftRight(DefShiftRight),
     // DefSizeOf(DefSizeOf),
@@ -617,6 +622,22 @@ struct QWordData([DWordData; 2]);
 struct QWordPrefix;
 
 /// # References
+/// * [RefOfOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#refofop)
+#[derive(Debug, Symbol)]
+#[value(0x71)]
+struct RefOfOp;
+
+/// # References
+/// * [ReferenceTypeOpcode](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#referencetypeopcode)
+#[derive(Debug, Symbol)]
+enum ReferenceTypeOpcode {
+    DefRefOf(DefRefOf),
+    // DefDerefOf(DefDerefOf),
+    // DefIndex(DefIndex),
+    // UserTermObj(UserTermObj),
+}
+
+/// # References
 /// * [RegionLen](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#regionlen)
 #[derive(Debug, Symbol)]
 struct RegionLen(TermArg);
@@ -647,11 +668,6 @@ struct RevisionOpSuffix;
 struct RootChar;
 
 /// # References
-/// * [SegCount](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#segcount)
-#[derive(Debug, Symbol)]
-struct SegCount(ByteData);
-
-/// # References
 /// * [TermArg](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#termarg)
 #[derive(Debug, Symbol)]
 enum TermArg {
@@ -677,6 +693,11 @@ enum TermObj {
 struct ScopeOp;
 
 /// # References
+/// * [SegCount](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#segcount)
+#[derive(Debug, Symbol)]
+struct SegCount(ByteData);
+
+/// # References
 /// * [SimpleName](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#simplename)
 #[derive(Debug, Symbol)]
 enum SimpleName {
@@ -700,9 +721,9 @@ struct StringPrefix;
 /// * [SuperName](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#supername)
 #[derive(Debug, Symbol)]
 enum SuperName {
-    SimpleName(SimpleName),
-    DebugObj(DebugObj),
-    // ReferenceTypeOpcode(ReferenceTypeOpcode),
+    SimpleName(Box<SimpleName>),
+    DebugObj(Box<DebugObj>),
+    ReferenceTypeOpcode(Box<ReferenceTypeOpcode>),
 }
 
 /// # References
