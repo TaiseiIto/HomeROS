@@ -458,6 +458,11 @@ struct DefSubtract(SubtractOp, [Operand; 2], Target);
 struct DefTimer(TimerOp);
 
 /// # References
+/// * [DefToBcd](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#deftobcd)
+#[derive(Debug, Symbol)]
+struct DefToBcd(ToBcdOp, Operand, Target);
+
+/// # References
 /// * [DefVarPackage](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defvarpackage)
 #[derive(Debug, Symbol)]
 struct DefVarPackage(VarPackageOp, PkgLength, VarNumElements, PackageElementList);
@@ -546,7 +551,7 @@ enum ExpressionOpcode {
     DefStore(DefStore),
     DefSubtract(DefSubtract),
     DefTimer(DefTimer),
-    // DefToBcd(DefToBcd),
+    DefToBcd(DefToBcd),
     // DefToBuffer(DefToBuffer),
     // DefToDecimalString(DefToDecimalString),
     // DefToHexString(DefToHexString),
@@ -1184,6 +1189,15 @@ struct TimerOp(ExtOpPrefix, TimerOpSuffix);
 #[derive(Debug, Symbol)]
 #[value(0x33)]
 struct TimerOpSuffix;
+
+/// # References
+/// * [ToBcdOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#tobcdop)
+#[derive(Debug, Symbol)]
+struct ToBcdOp(ExtOpPrefix, ToBcdOpSuffix);
+
+#[derive(Debug, Symbol)]
+#[value(0x29)]
+struct ToBcdOpSuffix;
 
 #[derive(Debug, Symbol)]
 #[value('_')]
