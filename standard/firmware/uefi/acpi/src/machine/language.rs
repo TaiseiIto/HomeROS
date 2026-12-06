@@ -24,6 +24,15 @@ impl From<&[u8]> for TermList {
 struct AliasOp;
 
 /// # References
+/// * [AcquireOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#acquireop)
+#[derive(Debug, Symbol)]
+struct AcquireOp(ExtOpPrefix, AcquireOpSuffix);
+
+#[derive(Debug, Symbol)]
+#[value(0x23)]
+struct AcquireOpSuffix;
+
+/// # References
 /// * [ArgObj](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#argobj)
 #[derive(Debug, Symbol)]
 #[value(0x68..=0x6e)]
@@ -135,6 +144,11 @@ enum DataRefObject {
 struct DefAlias(AliasOp, [NameString; 2]);
 
 /// # References
+/// * [DefAcquire](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defacquire)
+#[derive(Debug, Symbol)]
+struct DefAcquire(AcquireOp, MutexObject, Timeout);
+
+/// # References
 /// * [DefBuffer](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defbuffer)
 #[derive(Debug, Symbol)]
 struct DefBuffer(BufferOp, PkgLength, BufferSize, ByteList);
@@ -180,6 +194,65 @@ struct DualNamePath(DualNamePrefix, [NameSeg; 2]);
 #[derive(Debug, Symbol)]
 #[value(0x2e)]
 struct DualNamePrefix;
+
+/// # References
+/// * [ExpressionOpcode](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#expressionopcode)
+#[derive(Debug, Symbol)]
+enum ExpressionOpcode {
+    DefAcquire(DefAcquire),
+    // DefAdd(DefAdd),
+    // DefAnd(DefAnd),
+    // DefBuffer(DefBuffer),
+    // DefConcat(DefConcat),
+    // DefConcatRes(DefConcatRes),
+    // DefCondRefOf(DefCondRefOf),
+    // DefCopyObject(DefCopyObject),
+    // DefDecrement(DefDecrement),
+    // DefDerefOf(DefDerefOf),
+    // DefDivide(DefDivide),
+    // DefFindSetLeftBit(DefFindSetLeftBit),
+    // DefFindSetRightBit(DefFindSetRightBit),
+    // DefFromBCD(DefFromBCD),
+    // DefIncrement(DefIncrement),
+    // DefIndex(DefIndex),
+    // DefLAnd(DefLAnd),
+    // DefLEqual(DefLEqual),
+    // DefLGreater(DefLGreater),
+    // DefLGreaterEqual(DefLGreaterEqual),
+    // DefLLess(DefLLess),
+    // DefLLessEqual(DefLLessEqual),
+    // DefMid(DefMid),
+    // DefLNot(DefLNot),
+    // DefLNotEqual(DefLNotEqual),
+    // DefLoadTable(DefLoadTable),
+    // DefLOr(DefLOr),
+    // DefMatch(DefMatch),
+    // DefMod(DefMod),
+    // DefMultiply(DefMultiply),
+    // DefNAnd(DefNAnd),
+    // DefNOr(DefNOr),
+    // DefNot(DefNot),
+    // DefObjectType(DefObjectType),
+    // DefOr(DefOr),
+    // DefPackage(DefPackage),
+    // DefVarPackage(DefVarPackage),
+    // DefRefOf(DefRefOf),
+    // DefShiftLeft(DefShiftLeft),
+    // DefShiftRight(DefShiftRight),
+    // DefSizeOf(DefSizeOf),
+    // DefStore(DefStore),
+    // DefSubtract(DefSubtract),
+    // DefTimer(DefTimer),
+    // DefToBCD(DefToBCD),
+    // DefToBuffer(DefToBuffer),
+    // DefToDecimalString(DefToDecimalString),
+    // DefToHexString(DefToHexString),
+    // DefToInteger(DefToInteger),
+    // DefToString(DefToString),
+    // DefWait(DefWait),
+    // DefXOr(DefXOr),
+    // MethodInvocation(MethodInvocation),
+}
 
 /// # References
 /// * [ExtOpPrefix](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#extopprefix)
@@ -234,6 +307,11 @@ impl MultiNamePath {
 #[derive(Debug, Symbol)]
 #[value(0x2f)]
 struct MultiNamePrefix;
+
+/// # References
+/// * [MutexObject](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#mutexobject)
+#[derive(Debug, Symbol)]
+struct MutexObject(SuperName);
 
 /// # References
 /// * [NameChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#namechar)
@@ -490,7 +568,7 @@ struct SegCount(ByteData);
 /// * [TermArg](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#termarg)
 #[derive(Debug, Symbol)]
 enum TermArg {
-    // ExpressionOpcode(Box<ExpressionOpcode>),
+    ExpressionOpcode(Box<ExpressionOpcode>),
     DataObject(Box<DataObject>),
     ArgObj(Box<ArgObj>),
     LocalObj(Box<LocalObj>),
@@ -502,7 +580,7 @@ enum TermArg {
 enum TermObj {
     Object(Object),
     // StatementOpcode(StatementOpcode),
-    // ExpressionOpcode(ExpressionOpcode),
+    ExpressionOpcode(ExpressionOpcode),
 }
 
 /// # References
@@ -510,6 +588,15 @@ enum TermObj {
 #[derive(Debug, Symbol)]
 #[value(0x10)]
 struct ScopeOp;
+
+/// # References
+/// * [SimpleName](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#simplename)
+#[derive(Debug, Symbol)]
+enum SimpleName {
+    NameString(NameString),
+    ArgObj(ArgObj),
+    LocalObj(LocalObj),
+}
 
 /// # References
 /// * [String](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#aml-string)
@@ -521,6 +608,20 @@ struct String(StringPrefix, AsciiCharList, NullChar);
 #[derive(Debug, Symbol)]
 #[value(0x0d)]
 struct StringPrefix;
+
+/// # References
+/// * [SuperName](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#supername)
+#[derive(Debug, Symbol)]
+enum SuperName {
+    SimpleName(SimpleName),
+    // DebugObj(DebugObj),
+    // ReferenceTypeOpcode(ReferenceTypeOpcode),
+}
+
+/// # References
+/// * [Timeout](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#timeout)
+#[derive(Debug, Symbol)]
+struct Timeout(WordData);
 
 #[derive(Debug, Symbol)]
 #[value('_')]
