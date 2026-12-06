@@ -514,7 +514,7 @@ enum ExpressionOpcode {
     DefShiftRight(DefShiftRight),
     DefSizeOf(DefSizeOf),
     DefStore(DefStore),
-    // DefSubtract(DefSubtract),
+    DefSubtract(DefSubtract),
     // DefTimer(DefTimer),
     // DefToBcd(DefToBcd),
     // DefToBuffer(DefToBuffer),
@@ -995,6 +995,11 @@ struct DefSizeOf(SizeOfOp, SuperName);
 struct DefStore(StoreOp, TermArg, SuperName);
 
 /// # References
+/// * [DefSubtract](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defsubtract)
+#[derive(Debug, Symbol)]
+struct DefSubtract(SubtractOp, [Operand; 2], Target);
+
+/// # References
 /// * [RegionLen](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#regionlen)
 #[derive(Debug, Symbol)]
 struct RegionLen(TermArg);
@@ -1118,6 +1123,12 @@ struct String(StringPrefix, AsciiCharList, NullChar);
 #[derive(Debug, Symbol)]
 #[value(0x0d)]
 struct StringPrefix;
+
+/// # References
+/// * [SubtractOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#subtractop)
+#[derive(Debug, Symbol)]
+#[value(0x74)]
+struct SubtractOp;
 
 /// # References
 /// * [SuperName](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#supername)
