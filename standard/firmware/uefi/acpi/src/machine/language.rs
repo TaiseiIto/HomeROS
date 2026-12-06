@@ -182,6 +182,20 @@ enum DataRefObject {
 }
 
 /// # References
+/// * [DebugObj](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#debugobj)
+#[derive(Debug, Symbol)]
+struct DebugObj(DebugOp);
+
+/// # References
+/// * [DebugOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#debugop)
+#[derive(Debug, Symbol)]
+struct DebugOp(ExtOpPrefix, DebugOpSuffix);
+
+#[derive(Debug, Symbol)]
+#[value(0x31)]
+struct DebugOpSuffix;
+
+/// # References
 /// * [DefAcquire](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defacquire)
 #[derive(Debug, Symbol)]
 struct DefAcquire(AcquireOp, MutexObject, Timeout);
@@ -687,7 +701,7 @@ struct StringPrefix;
 #[derive(Debug, Symbol)]
 enum SuperName {
     SimpleName(SimpleName),
-    // DebugObj(DebugObj),
+    DebugObj(DebugObj),
     // ReferenceTypeOpcode(ReferenceTypeOpcode),
 }
 
