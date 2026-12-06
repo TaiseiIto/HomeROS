@@ -304,6 +304,11 @@ struct DefFindSetRightBit(FindSetRightBitOp, Operand, Target);
 struct DefFromBcd(FromBcdOp, BcdValue, Target);
 
 /// # References
+/// * [DefIncrement](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defincrement)
+#[derive(Debug, Symbol)]
+struct DefIncrement(IncrementOp, SuperName);
+
+/// # References
 /// * [DefIndex](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defindex)
 #[derive(Debug, Symbol)]
 struct DefIndex(IndexOp, BuffPkgStrObj, IndexValue, Target);
@@ -395,7 +400,7 @@ enum ExpressionOpcode {
     DefFindSetLeftBit(DefFindSetLeftBit),
     DefFindSetRightBit(DefFindSetRightBit),
     DefFromBcd(DefFromBcd),
-    // DefIncrement(DefIncrement),
+    DefIncrement(DefIncrement),
     DefIndex(DefIndex),
     // DefLAnd(DefLAnd),
     // DefLEqual(DefLEqual),
@@ -462,6 +467,12 @@ struct FromBcdOp(ExtOpPrefix, FromBcdOpSuffix);
 #[derive(Debug, Symbol)]
 #[value(0x28)]
 struct FromBcdOpSuffix;
+
+/// # References
+/// * [IncrementOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#incrementop)
+#[derive(Debug, Symbol)]
+#[value(0x75)]
+struct IncrementOp;
 
 /// # References
 /// * [IndexOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#indexop)
