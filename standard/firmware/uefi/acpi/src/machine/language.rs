@@ -62,6 +62,11 @@ struct AsciiChar(char);
 struct AsciiCharList(Vec<AsciiChar>);
 
 /// # References
+/// * [BufData](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#bufdata)
+#[derive(Debug, Symbol)]
+struct BufData(TermArg);
+
+/// # References
 /// * [BufferOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#bufferop)
 #[derive(Debug, Symbol)]
 #[value(0x11)]
@@ -113,6 +118,12 @@ enum ComputationalData {
 #[derive(Debug, Symbol)]
 #[value(0x73)]
 struct ConcatOp;
+
+/// # References
+/// * [ConcatResOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#concatresop)
+#[derive(Debug, Symbol)]
+#[value(0x84)]
+struct ConcatResOp;
 
 /// # References
 /// * [ConstObj](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#constobj)
@@ -192,6 +203,11 @@ struct DefBuffer(BufferOp, PkgLength, BufferSize, ByteList);
 struct DefConcat(ConcatOp, [Data; 2], Target);
 
 /// # References
+/// * [DefConcatRes](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defconcatres)
+#[derive(Debug, Symbol)]
+struct DefConcatRes(ConcatResOp, [BufData; 2], Target);
+
+/// # References
 /// * [DefName](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defname)
 #[derive(Debug, Symbol)]
 struct DefName(NameOp, NameString, DataRefObject);
@@ -242,7 +258,7 @@ enum ExpressionOpcode {
     DefAnd(DefAnd),
     DefBuffer(DefBuffer),
     DefConcat(DefConcat),
-    // DefConcatRes(DefConcatRes),
+    DefConcatRes(DefConcatRes),
     // DefCondRefOf(DefCondRefOf),
     // DefCopyObject(DefCopyObject),
     // DefDecrement(DefDecrement),
