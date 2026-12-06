@@ -18,6 +18,12 @@ impl From<&[u8]> for TermList {
 }
 
 /// # References
+/// * [AddOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#addop)
+#[derive(Debug, Symbol)]
+#[value(0x72)]
+struct AddOp;
+
+/// # References
 /// * [AliasOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#aliasop)
 #[derive(Debug, Symbol)]
 #[value(0x06)]
@@ -139,6 +145,11 @@ enum DataRefObject {
 }
 
 /// # References
+/// * [DefAdd](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defadd)
+#[derive(Debug, Symbol)]
+struct DefAdd(AddOp, [Operand; 2], Target);
+
+/// # References
 /// * [DefAlias](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defalias)
 #[derive(Debug, Symbol)]
 struct DefAlias(AliasOp, [NameString; 2]);
@@ -200,7 +211,7 @@ struct DualNamePrefix;
 #[derive(Debug, Symbol)]
 enum ExpressionOpcode {
     DefAcquire(DefAcquire),
-    // DefAdd(DefAdd),
+    DefAdd(DefAdd),
     // DefAnd(DefAnd),
     // DefBuffer(DefBuffer),
     // DefConcat(DefConcat),
@@ -418,6 +429,11 @@ struct OpRegionOp(ExtOpPrefix, OpRegionOpSuffix);
 struct OpRegionOpSuffix;
 
 /// # References
+/// * [Operand](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#operand)
+#[derive(Debug, Symbol)]
+struct Operand(TermArg);
+
+/// # References
 /// * [PackageElement](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#packageelement)
 #[derive(Debug, Symbol)]
 enum PackageElement {
@@ -616,6 +632,14 @@ enum SuperName {
     SimpleName(SimpleName),
     // DebugObj(DebugObj),
     // ReferenceTypeOpcode(ReferenceTypeOpcode),
+}
+
+/// # References
+/// * [Target](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#target)
+#[derive(Debug, Symbol)]
+enum Target {
+    SuperName(SuperName),
+    NullName(NullName),
 }
 
 /// # References
