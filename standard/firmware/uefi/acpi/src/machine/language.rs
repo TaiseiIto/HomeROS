@@ -24,10 +24,44 @@ impl From<&[u8]> for TermList {
 struct ArgObj(u8);
 
 /// # References
+/// * [ByteConst](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#byteconst)
+#[derive(Debug, Symbol)]
+struct ByteConst(BytePrefix, ByteData);
+
+/// # References
 /// * [ByteData](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#bytedata)
 #[derive(Debug, Symbol)]
 #[value(..)]
 struct ByteData(u8);
+
+/// # References
+/// * [BytePrefix](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#byteprefix)
+#[derive(Debug, Symbol)]
+#[value(0x0a)]
+struct BytePrefix;
+
+/// # References
+/// * [ComputationalData](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#computationaldata)
+#[derive(Debug, Symbol)]
+enum ComputationalData {
+    ByteConst(ByteConst),
+    // WordConst(WordConst),
+    // DWordConst(DWordConst),
+    // QWordConst(QWordConst),
+    // String(String),
+    // ConstObj(ConstObj),
+    // RevisionOp(RevisionOp),
+    // DefBuffer(DefBuffer),
+}
+
+/// # References
+/// * [DataObject](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#dataobject)
+#[derive(Debug, Symbol)]
+enum DataObject {
+    ComputationalData(ComputationalData),
+    // DefPackage(DefPackage),
+    // DefVarPackage(DefVarPackage),
+}
 
 /// # References
 /// * [DefOpRegion](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defopregion)
@@ -288,7 +322,7 @@ struct SegCount(ByteData);
 #[derive(Debug, Symbol)]
 enum TermArg {
     // ExpressionOpcode(ExpressionOpcode),
-    // DataObject(DataObject),
+    DataObject(DataObject),
     ArgObj(ArgObj),
     LocalObj(LocalObj),
 }
