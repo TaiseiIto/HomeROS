@@ -374,6 +374,11 @@ struct DefMultiply(MultiplyOp, [Operand; 2], Target);
 struct DefNAnd(NAndOp, [Operand; 2], Target);
 
 /// # References
+/// * [DefNOr](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defnor)
+#[derive(Debug, Symbol)]
+struct DefNOr(NOrOp, [Operand; 2], Target);
+
+/// # References
 /// * [DefName](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defname)
 #[derive(Debug, Symbol)]
 struct DefName(NameOp, NameString, DataRefObject);
@@ -474,7 +479,7 @@ enum ExpressionOpcode {
     DefMod(DefMod),
     DefMultiply(DefMultiply),
     DefNAnd(DefNAnd),
-    // DefNOr(DefNOr),
+    DefNOr(DefNOr),
     // DefNot(DefNot),
     // DefObjectType(DefObjectType),
     // DefOr(DefOr),
@@ -679,6 +684,12 @@ struct MutexObject(SuperName);
 #[derive(Debug, Symbol)]
 #[value(0x7c)]
 struct NAndOp;
+
+/// # References
+/// * [NOrOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#norop)
+#[derive(Debug, Symbol)]
+#[value(0x7e)]
+struct NOrOp;
 
 /// # References
 /// * [NameChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#namechar)
