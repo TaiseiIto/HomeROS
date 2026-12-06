@@ -279,6 +279,11 @@ struct DefDecrement(DecrementOp, SuperName);
 struct DefDerefOf(DerefOfOp, ObjReference);
 
 /// # References
+/// * [DefDivide](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defdivide)
+#[derive(Debug, Symbol)]
+struct DefDivide(DivideOp, Dividend, Divisor, Remainder, Quotient);
+
+/// # References
 /// * [DefIndex](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defindex)
 #[derive(Debug, Symbol)]
 struct DefIndex(IndexOp, BuffPkgStrObj, IndexValue, Target);
@@ -326,6 +331,22 @@ struct DerefOfOp;
 struct DigitChar(char);
 
 /// # References
+/// * [DivideOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#divideop)
+#[derive(Debug, Symbol)]
+#[value(0x78)]
+struct DivideOp;
+
+/// # References
+/// * [Dividend](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#dividend)
+#[derive(Debug, Symbol)]
+struct Dividend(TermArg);
+
+/// # References
+/// * [Divisor](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#divisor)
+#[derive(Debug, Symbol)]
+struct Divisor(TermArg);
+
+/// # References
 /// * [DualNamePath](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#dualnamepath)
 #[derive(Debug, Symbol)]
 struct DualNamePath(DualNamePrefix, [NameSeg; 2]);
@@ -350,7 +371,7 @@ enum ExpressionOpcode {
     DefCopyObject(DefCopyObject),
     DefDecrement(DefDecrement),
     DefDerefOf(DefDerefOf),
-    // DefDivide(DefDivide),
+    DefDivide(DefDivide),
     // DefFindSetLeftBit(DefFindSetLeftBit),
     // DefFindSetRightBit(DefFindSetRightBit),
     // DefFromBCD(DefFromBCD),
@@ -687,6 +708,11 @@ struct QWordData([DWordData; 2]);
 struct QWordPrefix;
 
 /// # References
+/// * [Quotient](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#remainder)
+#[derive(Debug, Symbol)]
+struct Quotient(Target);
+
+/// # References
 /// * [RefOfOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#refofop)
 #[derive(Debug, Symbol)]
 #[value(0x71)]
@@ -715,6 +741,11 @@ struct RegionOffset(TermArg);
 /// * [RegionSpace](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#regionspace)
 #[derive(Debug, Symbol)]
 struct RegionSpace(ByteData);
+
+/// # References
+/// * [Remainder](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#remainder)
+#[derive(Debug, Symbol)]
+struct Remainder(Target);
 
 /// # References
 /// * [RevisionOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#revisionop)
