@@ -640,7 +640,7 @@ struct ModOp;
 struct MultiNamePath(MultiNamePrefix, SegCount, Vec<NameSeg>);
 
 impl MultiNamePath {
-    fn parse(bytes: &[u8], read_all: bool) -> Option<(Self, &[u8])> {
+    fn parse(bytes: &[u8], _: bool) -> Option<(Self, &[u8])> {
         if let Some((multi_name_prefix, bytes)) = MultiNamePrefix::parse(bytes, false)
             && let Some((seg_count @ SegCount(ByteData(number_of_name_segments)), bytes)) =
                 SegCount::parse(bytes, false)
@@ -838,7 +838,7 @@ impl PkgLeadByte {
         self.read_byte_data_count_shift() as usize
     }
 
-    fn parse(bytes: &[u8], read_all: bool) -> Option<(Self, &[u8])> {
+    fn parse(bytes: &[u8], _: bool) -> Option<(Self, &[u8])> {
         bytes
             .split_first()
             .map(|(byte, remaining_bytes)| (PkgLeadByteRaw(*byte).into(), remaining_bytes))
@@ -866,7 +866,7 @@ impl PkgLength {
             + pkg_lead_byte.read_length_shift() as usize
     }
 
-    fn parse(bytes: &[u8], read_all: bool) -> Option<(Self, &[u8], &[u8])> {
+    fn parse(bytes: &[u8], _: bool) -> Option<(Self, &[u8], &[u8])> {
         let (pkg_lead_byte, mut remaining_bytes): (PkgLeadByte, &[u8]) =
             PkgLeadByte::parse(bytes, false).unwrap();
         let mut lengths: Vec<ByteData> = Vec::default();
