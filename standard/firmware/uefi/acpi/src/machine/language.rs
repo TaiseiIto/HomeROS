@@ -324,6 +324,11 @@ struct DefLAnd(LAndOp, [Operand; 2]);
 struct DefLEqual(LEqualOp, [Operand; 2]);
 
 /// # References
+/// * [DefLGreater](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#deflgreater)
+#[derive(Debug, Symbol)]
+struct DefLGreater(LGreaterOp, [Operand; 2]);
+
+/// # References
 /// * [DefName](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defname)
 #[derive(Debug, Symbol)]
 struct DefName(NameOp, NameString, DataRefObject);
@@ -414,7 +419,7 @@ enum ExpressionOpcode {
     DefIndex(DefIndex),
     DefLAnd(DefLAnd),
     DefLEqual(DefLEqual),
-    // DefLGreater(DefLGreater),
+    DefLGreater(DefLGreater),
     // DefLGreaterEqual(DefLGreaterEqual),
     // DefLLess(DefLLess),
     // DefLLessEqual(DefLLessEqual),
@@ -506,6 +511,12 @@ struct LAndOp;
 #[derive(Debug, Symbol)]
 #[value(0x93)]
 struct LEqualOp;
+
+/// # References
+/// * [LGreaterOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#lgreaterop)
+#[derive(Debug, Symbol)]
+#[value(0x94)]
+struct LGreaterOp;
 
 /// # References
 /// * [LeadNameChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#leadnamechar)
