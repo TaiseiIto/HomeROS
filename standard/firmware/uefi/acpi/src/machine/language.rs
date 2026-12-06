@@ -513,7 +513,7 @@ enum ExpressionOpcode {
     DefShiftLeft(DefShiftLeft),
     DefShiftRight(DefShiftRight),
     DefSizeOf(DefSizeOf),
-    // DefStore(DefStore),
+    DefStore(DefStore),
     // DefSubtract(DefSubtract),
     // DefTimer(DefTimer),
     // DefToBcd(DefToBcd),
@@ -990,6 +990,11 @@ struct DefShiftRight(ShiftRightOp, Operand, ShiftCount, Target);
 struct DefSizeOf(SizeOfOp, SuperName);
 
 /// # References
+/// * [DefStore](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defstore)
+#[derive(Debug, Symbol)]
+struct DefStore(StoreOp, TermArg, SuperName);
+
+/// # References
 /// * [RegionLen](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#regionlen)
 #[derive(Debug, Symbol)]
 struct RegionLen(TermArg);
@@ -1096,6 +1101,12 @@ enum StatementOpcode {
     // DefStall(DefStall),
     // DefWhile(DefWhile),
 }
+
+/// # References
+/// * [StoreOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#storeop)
+#[derive(Debug, Symbol)]
+#[value(0x70)]
+struct StoreOp;
 
 /// # References
 /// * [String](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#aml-string)
