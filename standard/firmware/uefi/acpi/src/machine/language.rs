@@ -73,6 +73,11 @@ struct BreakOp;
 struct BufData(TermArg);
 
 /// # References
+/// * [BuffPkgStrObj](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#buffpkgstrobj)
+#[derive(Debug, Symbol)]
+struct BuffPkgStrObj(TermArg);
+
+/// # References
 /// * [BufferOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#bufferop)
 #[derive(Debug, Symbol)]
 #[value(0x11)]
@@ -252,6 +257,11 @@ struct DefCondRefOf(CondRefOfOp, SuperName, Target);
 struct DefDerefOf(DerefOfOp, ObjReference);
 
 /// # References
+/// * [DefIndex](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defindex)
+#[derive(Debug, Symbol)]
+struct DefIndex(IndexOp, BuffPkgStrObj, IndexValue, Target);
+
+/// # References
 /// * [DefName](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defname)
 #[derive(Debug, Symbol)]
 struct DefName(NameOp, NameString, DataRefObject);
@@ -323,7 +333,7 @@ enum ExpressionOpcode {
     // DefFindSetRightBit(DefFindSetRightBit),
     // DefFromBCD(DefFromBCD),
     // DefIncrement(DefIncrement),
-    // DefIndex(DefIndex),
+    DefIndex(DefIndex),
     // DefLAnd(DefLAnd),
     // DefLEqual(DefLEqual),
     // DefLGreater(DefLGreater),
@@ -368,6 +378,17 @@ enum ExpressionOpcode {
 #[derive(Debug, Symbol)]
 #[value(0x5b)]
 struct ExtOpPrefix;
+
+/// # References
+/// * [IndexOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#indexop)
+#[derive(Debug, Symbol)]
+#[value(0x88)]
+struct IndexOp;
+
+/// # References
+/// * [IndexValue](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#indexvalue)
+#[derive(Debug, Symbol)]
+struct IndexValue(TermArg);
 
 /// # References
 /// * [LeadNameChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#leadnamechar)
@@ -655,7 +676,7 @@ struct RefOfOp;
 enum ReferenceTypeOpcode {
     DefRefOf(DefRefOf),
     DefDerefOf(DefDerefOf),
-    // DefIndex(DefIndex),
+    DefIndex(DefIndex),
     // UserTermObj(UserTermObj),
 }
 
