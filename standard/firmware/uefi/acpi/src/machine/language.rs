@@ -493,6 +493,11 @@ struct DefToString(ToStringOp, TermArg, LengthArg, Target);
 struct DefVarPackage(VarPackageOp, PkgLength, VarNumElements, PackageElementList);
 
 /// # References
+/// * [DefWait](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defwait)
+#[derive(Debug, Symbol)]
+struct DefWait(WaitOp, EventObject, Operand);
+
+/// # References
 /// * [DerefOfOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#derefofop)
 #[derive(Debug, Symbol)]
 #[value(0x83)]
@@ -530,6 +535,11 @@ struct DualNamePath(DualNamePrefix, [NameSeg; 2]);
 #[derive(Debug, Symbol)]
 #[value(0x2e)]
 struct DualNamePrefix;
+
+/// # References
+/// * [EventObject](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#eventobject)
+#[derive(Debug, Symbol)]
+struct EventObject(SuperName);
 
 /// # References
 /// * [ExpressionOpcode](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#expressionopcode)
@@ -582,7 +592,7 @@ enum ExpressionOpcode {
     DefToHexString(DefToHexString),
     DefToInteger(DefToInteger),
     DefToString(DefToString),
-    // DefWait(DefWait),
+    DefWait(DefWait),
     // DefXOr(DefXOr),
     // MethodInvocation(MethodInvocation),
 }
@@ -1277,6 +1287,15 @@ struct VarNumElements(TermArg);
 #[derive(Debug, Symbol)]
 #[value(0x13)]
 struct VarPackageOp;
+
+/// # References
+/// * [WaitOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#waitop)
+#[derive(Debug, Symbol)]
+struct WaitOp(ExtOpPrefix, WaitOpSuffix);
+
+#[derive(Debug, Symbol)]
+#[value(0x25)]
+struct WaitOpSuffix;
 
 /// # References
 /// * [WordConst](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#wordconst)
