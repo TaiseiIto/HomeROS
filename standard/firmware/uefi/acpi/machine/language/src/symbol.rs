@@ -199,8 +199,13 @@ impl Component {
                 let last_symbol: Ident =
                     Ident::new(&format!("symbol{}", elements.len()), Span::call_site());
                 let last_value: TokenStream = last_element.value();
+                let read_all: TokenStream = if contains_pkg_length {
+                    quote! { true }
+                } else {
+                    quote! { read_all }
+                };
                 let last_let: TokenStream = quote! {
-                    let read_all = true && let Some((#last_symbol, bytes)) = #last_value
+                    let read_all = #read_all && let Some((#last_symbol, bytes)) = #last_value
                 };
                 lets.push(last_let);
                 symbols.push(last_symbol);
