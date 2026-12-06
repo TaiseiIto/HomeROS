@@ -384,6 +384,11 @@ struct DefNOr(NOrOp, [Operand; 2], Target);
 struct DefName(NameOp, NameString, DataRefObject);
 
 /// # References
+/// * [DefNot](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defnot)
+#[derive(Debug, Symbol)]
+struct DefNot(NotOp, Operand, Target);
+
+/// # References
 /// * [DefOpRegion](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defopregion)
 #[derive(Debug, Symbol)]
 struct DefOpRegion(OpRegionOp, NameString, RegionSpace, RegionOffset, RegionLen);
@@ -480,7 +485,7 @@ enum ExpressionOpcode {
     DefMultiply(DefMultiply),
     DefNAnd(DefNAnd),
     DefNOr(DefNOr),
-    // DefNot(DefNot),
+    DefNot(DefNot),
     // DefObjectType(DefObjectType),
     // DefOr(DefOr),
     DefPackage(DefPackage),
@@ -743,6 +748,12 @@ enum NameString {
 enum NamedObj {
     DefOpRegion(DefOpRegion),
 }
+
+/// # References
+/// * [NotOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#notop)
+#[derive(Debug, Symbol)]
+#[value(0x80)]
+struct NotOp;
 
 /// # References
 /// * [NullChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#nullchar)
