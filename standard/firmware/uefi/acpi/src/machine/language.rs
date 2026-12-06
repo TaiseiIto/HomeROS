@@ -314,6 +314,11 @@ struct DefIncrement(IncrementOp, SuperName);
 struct DefIndex(IndexOp, BuffPkgStrObj, IndexValue, Target);
 
 /// # References
+/// * [DefLAnd](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defland)
+#[derive(Debug, Symbol)]
+struct DefLAnd(LAndOp, [Operand; 2]);
+
+/// # References
 /// * [DefName](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defname)
 #[derive(Debug, Symbol)]
 struct DefName(NameOp, NameString, DataRefObject);
@@ -402,7 +407,7 @@ enum ExpressionOpcode {
     DefFromBcd(DefFromBcd),
     DefIncrement(DefIncrement),
     DefIndex(DefIndex),
-    // DefLAnd(DefLAnd),
+    DefLAnd(DefLAnd),
     // DefLEqual(DefLEqual),
     // DefLGreater(DefLGreater),
     // DefLGreaterEqual(DefLGreaterEqual),
@@ -484,6 +489,12 @@ struct IndexOp;
 /// * [IndexValue](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#indexvalue)
 #[derive(Debug, Symbol)]
 struct IndexValue(TermArg);
+
+/// # References
+/// * [LAndOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#landop)
+#[derive(Debug, Symbol)]
+#[value(0x90)]
+struct LAndOp;
 
 /// # References
 /// * [LeadNameChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#leadnamechar)
