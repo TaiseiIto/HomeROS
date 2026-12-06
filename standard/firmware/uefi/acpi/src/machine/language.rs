@@ -349,6 +349,11 @@ struct DefLOr(LOrOp, [Operand; 2]);
 struct DefLoadTable(LoadTableOp, [TermArg; 6]);
 
 /// # References
+/// * [DefMatch](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defmatch)
+#[derive(Debug, Symbol)]
+struct DefMatch(MatchOp, SearchPkg, [(MatchOpcode, Operand); 2], StartIndex);
+
+/// # References
 /// * [DefMid](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defmid)
 #[derive(Debug, Symbol)]
 struct DefMid(MidOp, MidObj, [TermArg; 2], Target);
@@ -450,7 +455,7 @@ enum ExpressionOpcode {
     DefLNot(DefLNot),
     DefLoadTable(DefLoadTable),
     DefLOr(DefLOr),
-    // DefMatch(DefMatch),
+    DefMatch(DefMatch),
     // DefMod(DefMod),
     // DefMultiply(DefMultiply),
     // DefNAnd(DefNAnd),
@@ -580,6 +585,17 @@ struct LoadTableOpSuffix;
 #[derive(Debug, Symbol)]
 #[value(0x60..=0x67)]
 struct LocalObj(u8);
+
+/// # References
+/// * [MatchOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#matchop)
+#[derive(Debug, Symbol)]
+#[value(0x89)]
+struct MatchOp;
+
+/// # References
+/// * [MatchOpcode](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#matchopcode)
+#[derive(Debug, Symbol)]
+struct MatchOpcode(ByteData);
 
 /// # References
 /// * [MidObj](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#midobj)
@@ -914,6 +930,11 @@ struct RootChar;
 struct ScopeOp;
 
 /// # References
+/// * [SearchPkg](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#searchpkg)
+#[derive(Debug, Symbol)]
+struct SearchPkg(TermArg);
+
+/// # References
 /// * [SegCount](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#segcount)
 #[derive(Debug, Symbol)]
 struct SegCount(ByteData);
@@ -926,6 +947,11 @@ enum SimpleName {
     ArgObj(ArgObj),
     LocalObj(LocalObj),
 }
+
+/// # References
+/// * [StartIndex](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#startindex)
+#[derive(Debug, Symbol)]
+struct StartIndex(TermArg);
 
 /// # References
 /// * [StatementOpcode](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#statementopcode)
