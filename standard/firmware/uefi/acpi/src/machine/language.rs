@@ -70,8 +70,8 @@ enum ComputationalData {
 #[derive(Debug, Symbol)]
 enum ConstObj {
     ZeroOp(ZeroOp),
-    // OneOp(OneOp),
-    // OnesOp(OnesOp),
+    OneOp(OneOp),
+    OnesOp(OnesOp),
 }
 
 /// # References
@@ -246,6 +246,18 @@ enum Object {
     NameSpaceModifierObj(NameSpaceModifierObj),
     NamedObj(NamedObj),
 }
+
+/// # References
+/// * [OneOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#oneop)
+#[derive(Debug, Symbol)]
+#[value(0x01)]
+struct OneOp;
+
+/// # References
+/// * [OnesOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#onesop)
+#[derive(Debug, Symbol)]
+#[value(0xff)]
+struct OnesOp;
 
 /// # References
 /// * [OpRegionOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#opregionop)
