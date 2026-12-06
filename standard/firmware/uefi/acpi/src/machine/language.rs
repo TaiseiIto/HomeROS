@@ -247,6 +247,11 @@ struct DefConcatRes(ConcatResOp, [BufData; 2], Target);
 struct DefCondRefOf(CondRefOfOp, SuperName, Target);
 
 /// # References
+/// * [DefDerefOf](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defderefof)
+#[derive(Debug, Symbol)]
+struct DefDerefOf(DerefOfOp, ObjReference);
+
+/// # References
 /// * [DefName](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defname)
 #[derive(Debug, Symbol)]
 struct DefName(NameOp, NameString, DataRefObject);
@@ -275,6 +280,12 @@ struct DefScope(ScopeOp, PkgLength, NameString, TermList);
 /// * [DefVarPackage](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defvarpackage)
 #[derive(Debug, Symbol)]
 struct DefVarPackage(VarPackageOp, PkgLength, VarNumElements, PackageElementList);
+
+/// # References
+/// * [DerefOfOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#derefofop)
+#[derive(Debug, Symbol)]
+#[value(0x83)]
+struct DerefOfOp;
 
 /// # References
 /// * [DigitChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#digitchar)
@@ -306,7 +317,7 @@ enum ExpressionOpcode {
     DefCondRefOf(DefCondRefOf),
     // DefCopyObject(DefCopyObject),
     // DefDecrement(DefDecrement),
-    // DefDerefOf(DefDerefOf),
+    DefDerefOf(DefDerefOf),
     // DefDivide(DefDivide),
     // DefFindSetLeftBit(DefFindSetLeftBit),
     // DefFindSetRightBit(DefFindSetRightBit),
@@ -643,7 +654,7 @@ struct RefOfOp;
 #[derive(Debug, Symbol)]
 enum ReferenceTypeOpcode {
     DefRefOf(DefRefOf),
-    // DefDerefOf(DefDerefOf),
+    DefDerefOf(DefDerefOf),
     // DefIndex(DefIndex),
     // UserTermObj(UserTermObj),
 }
