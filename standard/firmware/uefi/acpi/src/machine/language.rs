@@ -24,6 +24,17 @@ impl From<&[u8]> for TermList {
 struct ArgObj(u8);
 
 /// # References
+/// * [AsciiChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#asciichar)
+#[derive(Debug, Symbol)]
+#[value(0x01..=0x7f)]
+struct AsciiChar(char);
+
+/// # References
+/// * [AsciiCharList](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#asciicharlist)
+#[derive(Debug, Symbol)]
+struct AsciiCharList(Vec<AsciiChar>);
+
+/// # References
 /// * [ByteConst](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#byteconst)
 #[derive(Debug, Symbol)]
 struct ByteConst(BytePrefix, ByteData);
@@ -48,7 +59,7 @@ enum ComputationalData {
     WordConst(WordConst),
     DWordConst(DWordConst),
     QWordConst(QWordConst),
-    // String(String),
+    String(String),
     // ConstObj(ConstObj),
     // RevisionOp(RevisionOp),
     // DefBuffer(DefBuffer),
@@ -206,6 +217,12 @@ enum NameString {
 enum NamedObj {
     DefOpRegion(DefOpRegion),
 }
+
+/// # References
+/// * [NullChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#nullchar)
+#[derive(Debug, Symbol)]
+#[value(0x00)]
+struct NullChar;
 
 /// # References
 /// * [NullName](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#nullname)
@@ -375,6 +392,17 @@ enum TermObj {
 #[derive(Debug, Symbol)]
 #[value(0x10)]
 struct ScopeOp;
+
+/// # References
+/// * [String](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#aml-string)
+#[derive(Debug, Symbol)]
+struct String(StringPrefix, AsciiCharList, NullChar);
+
+/// # References
+/// * [StringPrefix](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#stringprefix)
+#[derive(Debug, Symbol)]
+#[value(0x0d)]
+struct StringPrefix;
 
 #[derive(Debug, Symbol)]
 #[value('_')]
