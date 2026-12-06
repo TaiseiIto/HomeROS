@@ -140,6 +140,11 @@ struct DefAlias(AliasOp, [NameString; 2]);
 struct DefBuffer(BufferOp, PkgLength, BufferSize, ByteList);
 
 /// # References
+/// * [DefName](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defname)
+#[derive(Debug, Symbol)]
+struct DefName(NameOp, NameString, DataRefObject);
+
+/// # References
 /// * [DefOpRegion](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defopregion)
 #[derive(Debug, Symbol)]
 struct DefOpRegion(OpRegionOp, NameString, RegionSpace, RegionOffset, RegionLen);
@@ -239,6 +244,12 @@ enum NameChar {
 }
 
 /// # References
+/// * [NameOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#nameop)
+#[derive(Debug, Symbol)]
+#[value(0x08)]
+struct NameOp;
+
+/// # References
 /// * [NamePath](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#namepath)
 #[derive(Debug, Symbol)]
 enum NamePath {
@@ -258,7 +269,7 @@ struct NameSeg(LeadNameChar, [NameChar; 3]);
 #[derive(Debug, Symbol)]
 enum NameSpaceModifierObj {
     DefAlias(DefAlias),
-    // DefName(DefName),
+    DefName(DefName),
     DefScope(DefScope),
 }
 
