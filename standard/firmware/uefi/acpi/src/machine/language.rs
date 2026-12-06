@@ -112,7 +112,7 @@ struct DWordPrefix;
 enum DataObject {
     ComputationalData(ComputationalData),
     DefPackage(DefPackage),
-    // DefVarPackage(DefVarPackage),
+    DefVarPackage(DefVarPackage),
 }
 
 /// # References
@@ -142,6 +142,11 @@ struct DefPackage(PackageOp, PkgLength, NumElements, PackageElementList);
 /// * [DefScope](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defscope)
 #[derive(Debug, Symbol)]
 struct DefScope(ScopeOp, PkgLength, NameString, TermList);
+
+/// # References
+/// * [DefVarPackage](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defvarpackage)
+#[derive(Debug, Symbol)]
+struct DefVarPackage(VarPackageOp, PkgLength, VarNumElements, PackageElementList);
 
 /// # References
 /// * [DigitChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#digitchar)
@@ -502,6 +507,17 @@ struct Underscore;
 #[derive(Debug, Symbol)]
 #[value('A'..='Z')]
 struct Uppercase(char);
+
+/// # References
+/// * [VarNumElements](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#varnumelements)
+#[derive(Debug, Symbol)]
+struct VarNumElements(TermArg);
+
+/// # References
+/// * [VarPackageOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#varpackageop)
+#[derive(Debug, Symbol)]
+#[value(0x13)]
+struct VarPackageOp;
 
 /// # References
 /// * [WordConst](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#wordconst)
