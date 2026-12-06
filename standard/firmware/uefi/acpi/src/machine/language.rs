@@ -424,6 +424,11 @@ struct DefNOr(NOrOp, [Operand; 2], Target);
 struct DefName(NameOp, NameString, DataRefObject);
 
 /// # References
+/// * [DefNoop](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defnoop)
+#[derive(Debug, Symbol)]
+struct DefNoop(NoopOp);
+
+/// # References
 /// * [DefNot](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defnot)
 #[derive(Debug, Symbol)]
 struct DefNot(NotOp, Operand, Target);
@@ -925,6 +930,12 @@ enum NamedObj {
 }
 
 /// # References
+/// * [NoopOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#noopop)
+#[derive(Debug, Symbol)]
+#[value(0xa3)]
+struct NoopOp;
+
+/// # References
 /// * [NotOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#notop)
 #[derive(Debug, Symbol)]
 #[value(0x80)]
@@ -1232,7 +1243,7 @@ enum StatementOpcode {
     DefContinue(DefContinue),
     DefFatal(DefFatal),
     DefIfElse(DefIfElse),
-    // DefNoop(DefNoop),
+    DefNoop(DefNoop),
     // DefNotify(DefNotify),
     // DefRelease(DefRelease),
     // DefReset(DefReset),
