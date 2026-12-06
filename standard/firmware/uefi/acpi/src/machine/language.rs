@@ -434,6 +434,11 @@ struct DefNoop(NoopOp);
 struct DefNot(NotOp, Operand, Target);
 
 /// # References
+/// * [DefNotify](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defnotify)
+#[derive(Debug, Symbol)]
+struct DefNotify(NotifyOp, NotifyObject, NotifyValue);
+
+/// # References
 /// * [DefObjectType](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defobjecttype)
 #[derive(Debug, Symbol)]
 struct DefObjectType(ObjectTypeOp, DefObjectTypeEnum);
@@ -942,6 +947,22 @@ struct NoopOp;
 struct NotOp;
 
 /// # References
+/// * [NotifyObject](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#notifyobject)
+#[derive(Debug, Symbol)]
+struct NotifyObject(SuperName);
+
+/// # References
+/// * [NotifyOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#notifyop)
+#[derive(Debug, Symbol)]
+#[value(0x86)]
+struct NotifyOp;
+
+/// # References
+/// * [NotifyValue](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#notifyvalue)
+#[derive(Debug, Symbol)]
+struct NotifyValue(TermArg);
+
+/// # References
 /// * [NullChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#nullchar)
 #[derive(Debug, Symbol)]
 #[value(0x00)]
@@ -1244,7 +1265,7 @@ enum StatementOpcode {
     DefFatal(DefFatal),
     DefIfElse(DefIfElse),
     DefNoop(DefNoop),
-    // DefNotify(DefNotify),
+    DefNotify(DefNotify),
     // DefRelease(DefRelease),
     // DefReset(DefReset),
     // DefReturn(DefReturn),
