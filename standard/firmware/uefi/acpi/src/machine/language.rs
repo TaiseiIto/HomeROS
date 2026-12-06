@@ -18,6 +18,15 @@ impl From<&[u8]> for TermList {
 }
 
 /// # References
+/// * [AcquireOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#acquireop)
+#[derive(Debug, Symbol)]
+struct AcquireOp(ExtOpPrefix, AcquireOpSuffix);
+
+#[derive(Debug, Symbol)]
+#[value(0x23)]
+struct AcquireOpSuffix;
+
+/// # References
 /// * [AddOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#addop)
 #[derive(Debug, Symbol)]
 #[value(0x72)]
@@ -30,13 +39,10 @@ struct AddOp;
 struct AliasOp;
 
 /// # References
-/// * [AcquireOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#acquireop)
+/// * [AndOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#andop)
 #[derive(Debug, Symbol)]
-struct AcquireOp(ExtOpPrefix, AcquireOpSuffix);
-
-#[derive(Debug, Symbol)]
-#[value(0x23)]
-struct AcquireOpSuffix;
+#[value(0x7b)]
+struct AndOp;
 
 /// # References
 /// * [ArgObj](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#argobj)
@@ -145,6 +151,11 @@ enum DataRefObject {
 }
 
 /// # References
+/// * [DefAcquire](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defacquire)
+#[derive(Debug, Symbol)]
+struct DefAcquire(AcquireOp, MutexObject, Timeout);
+
+/// # References
 /// * [DefAdd](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defadd)
 #[derive(Debug, Symbol)]
 struct DefAdd(AddOp, [Operand; 2], Target);
@@ -155,9 +166,9 @@ struct DefAdd(AddOp, [Operand; 2], Target);
 struct DefAlias(AliasOp, [NameString; 2]);
 
 /// # References
-/// * [DefAcquire](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defacquire)
+/// * [DefAnd](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defand)
 #[derive(Debug, Symbol)]
-struct DefAcquire(AcquireOp, MutexObject, Timeout);
+struct DefAnd(AndOp, [Operand; 2], Target);
 
 /// # References
 /// * [DefBuffer](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defbuffer)
