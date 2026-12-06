@@ -163,7 +163,9 @@ impl Component {
                 }
             }
             Self::Tuple { name, elements } => {
-                let (lets, (symbols, element_is_pkg_length)): (
+                let (last_element, elements): (&Self, &[Self]) =
+                    elements.as_slice().split_last().unwrap();
+                let (mut lets, (mut symbols, element_is_pkg_length)): (
                     Vec<TokenStream>,
                     (Vec<Ident>, Vec<bool>),
                 ) = elements
@@ -191,11 +193,19 @@ impl Component {
                         (let_statement, (symbol, element_is_pkg_length))
                     })
                     .unzip();
+                let contains_pkg_length: bool = element_is_pkg_length
+                    .into_iter()
+                    .any(|element_is_pkg_length| element_is_pkg_length);
+                let last_symbol: Ident =
+                    Ident::new(&format!("symbol{}", elements.len()), Span::call_site());
+                let last_value: TokenStream = last_element.value();
+                let last_let: TokenStream = quote! {
+                    let read_all = true && let Some((#last_symbol, bytes)) = #last_value
+                };
+                lets.push(last_let);
+                symbols.push(last_symbol);
                 let bytes: Ident = Ident::new(
-                    if element_is_pkg_length
-                        .into_iter()
-                        .any(|element_is_pkg_length| element_is_pkg_length)
-                    {
+                    if contains_pkg_length {
                         "remaining_bytes"
                     } else {
                         "bytes"
