@@ -62,6 +62,11 @@ struct AsciiChar(char);
 struct AsciiCharList(Vec<AsciiChar>);
 
 /// # References
+/// * [BcdValue](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#bcdvalue)
+#[derive(Debug, Symbol)]
+struct BcdValue(TermArg);
+
+/// # References
 /// * [BreakOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#breakop)
 #[derive(Debug, Symbol)]
 #[value(0xa5)]
@@ -294,6 +299,11 @@ struct DefFindSetLeftBit(FindSetLeftBitOp, Operand, Target);
 struct DefFindSetRightBit(FindSetRightBitOp, Operand, Target);
 
 /// # References
+/// * [DefFromBcd](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#deffrombcd)
+#[derive(Debug, Symbol)]
+struct DefFromBcd(FromBcdOp, BcdValue, Target);
+
+/// # References
 /// * [DefIndex](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defindex)
 #[derive(Debug, Symbol)]
 struct DefIndex(IndexOp, BuffPkgStrObj, IndexValue, Target);
@@ -384,7 +394,7 @@ enum ExpressionOpcode {
     DefDivide(DefDivide),
     DefFindSetLeftBit(DefFindSetLeftBit),
     DefFindSetRightBit(DefFindSetRightBit),
-    // DefFromBCD(DefFromBCD),
+    DefFromBcd(DefFromBcd),
     // DefIncrement(DefIncrement),
     DefIndex(DefIndex),
     // DefLAnd(DefLAnd),
@@ -415,7 +425,7 @@ enum ExpressionOpcode {
     // DefStore(DefStore),
     // DefSubtract(DefSubtract),
     // DefTimer(DefTimer),
-    // DefToBCD(DefToBCD),
+    // DefToBcd(DefToBcd),
     // DefToBuffer(DefToBuffer),
     // DefToDecimalString(DefToDecimalString),
     // DefToHexString(DefToHexString),
@@ -443,6 +453,15 @@ struct FindSetLeftBitOp;
 #[derive(Debug, Symbol)]
 #[value(0x82)]
 struct FindSetRightBitOp;
+
+/// # References
+/// * [FromBcdOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#frombcdop)
+#[derive(Debug, Symbol)]
+struct FromBcdOp(ExtOpPrefix, FromBcdOpSuffix);
+
+#[derive(Debug, Symbol)]
+#[value(0x28)]
+struct FromBcdOpSuffix;
 
 /// # References
 /// * [IndexOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#indexop)
