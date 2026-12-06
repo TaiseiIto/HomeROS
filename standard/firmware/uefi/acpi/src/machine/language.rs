@@ -155,6 +155,12 @@ enum ConstObj {
 }
 
 /// # References
+/// * [CopyObjectOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#copyobjectop)
+#[derive(Debug, Symbol)]
+#[value(0x9d)]
+struct CopyObjectOp;
+
+/// # References
 /// * [DWordConst](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#dwordconst)
 #[derive(Debug, Symbol)]
 struct DWordConst(DWordPrefix, DWordData);
@@ -252,6 +258,11 @@ struct DefConcatRes(ConcatResOp, [BufData; 2], Target);
 struct DefCondRefOf(CondRefOfOp, SuperName, Target);
 
 /// # References
+/// * [DefCopyObject](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defcopyobject)
+#[derive(Debug, Symbol)]
+struct DefCopyObject(CopyObjectOp, TermArg, SimpleName);
+
+/// # References
 /// * [DefDerefOf](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defderefof)
 #[derive(Debug, Symbol)]
 struct DefDerefOf(DerefOfOp, ObjReference);
@@ -325,7 +336,7 @@ enum ExpressionOpcode {
     DefConcat(DefConcat),
     DefConcatRes(DefConcatRes),
     DefCondRefOf(DefCondRefOf),
-    // DefCopyObject(DefCopyObject),
+    DefCopyObject(DefCopyObject),
     // DefDecrement(DefDecrement),
     DefDerefOf(DefDerefOf),
     // DefDivide(DefDivide),
@@ -677,7 +688,6 @@ enum ReferenceTypeOpcode {
     DefRefOf(DefRefOf),
     DefDerefOf(DefDerefOf),
     DefIndex(DefIndex),
-    // UserTermObj(UserTermObj),
 }
 
 /// # References
