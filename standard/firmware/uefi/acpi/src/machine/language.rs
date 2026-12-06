@@ -109,6 +109,12 @@ enum ComputationalData {
 }
 
 /// # References
+/// * [ConcatOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#concatop)
+#[derive(Debug, Symbol)]
+#[value(0x73)]
+struct ConcatOp;
+
+/// # References
 /// * [ConstObj](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#constobj)
 #[derive(Debug, Symbol)]
 enum ConstObj {
@@ -132,6 +138,11 @@ struct DWordData([WordData; 2]);
 #[derive(Debug, Symbol)]
 #[value(0x0c)]
 struct DWordPrefix;
+
+/// # References
+/// * [Data](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#data)
+#[derive(Debug, Symbol)]
+struct Data(TermArg);
 
 /// # References
 /// * [DataObject](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#dataobject)
@@ -174,6 +185,11 @@ struct DefAnd(AndOp, [Operand; 2], Target);
 /// * [DefBuffer](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defbuffer)
 #[derive(Debug, Symbol)]
 struct DefBuffer(BufferOp, PkgLength, BufferSize, ByteList);
+
+/// # References
+/// * [DefConcat](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defconcat)
+#[derive(Debug, Symbol)]
+struct DefConcat(ConcatOp, [Data; 2], Target);
 
 /// # References
 /// * [DefName](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defname)
@@ -223,9 +239,9 @@ struct DualNamePrefix;
 enum ExpressionOpcode {
     DefAcquire(DefAcquire),
     DefAdd(DefAdd),
-    // DefAnd(DefAnd),
-    // DefBuffer(DefBuffer),
-    // DefConcat(DefConcat),
+    DefAnd(DefAnd),
+    DefBuffer(DefBuffer),
+    DefConcat(DefConcat),
     // DefConcatRes(DefConcatRes),
     // DefCondRefOf(DefCondRefOf),
     // DefCopyObject(DefCopyObject),
@@ -256,8 +272,8 @@ enum ExpressionOpcode {
     // DefNot(DefNot),
     // DefObjectType(DefObjectType),
     // DefOr(DefOr),
-    // DefPackage(DefPackage),
-    // DefVarPackage(DefVarPackage),
+    DefPackage(DefPackage),
+    DefVarPackage(DefVarPackage),
     // DefRefOf(DefRefOf),
     // DefShiftLeft(DefShiftLeft),
     // DefShiftRight(DefShiftRight),
