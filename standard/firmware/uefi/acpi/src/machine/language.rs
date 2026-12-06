@@ -62,6 +62,12 @@ struct AsciiChar(char);
 struct AsciiCharList(Vec<AsciiChar>);
 
 /// # References
+/// * [BreakOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#breakop)
+#[derive(Debug, Symbol)]
+#[value(0xa5)]
+struct BreakOp;
+
+/// # References
 /// * [BufData](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#bufdata)
 #[derive(Debug, Symbol)]
 struct BufData(TermArg);
@@ -214,6 +220,11 @@ struct DefAlias(AliasOp, [NameString; 2]);
 /// * [DefAnd](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defand)
 #[derive(Debug, Symbol)]
 struct DefAnd(AndOp, [Operand; 2], Target);
+
+/// # References
+/// * [DefBreak](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defbreak)
+#[derive(Debug, Symbol)]
+struct DefBreak(BreakOp);
 
 /// # References
 /// * [DefBuffer](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defbuffer)
@@ -668,25 +679,6 @@ struct RevisionOpSuffix;
 struct RootChar;
 
 /// # References
-/// * [TermArg](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#termarg)
-#[derive(Debug, Symbol)]
-enum TermArg {
-    ExpressionOpcode(Box<ExpressionOpcode>),
-    DataObject(Box<DataObject>),
-    ArgObj(Box<ArgObj>),
-    LocalObj(Box<LocalObj>),
-}
-
-/// # References
-/// * [TermObj](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#termobj)
-#[derive(Debug, Symbol)]
-enum TermObj {
-    Object(Object),
-    // StatementOpcode(StatementOpcode),
-    ExpressionOpcode(ExpressionOpcode),
-}
-
-/// # References
 /// * [ScopeOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#scopeop)
 #[derive(Debug, Symbol)]
 #[value(0x10)]
@@ -704,6 +696,26 @@ enum SimpleName {
     NameString(NameString),
     ArgObj(ArgObj),
     LocalObj(LocalObj),
+}
+
+/// # References
+/// * [StatementOpcode](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#statementopcode)
+#[derive(Debug, Symbol)]
+enum StatementOpcode {
+    DefBreak(DefBreak),
+    // DefBreakPoint(DefBreakPoint),
+    // DefContinue(DefContinue),
+    // DefFatal(DefFatal),
+    // DefIfElse(DefIfElse),
+    // DefNoop(DefNoop),
+    // DefNotify(DefNotify),
+    // DefRelease(DefRelease),
+    // DefReset(DefReset),
+    // DefReturn(DefReturn),
+    // DefSignal(DefSignal),
+    // DefSleep(DefSleep),
+    // DefStall(DefStall),
+    // DefWhile(DefWhile),
 }
 
 /// # References
@@ -732,6 +744,25 @@ enum SuperName {
 enum Target {
     SuperName(SuperName),
     NullName(NullName),
+}
+
+/// # References
+/// * [TermArg](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#termarg)
+#[derive(Debug, Symbol)]
+enum TermArg {
+    ExpressionOpcode(Box<ExpressionOpcode>),
+    DataObject(Box<DataObject>),
+    ArgObj(Box<ArgObj>),
+    LocalObj(Box<LocalObj>),
+}
+
+/// # References
+/// * [TermObj](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#termobj)
+#[derive(Debug, Symbol)]
+enum TermObj {
+    Object(Object),
+    StatementOpcode(StatementOpcode),
+    ExpressionOpcode(ExpressionOpcode),
 }
 
 /// # References
