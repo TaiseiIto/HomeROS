@@ -408,6 +408,11 @@ enum DefObjectTypeEnum {
 struct DefOpRegion(OpRegionOp, NameString, RegionSpace, RegionOffset, RegionLen);
 
 /// # References
+/// * [DefOr](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defor)
+#[derive(Debug, Symbol)]
+struct DefOr(OrOp, [Operand; 2], Target);
+
+/// # References
 /// * [DefPackage](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defpackage)
 #[derive(Debug, Symbol)]
 struct DefPackage(PackageOp, PkgLength, NumElements, PackageElementList);
@@ -501,7 +506,7 @@ enum ExpressionOpcode {
     DefNOr(DefNOr),
     DefNot(DefNot),
     DefObjectType(DefObjectType),
-    // DefOr(DefOr),
+    DefOr(DefOr),
     DefPackage(DefPackage),
     DefVarPackage(DefVarPackage),
     DefRefOf(DefRefOf),
@@ -830,6 +835,12 @@ struct OpRegionOpSuffix;
 /// * [Operand](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#operand)
 #[derive(Debug, Symbol)]
 struct Operand(TermArg);
+
+/// # References
+/// * [OrOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#orop)
+#[derive(Debug, Symbol)]
+#[value(0x7d)]
+struct OrOp;
 
 /// # References
 /// * [PackageElement](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#packageelement)
