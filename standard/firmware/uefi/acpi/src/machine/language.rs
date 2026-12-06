@@ -73,6 +73,12 @@ struct BcdValue(TermArg);
 struct BreakOp;
 
 /// # References
+/// * [BreakPointOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#breakpointop)
+#[derive(Debug, Symbol)]
+#[value(0xcc)]
+struct BreakPointOp;
+
+/// # References
 /// * [BufData](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#bufdata)
 #[derive(Debug, Symbol)]
 struct BufData(TermArg);
@@ -247,6 +253,11 @@ struct DefAnd(AndOp, [Operand; 2], Target);
 /// * [DefBreak](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defbreak)
 #[derive(Debug, Symbol)]
 struct DefBreak(BreakOp);
+
+/// # References
+/// * [DefBreakPoint](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defbreakpoint)
+#[derive(Debug, Symbol)]
+struct DefBreakPoint(BreakPointOp);
 
 /// # References
 /// * [DefBuffer](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defbuffer)
@@ -1147,7 +1158,7 @@ struct StartIndex(TermArg);
 #[derive(Debug, Symbol)]
 enum StatementOpcode {
     DefBreak(DefBreak),
-    // DefBreakPoint(DefBreakPoint),
+    DefBreakPoint(DefBreakPoint),
     // DefContinue(DefContinue),
     // DefFatal(DefFatal),
     // DefIfElse(DefIfElse),
