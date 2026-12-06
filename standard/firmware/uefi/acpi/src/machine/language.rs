@@ -311,6 +311,11 @@ struct DefDerefOf(DerefOfOp, ObjReference);
 struct DefDivide(DivideOp, Dividend, Divisor, Remainder, Quotient);
 
 /// # References
+/// * [DefElse](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defelse)
+#[derive(Debug, Symbol)]
+struct DefElse(ElseOp, PkgLength, TermList);
+
+/// # References
 /// * [DefFatal](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#deffatal)
 #[derive(Debug, Symbol)]
 struct DefFatal(FatalOp, FatalType, FatalCode, FatalArg);
@@ -329,6 +334,14 @@ struct DefFindSetRightBit(FindSetRightBitOp, Operand, Target);
 /// * [DefFromBcd](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#deffrombcd)
 #[derive(Debug, Symbol)]
 struct DefFromBcd(FromBcdOp, BcdValue, Target);
+
+#[derive(Debug, Symbol)]
+struct DefIf(IfOp, PkgLength, Predicate, TermList);
+
+/// # References
+/// * [DefIfElse](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defifelse)
+#[derive(Debug, Symbol)]
+struct DefIfElse(DefIf, Option<DefElse>);
 
 /// # References
 /// * [DefIncrement](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defincrement)
@@ -569,6 +582,12 @@ struct DualNamePath(DualNamePrefix, [NameSeg; 2]);
 struct DualNamePrefix;
 
 /// # References
+/// * [ElseOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#elseop)
+#[derive(Debug, Symbol)]
+#[value(0xa1)]
+struct ElseOp;
+
+/// # References
 /// * [EventObject](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#eventobject)
 #[derive(Debug, Symbol)]
 struct EventObject(SuperName);
@@ -679,6 +698,12 @@ struct FromBcdOp(ExtOpPrefix, FromBcdOpSuffix);
 #[derive(Debug, Symbol)]
 #[value(0x28)]
 struct FromBcdOpSuffix;
+
+/// # References
+/// * [IfOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#ifop)
+#[derive(Debug, Symbol)]
+#[value(0xa0)]
+struct IfOp;
 
 /// # References
 /// * [IncrementOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#incrementop)
@@ -1065,6 +1090,11 @@ impl Debug for PkgLength {
 }
 
 /// # References
+/// * [Predicate](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#predicate)
+#[derive(Debug, Symbol)]
+struct Predicate(TermArg);
+
+/// # References
 /// * [PrefixPath](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#prefixpath)
 #[derive(Debug, Symbol)]
 struct PrefixPath(Vec<ParentPrefixChar>);
@@ -1201,7 +1231,7 @@ enum StatementOpcode {
     DefBreakPoint(DefBreakPoint),
     DefContinue(DefContinue),
     DefFatal(DefFatal),
-    // DefIfElse(DefIfElse),
+    DefIfElse(DefIfElse),
     // DefNoop(DefNoop),
     // DefNotify(DefNotify),
     // DefRelease(DefRelease),
