@@ -18,6 +18,12 @@ impl From<&[u8]> for TermList {
 }
 
 /// # References
+/// * [ArgObj](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#argobj)
+#[derive(Debug, Symbol)]
+#[value(0x68..=0x6e)]
+struct ArgObj(u8);
+
+/// # References
 /// * [ByteData](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#bytedata)
 #[derive(Debug, Symbol)]
 #[value(..)]
@@ -26,7 +32,7 @@ struct ByteData(u8);
 /// # References
 /// * [DefOpRegion](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defopregion)
 #[derive(Debug, Symbol)]
-struct DefOpRegion(OpRegionOp, NameString);
+struct DefOpRegion(OpRegionOp, NameString, RegionSpace, RegionOffset, RegionLen);
 
 /// # References
 /// * [DefScope](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defscope)
@@ -63,6 +69,12 @@ enum LeadNameChar {
     Uppercase(Uppercase),
     Underscore(Underscore),
 }
+
+/// # References
+/// * [LocalObj](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#localobj)
+#[derive(Debug, Symbol)]
+#[value(0x60..=0x67)]
+struct LocalObj(u8);
 
 /// # References
 /// * [MultiNamePath](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#multinamepath)
@@ -246,6 +258,21 @@ impl Debug for PkgLength {
 struct PrefixPath(Vec<ParentPrefixChar>);
 
 /// # References
+/// * [RegionLen](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#regionlen)
+#[derive(Debug, Symbol)]
+struct RegionLen(TermArg);
+
+/// # References
+/// * [RegionOffset](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#regionoffset)
+#[derive(Debug, Symbol)]
+struct RegionOffset(TermArg);
+
+/// # References
+/// * [RegionSpace](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#regionspace)
+#[derive(Debug, Symbol)]
+struct RegionSpace(ByteData);
+
+/// # References
 /// * [RootChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#rootchar)
 #[derive(Debug, Symbol)]
 #[value('\\')]
@@ -255,6 +282,16 @@ struct RootChar;
 /// * [SegCount](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#segcount)
 #[derive(Debug, Symbol)]
 struct SegCount(ByteData);
+
+/// # References
+/// * [TermArg](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#termarg)
+#[derive(Debug, Symbol)]
+enum TermArg {
+    // ExpressionOpcode(ExpressionOpcode),
+    // DataObject(DataObject),
+    ArgObj(ArgObj),
+    LocalObj(LocalObj),
+}
 
 /// # References
 /// * [TermObj](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#termobj)
