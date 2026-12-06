@@ -126,6 +126,15 @@ struct ConcatOp;
 struct ConcatResOp;
 
 /// # References
+/// * [CondRefOfOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#condrefofop)
+#[derive(Debug, Symbol)]
+struct CondRefOfOp(ExtOpPrefix, CondRefOfOpSuffix);
+
+#[derive(Debug, Symbol)]
+#[value(0x12)]
+struct CondRefOfOpSuffix;
+
+/// # References
 /// * [ConstObj](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#constobj)
 #[derive(Debug, Symbol)]
 enum ConstObj {
@@ -208,6 +217,11 @@ struct DefConcat(ConcatOp, [Data; 2], Target);
 struct DefConcatRes(ConcatResOp, [BufData; 2], Target);
 
 /// # References
+/// * [DefCondRefOf](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defcondrefof)
+#[derive(Debug, Symbol)]
+struct DefCondRefOf(CondRefOfOp, SuperName, Target);
+
+/// # References
 /// * [DefName](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defname)
 #[derive(Debug, Symbol)]
 struct DefName(NameOp, NameString, DataRefObject);
@@ -259,7 +273,7 @@ enum ExpressionOpcode {
     DefBuffer(DefBuffer),
     DefConcat(DefConcat),
     DefConcatRes(DefConcatRes),
-    // DefCondRefOf(DefCondRefOf),
+    DefCondRefOf(DefCondRefOf),
     // DefCopyObject(DefCopyObject),
     // DefDecrement(DefDecrement),
     // DefDerefOf(DefDerefOf),
