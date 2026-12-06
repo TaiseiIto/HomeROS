@@ -213,6 +213,12 @@ struct DebugOp(ExtOpPrefix, DebugOpSuffix);
 struct DebugOpSuffix;
 
 /// # References
+/// * [DecrementOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#decrementop)
+#[derive(Debug, Symbol)]
+#[value(0x76)]
+struct DecrementOp;
+
+/// # References
 /// * [DefAcquire](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defacquire)
 #[derive(Debug, Symbol)]
 struct DefAcquire(AcquireOp, MutexObject, Timeout);
@@ -261,6 +267,11 @@ struct DefCondRefOf(CondRefOfOp, SuperName, Target);
 /// * [DefCopyObject](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defcopyobject)
 #[derive(Debug, Symbol)]
 struct DefCopyObject(CopyObjectOp, TermArg, SimpleName);
+
+/// # References
+/// * [DefDecrement](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defdecrement)
+#[derive(Debug, Symbol)]
+struct DefDecrement(DecrementOp, SuperName);
 
 /// # References
 /// * [DefDerefOf](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defderefof)
@@ -337,7 +348,7 @@ enum ExpressionOpcode {
     DefConcatRes(DefConcatRes),
     DefCondRefOf(DefCondRefOf),
     DefCopyObject(DefCopyObject),
-    // DefDecrement(DefDecrement),
+    DefDecrement(DefDecrement),
     DefDerefOf(DefDerefOf),
     // DefDivide(DefDivide),
     // DefFindSetLeftBit(DefFindSetLeftBit),
