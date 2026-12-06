@@ -510,7 +510,7 @@ enum ExpressionOpcode {
     DefPackage(DefPackage),
     DefVarPackage(DefVarPackage),
     DefRefOf(DefRefOf),
-    // DefShiftLeft(DefShiftLeft),
+    DefShiftLeft(DefShiftLeft),
     // DefShiftRight(DefShiftRight),
     // DefSizeOf(DefSizeOf),
     // DefStore(DefStore),
@@ -975,6 +975,11 @@ enum ReferenceTypeOpcode {
 }
 
 /// # References
+/// * [DefShiftLeft](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defshiftleft)
+#[derive(Debug, Symbol)]
+struct DefShiftLeft(ShiftLeftOp, Operand, ShiftCount, Target);
+
+/// # References
 /// * [RegionLen](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#regionlen)
 #[derive(Debug, Symbol)]
 struct RegionLen(TermArg);
@@ -1024,6 +1029,17 @@ struct SearchPkg(TermArg);
 /// * [SegCount](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#segcount)
 #[derive(Debug, Symbol)]
 struct SegCount(ByteData);
+
+/// # References
+/// * [ShiftCount](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#shiftcount)
+#[derive(Debug, Symbol)]
+struct ShiftCount(TermArg);
+
+/// # References
+/// * [ShiftLeftOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#shiftleftop)
+#[derive(Debug, Symbol)]
+#[value(0x79)]
+struct ShiftLeftOp;
 
 /// # References
 /// * [SimpleName](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#simplename)
