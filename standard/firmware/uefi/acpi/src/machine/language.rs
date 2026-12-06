@@ -389,6 +389,20 @@ struct DefName(NameOp, NameString, DataRefObject);
 struct DefNot(NotOp, Operand, Target);
 
 /// # References
+/// * [DefObjectType](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defobjecttype)
+#[derive(Debug, Symbol)]
+struct DefObjectType(ObjectTypeOp, DefObjectTypeEnum);
+
+#[derive(Debug, Symbol)]
+enum DefObjectTypeEnum {
+    SimpleName(SimpleName),
+    DebugObj(DebugObj),
+    DefRefOf(DefRefOf),
+    DefDerefOf(DefDerefOf),
+    DefIndex(DefIndex),
+}
+
+/// # References
 /// * [DefOpRegion](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defopregion)
 #[derive(Debug, Symbol)]
 struct DefOpRegion(OpRegionOp, NameString, RegionSpace, RegionOffset, RegionLen);
@@ -486,7 +500,7 @@ enum ExpressionOpcode {
     DefNAnd(DefNAnd),
     DefNOr(DefNOr),
     DefNot(DefNot),
-    // DefObjectType(DefObjectType),
+    DefObjectType(DefObjectType),
     // DefOr(DefOr),
     DefPackage(DefPackage),
     DefVarPackage(DefVarPackage),
@@ -784,6 +798,12 @@ enum Object {
     NameSpaceModifierObj(NameSpaceModifierObj),
     NamedObj(NamedObj),
 }
+
+/// # References
+/// * [ObjectTypeOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#objecttypeop)
+#[derive(Debug, Symbol)]
+#[value(0x8e)]
+struct ObjectTypeOp;
 
 /// # References
 /// * [OneOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#oneop)
