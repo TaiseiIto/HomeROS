@@ -166,6 +166,12 @@ enum ConstObj {
 }
 
 /// # References
+/// * [ContinueOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#continueop)
+#[derive(Debug, Symbol)]
+#[value(0x9f)]
+struct ContinueOp;
+
+/// # References
 /// * [CopyObjectOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#copyobjectop)
 #[derive(Debug, Symbol)]
 #[value(0x9d)]
@@ -278,6 +284,11 @@ struct DefConcatRes(ConcatResOp, [BufData; 2], Target);
 /// * [DefCondRefOf](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defcondrefof)
 #[derive(Debug, Symbol)]
 struct DefCondRefOf(CondRefOfOp, SuperName, Target);
+
+/// # References
+/// * [DefContinue](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defcontinue)
+#[derive(Debug, Symbol)]
+struct DefContinue(ContinueOp);
 
 /// # References
 /// * [DefCopyObject](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defcopyobject)
@@ -1159,7 +1170,7 @@ struct StartIndex(TermArg);
 enum StatementOpcode {
     DefBreak(DefBreak),
     DefBreakPoint(DefBreakPoint),
-    // DefContinue(DefContinue),
+    DefContinue(DefContinue),
     // DefFatal(DefFatal),
     // DefIfElse(DefIfElse),
     // DefNoop(DefNoop),
