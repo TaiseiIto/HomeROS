@@ -940,6 +940,8 @@ enum ExpressionOpcode {
     DefWait(DefWait),
     DefXOr(DefXOr),
     // MethodInvocation(MethodInvocation),
+    NemeString(NameString), // In MethodInvocation
+    TermArg(TermArg),       // In MethodInvocation
 }
 
 /// # References
