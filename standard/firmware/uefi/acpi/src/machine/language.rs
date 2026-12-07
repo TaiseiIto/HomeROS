@@ -328,6 +328,15 @@ enum DataRefObject {
 }
 
 /// # References
+/// * [DataRegionOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#dataregionop)
+#[derive(Debug, Symbol)]
+struct DataRegionOp(ExtOpPrefix, DataRegionOpSuffix);
+
+#[derive(Debug, Symbol)]
+#[value(0x88)]
+struct DataRegionOpSuffix;
+
+/// # References
 /// * [DebugObj](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#debugobj)
 #[derive(Debug, Symbol)]
 struct DebugObj(DebugOp);
@@ -448,6 +457,11 @@ struct DefCreateQWordField(CreateQWordFieldOp, SourceBuff, ByteIndex, NameString
 /// * [DefCreateWordField](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defcreatewordfield)
 #[derive(Debug, Symbol)]
 struct DefCreateWordField(CreateWordFieldOp, SourceBuff, ByteIndex, NameString);
+
+/// # References
+/// * [DefDataRegion](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defdataregion)
+#[derive(Debug, Symbol)]
+struct DefDataRegion(DataRegionOp, NameString, [TermArg; 3]);
 
 /// # References
 /// * [DefDecrement](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defdecrement)
@@ -1235,7 +1249,7 @@ enum NamedObj {
     DefCreateField(DefCreateField),
     DefCreateQWordField(DefCreateQWordField),
     DefCreateWordField(DefCreateWordField),
-    // DefDataRegion(DefDataRegion),
+    DefDataRegion(DefDataRegion),
     // DefExternal(DefExternal),
     DefOpRegion(DefOpRegion),
     // DefPowerRes(DefPowerRes),
