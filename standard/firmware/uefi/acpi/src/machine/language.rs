@@ -518,6 +518,11 @@ struct DefSignal(SignalOp, EventObject);
 struct DefSizeOf(SizeOfOp, SuperName);
 
 /// # References
+/// * [DefSleep](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defsleep)
+#[derive(Debug, Symbol)]
+struct DefSleep(SleepOp, MsecTime);
+
+/// # References
 /// * [DefStore](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defstore)
 #[derive(Debug, Symbol)]
 struct DefStore(StoreOp, TermArg, SuperName);
@@ -848,6 +853,11 @@ struct MidOp;
 #[derive(Debug, Symbol)]
 #[value(0x85)]
 struct ModOp;
+
+/// # References
+/// * [MsecTime](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#msectime)
+#[derive(Debug, Symbol)]
+struct MsecTime(TermArg);
 
 /// # References
 /// * [MultiNamePath](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#multinamepath)
@@ -1309,6 +1319,15 @@ enum SimpleName {
 struct SizeOfOp;
 
 /// # References
+/// * [SleepOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#sleepop)
+#[derive(Debug, Symbol)]
+struct SleepOp(ExtOpPrefix, SleepOpSuffix);
+
+#[derive(Debug, Symbol)]
+#[value(0x22)]
+struct SleepOpSuffix;
+
+/// # References
 /// * [StartIndex](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#startindex)
 #[derive(Debug, Symbol)]
 struct StartIndex(TermArg);
@@ -1328,7 +1347,7 @@ enum StatementOpcode {
     DefReset(DefReset),
     DefReturn(DefReturn),
     DefSignal(DefSignal),
-    // DefSleep(DefSleep),
+    DefSleep(DefSleep),
     // DefStall(DefStall),
     // DefWhile(DefWhile),
 }
