@@ -547,6 +547,17 @@ struct DefIncrement(IncrementOp, SuperName);
 struct DefIndex(IndexOp, BuffPkgStrObj, IndexValue, Target);
 
 /// # References
+/// * [DefIndexField](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defindexfield)
+#[derive(Debug, Symbol)]
+struct DefIndexField(
+    IndexFieldOp,
+    PkgLength,
+    [NameString; 2],
+    FieldFlags,
+    FieldList,
+);
+
+/// # References
 /// * [DefLAnd](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defland)
 #[derive(Debug, Symbol)]
 struct DefLAnd(LAndOp, [Operand; 2]);
@@ -1098,6 +1109,15 @@ struct IfOp;
 struct IncrementOp;
 
 /// # References
+/// * [IndexFieldOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#indexfieldop)
+#[derive(Debug, Symbol)]
+struct IndexFieldOp(ExtOpPrefix, IndexFieldSuffix);
+
+#[derive(Debug, Symbol)]
+#[value(0x86)]
+struct IndexFieldSuffix;
+
+/// # References
 /// * [IndexOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#indexop)
 #[derive(Debug, Symbol)]
 #[value(0x88)]
@@ -1329,7 +1349,7 @@ enum NamedObj {
     DefEvent(DefEvent),
     DefExternal(DefExternal),
     DefField(DefField),
-    // DefIndexField(DefIndexField),
+    DefIndexField(DefIndexField),
     // DefMethod(DefMethod),
     // DefMutex(DefMutex),
     DefOpRegion(DefOpRegion),
