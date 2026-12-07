@@ -646,6 +646,18 @@ struct DefOr(OrOp, [Operand; 2], Target);
 struct DefPackage(PackageOp, PkgLength, NumElements, PackageElementList);
 
 /// # References
+/// * [DefPowerRes](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defpowerres)
+#[derive(Debug, Symbol)]
+struct DefPowerRes(
+    PowerResOp,
+    PkgLength,
+    NameString,
+    SystemLevel,
+    ResourceOrder,
+    TermList,
+);
+
+/// # References
 /// * [DefRefOf](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defrefof)
 #[derive(Debug, Symbol)]
 struct DefRefOf(RefOfOp, SuperName);
@@ -1268,7 +1280,7 @@ enum NamedObj {
     DefDataRegion(DefDataRegion),
     DefExternal(DefExternal),
     DefOpRegion(DefOpRegion),
-    // DefPowerRes(DefPowerRes),
+    DefPowerRes(DefPowerRes),
     // DefThermalZone(DefThermalZone),
 }
 
@@ -1470,6 +1482,15 @@ impl Debug for PkgLength {
 }
 
 /// # References
+/// * [PowerResOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#powerresop)
+#[derive(Debug, Symbol)]
+struct PowerResOp(ExtOpPrefix, PowerResOpSuffix);
+
+#[derive(Debug, Symbol)]
+#[value(0x84)]
+struct PowerResOpSuffix;
+
+/// # References
 /// * [Predicate](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#predicate)
 #[derive(Debug, Symbol)]
 struct Predicate(TermArg);
@@ -1561,6 +1582,11 @@ struct ResetOp(ExtOpPrefix, ResetOpSuffix);
 #[derive(Debug, Symbol)]
 #[value(0x26)]
 struct ResetOpSuffix;
+
+/// # References
+/// * [ResourceOrder](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#resourceorder)
+#[derive(Debug, Symbol)]
+struct ResourceOrder(WordData);
 
 /// # References
 /// * [ReturnOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#returnop)
@@ -1719,6 +1745,11 @@ enum SuperName {
     DebugObj(DebugObj),
     ReferenceTypeOpcode(Box<ReferenceTypeOpcode>),
 }
+
+/// # References
+/// * [SystemLevel](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#systemlevel)
+#[derive(Debug, Symbol)]
+struct SystemLevel(ByteData);
 
 /// # References
 /// * [Target](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#target)
