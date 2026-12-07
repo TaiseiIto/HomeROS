@@ -473,6 +473,11 @@ struct DefPackage(PackageOp, PkgLength, NumElements, PackageElementList);
 struct DefRefOf(RefOfOp, SuperName);
 
 /// # References
+/// * [DefRelease](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defrelease)
+#[derive(Debug, Symbol)]
+struct DefRelease(ReleaseOp, MutexObject);
+
+/// # References
 /// * [DefScope](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defscope)
 #[derive(Debug, Symbol)]
 struct DefScope(ScopeOp, PkgLength, NameString, TermList);
@@ -1183,6 +1188,15 @@ struct RegionOffset(TermArg);
 struct RegionSpace(ByteData);
 
 /// # References
+/// * [ReleaseOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#releaseop)
+#[derive(Debug, Symbol)]
+struct ReleaseOp(ExtOpPrefix, ReleaseOpSuffix);
+
+#[derive(Debug, Symbol)]
+#[value(0x27)]
+struct ReleaseOpSuffix;
+
+/// # References
 /// * [Remainder](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#remainder)
 #[derive(Debug, Symbol)]
 struct Remainder(Target);
@@ -1266,7 +1280,7 @@ enum StatementOpcode {
     DefIfElse(DefIfElse),
     DefNoop(DefNoop),
     DefNotify(DefNotify),
-    // DefRelease(DefRelease),
+    DefRelease(DefRelease),
     // DefReset(DefReset),
     // DefReturn(DefReturn),
     // DefSignal(DefSignal),
