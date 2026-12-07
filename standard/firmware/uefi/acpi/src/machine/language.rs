@@ -67,6 +67,20 @@ struct AsciiChar(char);
 struct AsciiCharList(Vec<AsciiChar>);
 
 /// # References
+/// * [BankFieldOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#bankfieldop)
+#[derive(Debug, Symbol)]
+struct BankFieldOp(ExtOpPrefix, BankFieldOpSuffix);
+
+#[derive(Debug, Symbol)]
+#[value(0x87)]
+struct BankFieldOpSuffix;
+
+/// # References
+/// * [BankValue](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#bankvalue)
+#[derive(Debug, Symbol)]
+struct BankValue(TermArg);
+
+/// # References
 /// * [BcdValue](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#bcdvalue)
 #[derive(Debug, Symbol)]
 struct BcdValue(TermArg);
@@ -259,6 +273,18 @@ struct DefAlias(AliasOp, [NameString; 2]);
 /// * [DefAnd](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defand)
 #[derive(Debug, Symbol)]
 struct DefAnd(AndOp, [Operand; 2], Target);
+
+/// # References
+/// * [DefBankField](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defbankfield)
+#[derive(Debug, Symbol)]
+struct DefBankField(
+    BankFieldOp,
+    PkgLength,
+    [NameString; 2],
+    BankValue,
+    FieldFlags,
+    FieldList,
+);
 
 /// # References
 /// * [DefBreak](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defbreak)
@@ -729,6 +755,81 @@ struct FatalOpSuffix;
 struct FatalType(ByteData);
 
 /// # References
+/// * [FieldElement](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#fieldelement)
+#[derive(Debug, Symbol)]
+enum FieldElement {
+    NamedField(NamedField),
+    // ReservedField(ReservedField),
+    // AccessField(AccessField),
+    // ExtendedAccessField(ExtendedAccessField),
+    // ConnectField(ConnectField),
+}
+
+/// # References
+/// * [FieldFlags](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#fieldflags)
+#[io::register]
+struct FieldFlags {
+    access_type: [bool; 4],
+    lock_rule: bool,
+    update_rule: [bool; 2],
+    __: bool,
+}
+
+impl FieldFlags {
+    fn parse(bytes: &[u8], _: bool) -> Option<(Self, &[u8])> {
+        bytes
+            .split_first()
+            .map(|(byte, remaining_bytes)| (FieldFlagsRaw(*byte).into(), remaining_bytes))
+    }
+}
+
+struct FieldLength(PkgLeadByte, Vec<ByteData>);
+
+impl FieldLength {
+    fn my_length(&self) -> usize {
+        let Self(_, option_bytes) = self;
+        1 + option_bytes.len()
+    }
+
+    fn field_length(&self) -> usize {
+        let Self(pkg_lead_byte, lengths) = self;
+        (lengths
+            .iter()
+            .rev()
+            .map(|ByteData(byte)| *byte as usize)
+            .fold(0, |length, byte| (length << u8::BITS) + byte)
+            << 4)
+            + pkg_lead_byte.read_length_shift() as usize
+    }
+
+    fn parse(bytes: &[u8], _: bool) -> Option<(Self, &[u8])> {
+        let (pkg_lead_byte, mut remaining_bytes): (PkgLeadByte, &[u8]) =
+            PkgLeadByte::parse(bytes, false).unwrap();
+        let mut lengths: Vec<ByteData> = Vec::default();
+        for _ in 0..pkg_lead_byte.byte_data_count() {
+            let (length, bytes) = ByteData::parse(remaining_bytes, false).unwrap();
+            lengths.push(length);
+            remaining_bytes = bytes;
+        }
+        Some((Self(pkg_lead_byte, lengths), remaining_bytes))
+    }
+}
+
+impl Debug for FieldLength {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        formatter
+            .debug_tuple("FieldLength")
+            .field(&self.field_length())
+            .finish()
+    }
+}
+
+/// # References
+/// * [FieldList](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#fieldlist)
+#[derive(Debug, Symbol)]
+struct FieldList(Vec<FieldElement>);
+
+/// # References
 /// * [FindSetLeftBitOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#findsetleftbitop)
 #[derive(Debug, Symbol)]
 #[value(0x81)]
@@ -973,10 +1074,15 @@ enum NameString {
 }
 
 /// # References
+/// * [NamedField](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#namedfield)
+#[derive(Debug, Symbol)]
+struct NamedField(NameSeg, FieldLength);
+
+/// # References
 /// * [NamedObj](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#namedobj)
 #[derive(Debug, Symbol)]
 enum NamedObj {
-    // DefBankField(DefBankField),
+    DefBankField(DefBankField),
     // DefCreateBitField(DefCreateBitField),
     // DefCreateByteField(DefCreateByteField),
     // DefCreateDWordField(DefCreateDWordField),
