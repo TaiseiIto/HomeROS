@@ -278,6 +278,12 @@ struct CreateDWordFieldOp;
 struct CreateFieldOp;
 
 /// # References
+/// * [CreateQWordFieldOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#createqwordfieldop)
+#[derive(Debug, Symbol)]
+#[value(0x8f)]
+struct CreateQWordFieldOp;
+
+/// # References
 /// * [DWordConst](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#dwordconst)
 #[derive(Debug, Symbol)]
 struct DWordConst(DWordPrefix, DWordData);
@@ -426,6 +432,11 @@ struct DefCreateDWordField(CreateDWordFieldOp, SourceBuff, ByteIndex, NameString
 /// * [DefCreateField](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defcreatefield)
 #[derive(Debug, Symbol)]
 struct DefCreateField(CreateFieldOp, SourceBuff, BitIndex, NumBits, NameString);
+
+/// # References
+/// * [DefCreateQWordField](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defcreateqwordfield)
+#[derive(Debug, Symbol)]
+struct DefCreateQWordField(CreateQWordFieldOp, SourceBuff, ByteIndex, NameString);
 
 /// # References
 /// * [DefDecrement](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defdecrement)
@@ -1211,7 +1222,7 @@ enum NamedObj {
     DefCreateByteField(DefCreateByteField),
     DefCreateDWordField(DefCreateDWordField),
     DefCreateField(DefCreateField),
-    // DefCreateQWordField(DefCreateQWordField),
+    DefCreateQWordField(DefCreateQWordField),
     // DefCreateWordField(DefCreateWordField),
     // DefDataRegion(DefDataRegion),
     // DefExternal(DefExternal),
