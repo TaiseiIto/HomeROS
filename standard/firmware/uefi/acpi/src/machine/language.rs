@@ -478,6 +478,11 @@ struct DefRefOf(RefOfOp, SuperName);
 struct DefRelease(ReleaseOp, MutexObject);
 
 /// # References
+/// * [DefReset](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defreset)
+#[derive(Debug, Symbol)]
+struct DefReset(ResetOp, EventObject);
+
+/// # References
 /// * [DefScope](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defscope)
 #[derive(Debug, Symbol)]
 struct DefScope(ScopeOp, PkgLength, NameString, TermList);
@@ -1202,6 +1207,15 @@ struct ReleaseOpSuffix;
 struct Remainder(Target);
 
 /// # References
+/// * [ResetOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#resetop)
+#[derive(Debug, Symbol)]
+struct ResetOp(ExtOpPrefix, ResetOpSuffix);
+
+#[derive(Debug, Symbol)]
+#[value(0x26)]
+struct ResetOpSuffix;
+
+/// # References
 /// * [RevisionOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#revisionop)
 #[derive(Debug, Symbol)]
 struct RevisionOp(ExtOpPrefix, RevisionOpSuffix);
@@ -1281,7 +1295,7 @@ enum StatementOpcode {
     DefNoop(DefNoop),
     DefNotify(DefNotify),
     DefRelease(DefRelease),
-    // DefReset(DefReset),
+    DefReset(DefReset),
     // DefReturn(DefReturn),
     // DefSignal(DefSignal),
     // DefSleep(DefSleep),
