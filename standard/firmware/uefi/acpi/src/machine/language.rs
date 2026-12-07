@@ -723,6 +723,11 @@ struct DefStore(StoreOp, TermArg, SuperName);
 struct DefSubtract(SubtractOp, [Operand; 2], Target);
 
 /// # References
+/// * [DefThermalZone](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defthermalzone)
+#[derive(Debug, Symbol)]
+struct DefThermalZone(ThermalZoneOp, PkgLength, NameString, TermList);
+
+/// # References
 /// * [DefTimer](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#deftimer)
 #[derive(Debug, Symbol)]
 struct DefTimer(TimerOp);
@@ -1281,7 +1286,7 @@ enum NamedObj {
     DefExternal(DefExternal),
     DefOpRegion(DefOpRegion),
     DefPowerRes(DefPowerRes),
-    // DefThermalZone(DefThermalZone),
+    DefThermalZone(DefThermalZone),
 }
 
 /// # References
@@ -1777,6 +1782,15 @@ enum TermObj {
     StatementOpcode(StatementOpcode),
     ExpressionOpcode(ExpressionOpcode),
 }
+
+/// # References
+/// * [ThermalZoneOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#thermalzoneop)
+#[derive(Debug, Symbol)]
+struct ThermalZoneOp(ExtOpPrefix, ThermalZoneOpSuffix);
+
+#[derive(Debug, Symbol)]
+#[value(0x85)]
+struct ThermalZoneOpSuffix;
 
 /// # References
 /// * [Timeout](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#timeout)
