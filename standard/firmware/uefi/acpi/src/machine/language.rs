@@ -32,7 +32,7 @@ struct AccessField(AccessFieldOp, AccessType, AccessAttrib);
 struct AccessFieldOp;
 
 /// # References
-/// * [AccessLength](https://cos.googlesource.com/third_party/kernel/%2B/bf58cdffac931ff387c657395742a737837b93ca/drivers/acpi/acpica/dsfield.c#352)
+/// * [AccessLength](https://github.com/open-acpica/acpica/blob/ebd83588a2a35e8194aead9539b5afd0008e16f5/source/components/parser/psargs.c#L759-L770)
 #[derive(Debug, Symbol)]
 struct AccessLength(ByteData);
 
@@ -133,6 +133,7 @@ struct BuffPkgStrObj(TermArg);
 
 /// # References
 /// * [BufferOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#bufferop)
+/// * [AML_BUFFER_OP](https://github.com/open-acpica/acpica/blob/master/source/include/amlcode.h#L31)
 #[derive(Debug, Symbol)]
 #[value(0x11)]
 struct BufferOp;
@@ -198,6 +199,28 @@ struct CondRefOfOp(ExtOpPrefix, CondRefOfOpSuffix);
 #[derive(Debug, Symbol)]
 #[value(0x12)]
 struct CondRefOfOpSuffix;
+
+/// # References
+/// * [ConnectField](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#connectfield)
+/// * [ACPICA parser](https://github.com/open-acpica/acpica/blob/ebd83588a2a35e8194aead9539b5afd0008e16f5/source/components/parser/psargs.c#L774-L864)
+#[derive(Debug, Symbol)]
+struct ConnectField(ConnectFieldOp, ConnectFieldEnum);
+
+#[derive(Debug, Symbol)]
+enum ConnectFieldEnum {
+    /// * [ACPICA parser](https://github.com/open-acpica/acpica/blob/master/source/components/parser/psargs.c#L849-L858)
+    NameString(NameString),
+    /// * [ACPICA parser](https://github.com/open-acpica/acpica/blob/master/source/components/parser/psargs.c#L783-L845)
+    BufferData(DefBuffer),
+}
+
+/// # References
+/// * [AML_FIELD_CONNECTION_OP](https://github.com/open-acpica/acpica/blob/ebd83588a2a35e8194aead9539b5afd0008e16f5/source/include/amlcode.h#L166)
+/// * [case AML_FIELD_CONNECTION_OP](https://github.com/open-acpica/acpica/blob/master/source/components/parser/psargs.c#L658-L662)
+/// * [AML_INT_CONNECTION_OP](https://github.com/open-acpica/acpica/blob/master/source/include/amlcode.h#L183)
+#[derive(Debug, Symbol)]
+#[value(0x02)]
+struct ConnectFieldOp;
 
 /// # References
 /// * [ConstObj](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#constobj)
@@ -769,6 +792,10 @@ struct ExtendedAccessField(
     AccessLength,
 );
 
+/// # References
+/// * [AML_FIELD_EXT_ACCESS_OP](https://github.com/open-acpica/acpica/blob/ebd83588a2a35e8194aead9539b5afd0008e16f5/source/include/amlcode.h#L167)
+/// * [case AML_FIELD_EXT_ACCESS_OP](https://github.com/open-acpica/acpica/blob/ebd83588a2a35e8194aead9539b5afd0008e16f5/source/components/parser/psargs.c#L664-L668)
+/// * [AML_INT_EXTACCESSFIELD_OP](https://github.com/open-acpica/acpica/blob/ebd83588a2a35e8194aead9539b5afd0008e16f5/source/include/amlcode.h#L184)
 #[derive(Debug, Symbol)]
 #[value(0x03)]
 struct ExtendedAccessFieldOp;
@@ -805,7 +832,7 @@ enum FieldElement {
     ReservedField(ReservedField),
     AccessField(AccessField),
     ExtendedAccessField(ExtendedAccessField),
-    // ConnectField(ConnectField),
+    ConnectField(ConnectField),
 }
 
 /// # References
