@@ -508,6 +508,11 @@ struct DefShiftLeft(ShiftLeftOp, Operand, ShiftCount, Target);
 struct DefShiftRight(ShiftRightOp, Operand, ShiftCount, Target);
 
 /// # References
+/// * [DefSignal](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defsignal)
+#[derive(Debug, Symbol)]
+struct DefSignal(SignalOp, EventObject);
+
+/// # References
 /// * [DefSizeOf](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defsizeof)
 #[derive(Debug, Symbol)]
 struct DefSizeOf(SizeOfOp, SuperName);
@@ -1280,6 +1285,15 @@ struct ShiftLeftOp;
 struct ShiftRightOp;
 
 /// # References
+/// * [SignalOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#signalop)
+#[derive(Debug, Symbol)]
+struct SignalOp(ExtOpPrefix, SignalOpSuffix);
+
+#[derive(Debug, Symbol)]
+#[value(0x24)]
+struct SignalOpSuffix;
+
+/// # References
 /// * [SimpleName](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#simplename)
 #[derive(Debug, Symbol)]
 enum SimpleName {
@@ -1313,7 +1327,7 @@ enum StatementOpcode {
     DefRelease(DefRelease),
     DefReset(DefReset),
     DefReturn(DefReturn),
-    // DefSignal(DefSignal),
+    DefSignal(DefSignal),
     // DefSleep(DefSleep),
     // DefStall(DefStall),
     // DefWhile(DefWhile),
