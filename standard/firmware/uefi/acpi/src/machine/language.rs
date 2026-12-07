@@ -494,6 +494,11 @@ struct DefDivide(DivideOp, Dividend, Divisor, Remainder, Quotient);
 struct DefElse(ElseOp, PkgLength, TermList);
 
 /// # References
+/// * [DefEvent](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defevent)
+#[derive(Debug, Symbol)]
+struct DefEvent(EventOp, NameString);
+
+/// # References
 /// * [DefExternal](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defexternal)
 #[derive(Debug, Symbol)]
 struct DefExternal(ExternalOp, NameString, ObjectType, ArgumentCount);
@@ -845,6 +850,15 @@ struct ElseOp;
 /// * [EventObject](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#eventobject)
 #[derive(Debug, Symbol)]
 struct EventObject(SuperName);
+
+/// # References
+/// * [EventOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#eventop)
+#[derive(Debug, Symbol)]
+struct EventOp(ExtOpPrefix, EventOpSuffix);
+
+#[derive(Debug, Symbol)]
+#[value(0x02)]
+struct EventOpSuffix;
 
 /// # References
 /// * [ExpressionOpcode](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#expressionopcode)
@@ -1298,7 +1312,7 @@ enum NamedObj {
     DefCreateWordField(DefCreateWordField),
     DefDataRegion(DefDataRegion),
     DefDevice(DefDevice),
-    // DefEvent(DefEvent),
+    DefEvent(DefEvent),
     DefExternal(DefExternal),
     // DefField(DefField),
     // DefIndexField(DefIndexField),
