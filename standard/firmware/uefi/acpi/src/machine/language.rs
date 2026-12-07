@@ -51,6 +51,11 @@ struct AndOp;
 struct ArgObj(u8);
 
 /// # References
+/// * [ArgObject](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#argobject)
+#[derive(Debug, Symbol)]
+struct ArgObject(TermArg);
+
+/// # References
 /// * [AsciiChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#asciichar)
 #[derive(Debug, Symbol)]
 #[value(0x01..=0x7f)]
@@ -481,6 +486,11 @@ struct DefRelease(ReleaseOp, MutexObject);
 /// * [DefReset](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defreset)
 #[derive(Debug, Symbol)]
 struct DefReset(ResetOp, EventObject);
+
+/// # References
+/// * [DefReturn](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defreturn)
+#[derive(Debug, Symbol)]
+struct DefReturn(ReturnOp, ArgObject);
 
 /// # References
 /// * [DefScope](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defscope)
@@ -1216,6 +1226,12 @@ struct ResetOp(ExtOpPrefix, ResetOpSuffix);
 struct ResetOpSuffix;
 
 /// # References
+/// * [ReturnOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#returnop)
+#[derive(Debug, Symbol)]
+#[value(0xa4)]
+struct ReturnOp;
+
+/// # References
 /// * [RevisionOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#revisionop)
 #[derive(Debug, Symbol)]
 struct RevisionOp(ExtOpPrefix, RevisionOpSuffix);
@@ -1296,7 +1312,7 @@ enum StatementOpcode {
     DefNotify(DefNotify),
     DefRelease(DefRelease),
     DefReset(DefReset),
-    // DefReturn(DefReturn),
+    DefReturn(DefReturn),
     // DefSignal(DefSignal),
     // DefSleep(DefSleep),
     // DefStall(DefStall),
