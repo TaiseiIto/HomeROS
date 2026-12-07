@@ -18,6 +18,25 @@ impl From<&[u8]> for TermList {
 }
 
 /// # References
+/// * [AccessAttrib](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#accessattrib)
+#[derive(Debug, Symbol)]
+struct AccessAttrib(ByteData);
+
+/// # References
+/// * [AccessField](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#accessfield)
+#[derive(Debug, Symbol)]
+struct AccessField(AccessFieldOp, AccessType, AccessAttrib);
+
+#[derive(Debug, Symbol)]
+#[value(0x01)]
+struct AccessFieldOp;
+
+/// # References
+/// * [AccessType](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#accesstype)
+#[derive(Debug, Symbol)]
+struct AccessType(ByteData);
+
+/// # References
 /// * [AcquireOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#acquireop)
 #[derive(Debug, Symbol)]
 struct AcquireOp(ExtOpPrefix, AcquireOpSuffix);
@@ -760,7 +779,7 @@ struct FatalType(ByteData);
 enum FieldElement {
     NamedField(NamedField),
     ReservedField(ReservedField),
-    // AccessField(AccessField),
+    AccessField(AccessField),
     // ExtendedAccessField(ExtendedAccessField),
     // ConnectField(ConnectField),
 }
