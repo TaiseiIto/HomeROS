@@ -523,6 +523,11 @@ struct DefSizeOf(SizeOfOp, SuperName);
 struct DefSleep(SleepOp, MsecTime);
 
 /// # References
+/// * [DefStall](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defstall)
+#[derive(Debug, Symbol)]
+struct DefStall(StallOp, UsecTime);
+
+/// # References
 /// * [DefStore](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defstore)
 #[derive(Debug, Symbol)]
 struct DefStore(StoreOp, TermArg, SuperName);
@@ -1328,6 +1333,15 @@ struct SleepOp(ExtOpPrefix, SleepOpSuffix);
 struct SleepOpSuffix;
 
 /// # References
+/// * [StallOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#stallop)
+#[derive(Debug, Symbol)]
+struct StallOp(ExtOpPrefix, StallOpSuffix);
+
+#[derive(Debug, Symbol)]
+#[value(0x21)]
+struct StallOpSuffix;
+
+/// # References
 /// * [StartIndex](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#startindex)
 #[derive(Debug, Symbol)]
 struct StartIndex(TermArg);
@@ -1348,7 +1362,7 @@ enum StatementOpcode {
     DefReturn(DefReturn),
     DefSignal(DefSignal),
     DefSleep(DefSleep),
-    // DefStall(DefStall),
+    DefStall(DefStall),
     // DefWhile(DefWhile),
 }
 
@@ -1471,6 +1485,11 @@ struct Underscore;
 #[derive(Debug, Symbol)]
 #[value('A'..='Z')]
 struct Uppercase(char);
+
+/// # References
+/// * [UsecTime](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#usectime)
+#[derive(Debug, Symbol)]
+struct UsecTime(TermArg);
 
 /// # References
 /// * [VarNumElements](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#varnumelements)
