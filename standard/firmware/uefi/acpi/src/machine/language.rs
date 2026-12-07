@@ -479,6 +479,11 @@ struct DefDecrement(DecrementOp, SuperName);
 struct DefDerefOf(DerefOfOp, ObjReference);
 
 /// # References
+/// * [DefDevice](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defdevice)
+#[derive(Debug, Symbol)]
+struct DefDevice(DeviceOp, PkgLength, NameString, TermList);
+
+/// # References
 /// * [DefDivide](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defdivide)
 #[derive(Debug, Symbol)]
 struct DefDivide(DivideOp, Dividend, Divisor, Remainder, Quotient);
@@ -787,6 +792,15 @@ struct DefXOr(XOrOp, [Operand; 2], Target);
 #[derive(Debug, Symbol)]
 #[value(0x83)]
 struct DerefOfOp;
+
+/// # References
+/// * [DeviceOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#deviceop)
+#[derive(Debug, Symbol)]
+struct DeviceOp(ExtOpPrefix, DeviceOpSuffix);
+
+#[derive(Debug, Symbol)]
+#[value(0x82)]
+struct DeviceOpSuffix;
 
 /// # References
 /// * [DigitChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#digitchar)
@@ -1283,7 +1297,7 @@ enum NamedObj {
     DefCreateQWordField(DefCreateQWordField),
     DefCreateWordField(DefCreateWordField),
     DefDataRegion(DefDataRegion),
-    // DefDevice(DefDevice),
+    DefDevice(DefDevice),
     // DefEvent(DefEvent),
     DefExternal(DefExternal),
     // DefField(DefField),
