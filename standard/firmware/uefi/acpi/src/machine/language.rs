@@ -598,6 +598,11 @@ struct DefLoadTable(LoadTableOp, [TermArg; 6]);
 struct DefMatch(MatchOp, SearchPkg, [(MatchOpcode, Operand); 2], StartIndex);
 
 /// # References
+/// * [DefMethod](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defmethod)
+#[derive(Debug, Symbol)]
+struct DefMethod(MethodOp, PkgLength, NameString, MethodFlags, TermList);
+
+/// # References
 /// * [DefMid](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defmid)
 #[derive(Debug, Symbol)]
 struct DefMid(MidOp, MidObj, [TermArg; 2], Target);
@@ -1204,6 +1209,29 @@ struct MatchOp;
 struct MatchOpcode(ByteData);
 
 /// # References
+/// * [MethodFlags](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#methodflags)
+#[io::register]
+struct MethodFlags {
+    arg_count: [bool; 3],
+    serialized: bool,
+    sync_level: [bool; 4],
+}
+
+impl MethodFlags {
+    fn parse(bytes: &[u8], _: bool) -> Option<(Self, &[u8])> {
+        bytes
+            .split_first()
+            .map(|(byte, remaining_bytes)| (MethodFlagsRaw(*byte).into(), remaining_bytes))
+    }
+}
+
+/// # References
+/// * [MethodOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#methodop)
+#[derive(Debug, Symbol)]
+#[value(0x14)]
+struct MethodOp;
+
+/// # References
 /// * [MidObj](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#midobj)
 #[derive(Debug, Symbol)]
 struct MidObj(TermArg);
@@ -1350,7 +1378,7 @@ enum NamedObj {
     DefExternal(DefExternal),
     DefField(DefField),
     DefIndexField(DefIndexField),
-    // DefMethod(DefMethod),
+    DefMethod(DefMethod),
     // DefMutex(DefMutex),
     DefOpRegion(DefOpRegion),
     DefPowerRes(DefPowerRes),
