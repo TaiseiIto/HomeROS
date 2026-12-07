@@ -80,6 +80,11 @@ struct ArgObj(u8);
 struct ArgObject(TermArg);
 
 /// # References
+/// * [ArgumentCount](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#argumentcount)
+#[derive(Debug, Symbol)]
+struct ArgumentCount(ByteData);
+
+/// # References
 /// * [AsciiChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#asciichar)
 #[derive(Debug, Symbol)]
 #[value(0x01..=0x7f)]
@@ -482,6 +487,11 @@ struct DefDivide(DivideOp, Dividend, Divisor, Remainder, Quotient);
 /// * [DefElse](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defelse)
 #[derive(Debug, Symbol)]
 struct DefElse(ElseOp, PkgLength, TermList);
+
+/// # References
+/// * [DefExternal](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defexternal)
+#[derive(Debug, Symbol)]
+struct DefExternal(ExternalOp, NameString, ObjectType, ArgumentCount);
 
 /// # References
 /// * [DefFatal](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#deffatal)
@@ -891,6 +901,12 @@ struct ExtendedAccessField(
 struct ExtendedAccessFieldOp;
 
 /// # References
+/// * [ExternalOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#externalop)
+#[derive(Debug, Symbol)]
+#[value(0x15)]
+struct ExternalOp;
+
+/// # References
 /// * [FatalArg](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#fatalarg)
 #[derive(Debug, Symbol)]
 struct FatalArg(TermArg);
@@ -1250,7 +1266,7 @@ enum NamedObj {
     DefCreateQWordField(DefCreateQWordField),
     DefCreateWordField(DefCreateWordField),
     DefDataRegion(DefDataRegion),
-    // DefExternal(DefExternal),
+    DefExternal(DefExternal),
     DefOpRegion(DefOpRegion),
     // DefPowerRes(DefPowerRes),
     // DefThermalZone(DefThermalZone),
@@ -1318,6 +1334,11 @@ enum Object {
     NameSpaceModifierObj(NameSpaceModifierObj),
     NamedObj(NamedObj),
 }
+
+/// # References
+/// * [ObjectType](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#objecttype)
+#[derive(Debug, Symbol)]
+struct ObjectType(ByteData);
 
 /// # References
 /// * [ObjectTypeOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#objecttypeop)
