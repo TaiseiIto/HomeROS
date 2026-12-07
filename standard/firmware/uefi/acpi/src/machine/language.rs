@@ -160,6 +160,11 @@ struct ByteConst(BytePrefix, ByteData);
 struct ByteData(u8);
 
 /// # References
+/// * [ByteIndex](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#byteindex)
+#[derive(Debug, Symbol)]
+struct ByteIndex(TermArg);
+
+/// # References
 /// * [ByteList](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#bytelist)
 #[derive(Debug, Symbol)]
 struct ByteList(Vec<ByteData>);
@@ -253,6 +258,12 @@ struct CopyObjectOp;
 #[derive(Debug, Symbol)]
 #[value(0x8d)]
 struct CreateBitFieldOp;
+
+/// # References
+/// * [CreateByteFieldOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#createbytefieldop)
+#[derive(Debug, Symbol)]
+#[value(0x8c)]
+struct CreateByteFieldOp;
 
 /// # References
 /// * [DWordConst](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#dwordconst)
@@ -388,6 +399,11 @@ struct DefCopyObject(CopyObjectOp, TermArg, SimpleName);
 /// * [DefCreateBitField](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defcreatebitfield)
 #[derive(Debug, Symbol)]
 struct DefCreateBitField(CreateBitFieldOp, SourceBuff, BitIndex, NameString);
+
+/// # References
+/// * [DefCreateByteField](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defcreatebytefield)
+#[derive(Debug, Symbol)]
+struct DefCreateByteField(CreateByteFieldOp, SourceBuff, ByteIndex, NameString);
 
 /// # References
 /// * [DefDecrement](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defdecrement)
@@ -1170,7 +1186,7 @@ struct NamedField(NameSeg, FieldLength);
 enum NamedObj {
     DefBankField(DefBankField),
     DefCreateBitField(DefCreateBitField),
-    // DefCreateByteField(DefCreateByteField),
+    DefCreateByteField(DefCreateByteField),
     // DefCreateDWordField(DefCreateDWordField),
     // DefCreateField(DefCreateField),
     // DefCreateQWordField(DefCreateQWordField),
