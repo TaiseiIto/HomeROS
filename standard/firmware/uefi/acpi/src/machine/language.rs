@@ -110,6 +110,11 @@ struct BankValue(TermArg);
 struct BcdValue(TermArg);
 
 /// # References
+/// * [BitIndex](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#bitindex)
+#[derive(Debug, Symbol)]
+struct BitIndex(TermArg);
+
+/// # References
 /// * [BreakOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#breakop)
 #[derive(Debug, Symbol)]
 #[value(0xa5)]
@@ -244,6 +249,12 @@ struct ContinueOp;
 struct CopyObjectOp;
 
 /// # References
+/// * [CreateBitFieldOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#createbitfieldop)
+#[derive(Debug, Symbol)]
+#[value(0x8d)]
+struct CreateBitFieldOp;
+
+/// # References
 /// * [DWordConst](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#dwordconst)
 #[derive(Debug, Symbol)]
 struct DWordConst(DWordPrefix, DWordData);
@@ -372,6 +383,11 @@ struct DefContinue(ContinueOp);
 /// * [DefCopyObject](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defcopyobject)
 #[derive(Debug, Symbol)]
 struct DefCopyObject(CopyObjectOp, TermArg, SimpleName);
+
+/// # References
+/// * [DefCreateBitField](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defcreatebitfield)
+#[derive(Debug, Symbol)]
+struct DefCreateBitField(CreateBitFieldOp, SourceBuff, BitIndex, NameString);
 
 /// # References
 /// * [DefDecrement](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defdecrement)
@@ -1153,7 +1169,7 @@ struct NamedField(NameSeg, FieldLength);
 #[derive(Debug, Symbol)]
 enum NamedObj {
     DefBankField(DefBankField),
-    // DefCreateBitField(DefCreateBitField),
+    DefCreateBitField(DefCreateBitField),
     // DefCreateByteField(DefCreateByteField),
     // DefCreateDWordField(DefCreateDWordField),
     // DefCreateField(DefCreateField),
@@ -1532,6 +1548,11 @@ struct SleepOp(ExtOpPrefix, SleepOpSuffix);
 #[derive(Debug, Symbol)]
 #[value(0x22)]
 struct SleepOpSuffix;
+
+/// # References
+/// * [SourceBuff](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#sourcebuff)
+#[derive(Debug, Symbol)]
+struct SourceBuff(TermArg);
 
 /// # References
 /// * [StallOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#stallop)
