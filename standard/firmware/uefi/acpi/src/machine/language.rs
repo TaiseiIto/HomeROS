@@ -32,6 +32,11 @@ struct AccessField(AccessFieldOp, AccessType, AccessAttrib);
 struct AccessFieldOp;
 
 /// # References
+/// * [AccessLength](https://cos.googlesource.com/third_party/kernel/%2B/bf58cdffac931ff387c657395742a737837b93ca/drivers/acpi/acpica/dsfield.c#352)
+#[derive(Debug, Symbol)]
+struct AccessLength(ByteData);
+
+/// # References
 /// * [AccessType](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#accesstype)
 #[derive(Debug, Symbol)]
 struct AccessType(ByteData);
@@ -750,6 +755,25 @@ enum ExpressionOpcode {
 struct ExtOpPrefix;
 
 /// # References
+/// * [ExtendedAccessAttrib](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#extendedaccessattrib)
+#[derive(Debug, Symbol)]
+struct ExtendedAccessAttrib(ByteData);
+
+/// # References
+/// * [ExtendedAccessField](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#extendedaccessfield)
+#[derive(Debug, Symbol)]
+struct ExtendedAccessField(
+    ExtendedAccessFieldOp,
+    AccessType,
+    ExtendedAccessAttrib,
+    AccessLength,
+);
+
+#[derive(Debug, Symbol)]
+#[value(0x03)]
+struct ExtendedAccessFieldOp;
+
+/// # References
 /// * [FatalArg](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#fatalarg)
 #[derive(Debug, Symbol)]
 struct FatalArg(TermArg);
@@ -780,7 +804,7 @@ enum FieldElement {
     NamedField(NamedField),
     ReservedField(ReservedField),
     AccessField(AccessField),
-    // ExtendedAccessField(ExtendedAccessField),
+    ExtendedAccessField(ExtendedAccessField),
     // ConnectField(ConnectField),
 }
 
