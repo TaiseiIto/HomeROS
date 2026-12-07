@@ -759,7 +759,7 @@ struct FatalType(ByteData);
 #[derive(Debug, Symbol)]
 enum FieldElement {
     NamedField(NamedField),
-    // ReservedField(ReservedField),
+    ReservedField(ReservedField),
     // AccessField(AccessField),
     // ExtendedAccessField(ExtendedAccessField),
     // ConnectField(ConnectField),
@@ -1357,6 +1357,15 @@ struct ReleaseOpSuffix;
 /// * [Remainder](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#remainder)
 #[derive(Debug, Symbol)]
 struct Remainder(Target);
+
+/// # References
+/// * [ReservedField](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#reservedfield)
+#[derive(Debug, Symbol)]
+struct ReservedField(ReservedFieldOp, FieldLength);
+
+#[derive(Debug, Symbol)]
+#[value(0x00)]
+struct ReservedFieldOp;
 
 /// # References
 /// * [ResetOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#resetop)
