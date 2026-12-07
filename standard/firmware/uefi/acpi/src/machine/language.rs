@@ -618,6 +618,11 @@ struct DefMod(ModOp, Dividend, Divisor, Target);
 struct DefMultiply(MultiplyOp, [Operand; 2], Target);
 
 /// # References
+/// * [DefMutex](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defmutex)
+#[derive(Debug, Symbol)]
+struct DefMutex(MutexOp, NameString, SyncFlags);
+
+/// # References
 /// * [DefNAnd](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defnand)
 #[derive(Debug, Symbol)]
 struct DefNAnd(NAndOp, [Operand; 2], Target);
@@ -1299,6 +1304,15 @@ struct MultiplyOp;
 struct MutexObject(SuperName);
 
 /// # References
+/// * [MutexOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#mutexop)
+#[derive(Debug, Symbol)]
+struct MutexOp(ExtOpPrefix, MutexOpSuffix);
+
+#[derive(Debug, Symbol)]
+#[value(0x01)]
+struct MutexOpSuffix;
+
+/// # References
 /// * [NAndOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#nandop)
 #[derive(Debug, Symbol)]
 #[value(0x7c)]
@@ -1379,7 +1393,7 @@ enum NamedObj {
     DefField(DefField),
     DefIndexField(DefIndexField),
     DefMethod(DefMethod),
-    // DefMutex(DefMutex),
+    DefMutex(DefMutex),
     DefOpRegion(DefOpRegion),
     DefPowerRes(DefPowerRes),
     DefThermalZone(DefThermalZone),
@@ -1845,6 +1859,22 @@ enum SuperName {
     SimpleName(SimpleName),
     DebugObj(DebugObj),
     ReferenceTypeOpcode(Box<ReferenceTypeOpcode>),
+}
+
+/// # References
+/// * [SyncFlags](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#syncflags)
+#[io::register]
+struct SyncFlags {
+    sync_level: [bool; 4],
+    __: [bool; 4],
+}
+
+impl SyncFlags {
+    fn parse(bytes: &[u8], _: bool) -> Option<(Self, &[u8])> {
+        bytes
+            .split_first()
+            .map(|(byte, remaining_bytes)| (SyncFlagsRaw(*byte).into(), remaining_bytes))
+    }
 }
 
 /// # References
