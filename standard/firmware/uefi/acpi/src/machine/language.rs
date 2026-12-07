@@ -509,6 +509,11 @@ struct DefExternal(ExternalOp, NameString, ObjectType, ArgumentCount);
 struct DefFatal(FatalOp, FatalType, FatalCode, FatalArg);
 
 /// # References
+/// * [DefField](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#deffield)
+#[derive(Debug, Symbol)]
+struct DefField(FieldOp, PkgLength, NameString, FieldFlags, FieldList);
+
+/// # References
 /// * [DefFindSetLeftBit](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#deffindsetleftbit)
 #[derive(Debug, Symbol)]
 struct DefFindSetLeftBit(FindSetLeftBitOp, Operand, Target);
@@ -1051,6 +1056,15 @@ impl Debug for FieldLength {
 struct FieldList(Vec<FieldElement>);
 
 /// # References
+/// * [FieldOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#fieldop)
+#[derive(Debug, Symbol)]
+struct FieldOp(ExtOpPrefix, FieldOpSuffix);
+
+#[derive(Debug, Symbol)]
+#[value(0x81)]
+struct FieldOpSuffix;
+
+/// # References
 /// * [FindSetLeftBitOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#findsetleftbitop)
 #[derive(Debug, Symbol)]
 #[value(0x81)]
@@ -1314,7 +1328,7 @@ enum NamedObj {
     DefDevice(DefDevice),
     DefEvent(DefEvent),
     DefExternal(DefExternal),
-    // DefField(DefField),
+    DefField(DefField),
     // DefIndexField(DefIndexField),
     // DefMethod(DefMethod),
     // DefMutex(DefMutex),
