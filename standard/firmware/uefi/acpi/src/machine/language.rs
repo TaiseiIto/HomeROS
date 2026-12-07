@@ -976,7 +976,18 @@ enum NameString {
 /// * [NamedObj](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#namedobj)
 #[derive(Debug, Symbol)]
 enum NamedObj {
+    // DefBankField(DefBankField),
+    // DefCreateBitField(DefCreateBitField),
+    // DefCreateByteField(DefCreateByteField),
+    // DefCreateDWordField(DefCreateDWordField),
+    // DefCreateField(DefCreateField),
+    // DefCreateQWordField(DefCreateQWordField),
+    // DefCreateWordField(DefCreateWordField),
+    // DefDataRegion(DefDataRegion),
+    // DefExternal(DefExternal),
     DefOpRegion(DefOpRegion),
+    // DefPowerRes(DefPowerRes),
+    // DefThermalZone(DefThermalZone),
 }
 
 /// # References
