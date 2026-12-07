@@ -583,6 +583,11 @@ struct DefVarPackage(VarPackageOp, PkgLength, VarNumElements, PackageElementList
 struct DefWait(WaitOp, EventObject, Operand);
 
 /// # References
+/// * [DefWhile](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defwhile)
+#[derive(Debug, Symbol)]
+struct DefWhile(WhileOp, PkgLength, Predicate, TermList);
+
+/// # References
 /// * [DefXOr](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defxor)
 #[derive(Debug, Symbol)]
 struct DefXOr(XOrOp, [Operand; 2], Target);
@@ -1363,7 +1368,7 @@ enum StatementOpcode {
     DefSignal(DefSignal),
     DefSleep(DefSleep),
     DefStall(DefStall),
-    // DefWhile(DefWhile),
+    DefWhile(DefWhile),
 }
 
 /// # References
@@ -1510,6 +1515,12 @@ struct WaitOp(ExtOpPrefix, WaitOpSuffix);
 #[derive(Debug, Symbol)]
 #[value(0x25)]
 struct WaitOpSuffix;
+
+/// # References
+/// * [WhileOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#whileop)
+#[derive(Debug, Symbol)]
+#[value(0xa2)]
+struct WhileOp;
 
 /// # References
 /// * [WordConst](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#wordconst)
