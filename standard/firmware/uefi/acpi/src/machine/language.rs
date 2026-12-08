@@ -694,6 +694,19 @@ struct DefPowerRes(
 );
 
 /// # References
+/// * [Advanced Configuration and Power Interface Specification](https://uefi.org/sites/default/files/resources/ACPI_5_1release.pdf) 20.2.5.2 Named Objects Encoding
+#[derive(Debug, Symbol)]
+struct DefProcessor(
+    ProcessorOp,
+    PkgLength,
+    NameString,
+    ProcId,
+    PblkAddr,
+    PblkLen,
+    ObjectList,
+);
+
+/// # References
 /// * [DefRefOf](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defrefof)
 #[derive(Debug, Symbol)]
 struct DefRefOf(RefOfOp, SuperName);
@@ -1396,6 +1409,7 @@ enum NamedObj {
     DefMutex(DefMutex),
     DefOpRegion(DefOpRegion),
     DefPowerRes(DefPowerRes),
+    DefProcessor(DefProcessor),
     DefThermalZone(DefThermalZone),
 }
 
@@ -1461,6 +1475,11 @@ enum Object {
     NameSpaceModifierObj(NameSpaceModifierObj),
     NamedObj(NamedObj),
 }
+
+/// # References
+/// * [Advanced Configuration and Power Interface Specification](https://uefi.org/sites/default/files/resources/ACPI_5_1release.pdf) 20.2.5 Term Objects Encoding
+#[derive(Debug, Symbol)]
+pub struct ObjectList(Vec<Object>);
 
 /// # References
 /// * [ObjectType](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#objecttype)
@@ -1529,6 +1548,16 @@ struct PackageOp;
 #[derive(Debug, Symbol)]
 #[value('^')]
 struct ParentPrefixChar;
+
+/// # References
+/// * [Advanced Configuration and Power Interface Specification](https://uefi.org/sites/default/files/resources/ACPI_5_1release.pdf) 20.2.5.2 Named Objects Encoding
+#[derive(Debug, Symbol)]
+struct PblkAddr(DWordData);
+
+/// # References
+/// * [Advanced Configuration and Power Interface Specification](https://uefi.org/sites/default/files/resources/ACPI_5_1release.pdf) 20.2.5.2 Named Objects Encoding
+#[derive(Debug, Symbol)]
+struct PblkLen(ByteData);
 
 /// # References
 /// * [PkgLeadByte](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#pkgleadbyte)
@@ -1614,6 +1643,20 @@ struct Predicate(TermArg);
 /// * [PrefixPath](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#prefixpath)
 #[derive(Debug, Symbol)]
 struct PrefixPath(Vec<ParentPrefixChar>);
+
+/// # References
+/// * [Advanced Configuration and Power Interface Specification](https://uefi.org/sites/default/files/resources/ACPI_5_1release.pdf) 20.2.5.2 Named Objects Encoding
+#[derive(Debug, Symbol)]
+struct ProcId(ByteData);
+
+/// # References
+/// * [Advanced Configuration and Power Interface Specification](https://uefi.org/sites/default/files/resources/ACPI_5_1release.pdf) 20.2.5.2 Named Objects Encoding
+#[derive(Debug, Symbol)]
+struct ProcessorOp(ExtOpPrefix, ProcessorOpSuffix);
+
+#[derive(Debug, Symbol)]
+#[value(0x83)]
+struct ProcessorOpSuffix;
 
 /// # References
 /// * [QWordConst](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#qwordconst)
