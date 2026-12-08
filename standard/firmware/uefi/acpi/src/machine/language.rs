@@ -600,7 +600,7 @@ struct DefMatch(MatchOp, SearchPkg, [(MatchOpcode, Operand); 2], StartIndex);
 /// # References
 /// * [DefMethod](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defmethod)
 #[derive(Debug, Symbol)]
-struct DefMethod(MethodOp, PkgLength, NameString, MethodFlags, TermList);
+struct DefMethod(MethodOp, PkgLength, NameString, MethodFlags, Vec<ByteData>);
 
 /// # References
 /// * [DefMid](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defmid)
@@ -940,8 +940,6 @@ enum ExpressionOpcode {
     DefWait(DefWait),
     DefXOr(DefXOr),
     // MethodInvocation(MethodInvocation),
-    NemeString(NameString), // In MethodInvocation
-    TermArg(TermArg),       // In MethodInvocation
 }
 
 /// # References
