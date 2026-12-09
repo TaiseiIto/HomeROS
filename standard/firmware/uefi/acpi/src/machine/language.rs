@@ -183,7 +183,7 @@ struct ByteConst(BytePrefix, ByteData);
 
 impl Debug for ByteConst {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
-        write!(formatter, "{:#x?}", Into::<u8>::into(self))
+        write!(formatter, "{:#04x?}", Into::<u8>::into(self))
     }
 }
 
@@ -201,7 +201,7 @@ struct ByteData(u8);
 
 impl Debug for ByteData {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
-        write!(formatter, "{:#x?}", Into::<u8>::into(self))
+        write!(formatter, "{:#04x?}", Into::<u8>::into(self))
     }
 }
 
@@ -218,14 +218,8 @@ struct ByteIndex(TermArg);
 
 /// # References
 /// * [ByteList](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#bytelist)
-#[derive(Symbol)]
+#[derive(Debug, Symbol)]
 struct ByteList(Vec<ByteData>);
-
-impl Debug for ByteList {
-    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
-        write!(formatter, "{:#x?}", Into::<Vec<u8>>::into(self))
-    }
-}
 
 impl From<&ByteList> for Vec<u8> {
     fn from(ByteList(byte_list): &ByteList) -> Self {
@@ -360,7 +354,7 @@ struct DWordConst(DWordPrefix, DWordData);
 
 impl Debug for DWordConst {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
-        write!(formatter, "{:#x?}", Into::<u32>::into(self))
+        write!(formatter, "{:#010x?}", Into::<u32>::into(self))
     }
 }
 
@@ -377,7 +371,7 @@ struct DWordData([WordData; 2]);
 
 impl Debug for DWordData {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
-        write!(formatter, "{:#x?}", Into::<u32>::into(self))
+        write!(formatter, "{:#010x?}", Into::<u32>::into(self))
     }
 }
 
@@ -1877,7 +1871,7 @@ struct QWordConst(QWordPrefix, QWordData);
 
 impl Debug for QWordConst {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
-        write!(formatter, "{:#x?}", Into::<u64>::into(self))
+        write!(formatter, "{:#018x?}", Into::<u64>::into(self))
     }
 }
 
@@ -1894,7 +1888,7 @@ struct QWordData([DWordData; 2]);
 
 impl Debug for QWordData {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
-        write!(formatter, "{:#x?}", Into::<u64>::into(self))
+        write!(formatter, "{:#18x?}", Into::<u64>::into(self))
     }
 }
 
@@ -2331,7 +2325,7 @@ struct WordConst(WordPrefix, WordData);
 
 impl Debug for WordConst {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
-        write!(formatter, "{:#x?}", Into::<u16>::into(self))
+        write!(formatter, "{:#06x?}", Into::<u16>::into(self))
     }
 }
 
@@ -2348,7 +2342,7 @@ struct WordData([ByteData; 2]);
 
 impl Debug for WordData {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
-        write!(formatter, "{:#x?}", Into::<u16>::into(self))
+        write!(formatter, "{:#06x?}", Into::<u16>::into(self))
     }
 }
 
