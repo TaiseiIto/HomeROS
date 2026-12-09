@@ -178,8 +178,20 @@ struct BufferSize(TermArg);
 
 /// # References
 /// * [ByteConst](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#byteconst)
-#[derive(Debug, Symbol)]
+#[derive(Symbol)]
 struct ByteConst(BytePrefix, ByteData);
+
+impl Debug for ByteConst {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        write!(formatter, "{:#x?}", Into::<u8>::into(self))
+    }
+}
+
+impl From<&ByteConst> for u8 {
+    fn from(ByteConst(_, byte_data): &ByteConst) -> Self {
+        byte_data.into()
+    }
+}
 
 /// # References
 /// * [ByteData](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#bytedata)
