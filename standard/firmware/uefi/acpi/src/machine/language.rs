@@ -2033,8 +2033,20 @@ struct StoreOp;
 
 /// # References
 /// * [String](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#aml-string)
-#[derive(Debug, Symbol)]
+#[derive(Symbol)]
 struct Str(StringPrefix, AsciiCharList, NullChar);
+
+impl Debug for Str {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        write!(formatter, "{:#x?}", self.to_string())
+    }
+}
+
+impl Display for Str {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        write!(formatter, "{}", self.1)
+    }
+}
 
 /// # References
 /// * [StringPrefix](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#stringprefix)
