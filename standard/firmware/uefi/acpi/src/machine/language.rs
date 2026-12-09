@@ -108,6 +108,16 @@ impl From<&AsciiChar> for char {
 #[derive(Debug, Symbol)]
 struct AsciiCharList(Vec<AsciiChar>);
 
+impl Display for AsciiCharList {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        write!(
+            formatter,
+            "{}",
+            self.0.iter().map(Into::<char>::into).collect::<String>()
+        )
+    }
+}
+
 /// # References
 /// * [BankFieldOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#bankfieldop)
 #[derive(Debug, Symbol)]
@@ -1440,8 +1450,14 @@ impl Display for NamePath {
 
 /// # References
 /// * [NameSeg](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#nameseg)
-#[derive(Debug, Symbol)]
+#[derive(Symbol)]
 struct NameSeg(LeadNameChar, [NameChar; 3]);
+
+impl Debug for NameSeg {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        write!(formatter, "{:#x?}", self.to_string())
+    }
+}
 
 impl Display for NameSeg {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
