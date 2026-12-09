@@ -1,7 +1,11 @@
 //! [ACPI Machine Language (AML) Specification](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#acpi-machine-language-aml-specification)
 
 use {
-    alloc::{boxed::Box, string::String, vec::Vec},
+    alloc::{
+        boxed::Box,
+        string::{String, ToString},
+        vec::Vec,
+    },
     core::{
         fmt::{Debug, Display, Formatter, Result},
         iter::once,
@@ -888,6 +892,21 @@ struct Divisor(TermArg);
 #[derive(Debug, Symbol)]
 struct DualNamePath(DualNamePrefix, [NameSeg; 2]);
 
+impl Display for DualNamePath {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        let Self(_, name_segs) = self;
+        write!(
+            formatter,
+            "{}",
+            name_segs
+                .iter()
+                .map(ToString::to_string)
+                .collect::<Vec<String>>()
+                .join(".")
+        )
+    }
+}
+
 /// # References
 /// * [DualNamePrefix](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#dualnameprefix)
 #[derive(Debug, Symbol)]
@@ -1402,10 +1421,13 @@ struct NameSeg(LeadNameChar, [NameChar; 3]);
 impl Display for NameSeg {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
         let Self(lead_name_char, name_chars) = self;
-        let name_seg: String = once::<char>(lead_name_char.into())
-            .chain(name_chars.iter().map(Into::into))
-            .collect();
-        write!(formatter, "{}", name_seg)
+        write!(
+            formatter,
+            "{}",
+            once::<char>(lead_name_char.into())
+                .chain(name_chars.iter().map(Into::into))
+                .collect::<String>()
+        )
     }
 }
 
