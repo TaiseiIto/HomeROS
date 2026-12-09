@@ -195,9 +195,15 @@ impl From<&ByteConst> for u8 {
 
 /// # References
 /// * [ByteData](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#bytedata)
-#[derive(Debug, Symbol)]
+#[derive(Symbol)]
 #[value(..)]
 struct ByteData(u8);
+
+impl Debug for ByteData {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        write!(formatter, "{:#x?}", Into::<u8>::into(self))
+    }
+}
 
 impl From<&ByteData> for u8 {
     fn from(ByteData(byte_data): &ByteData) -> Self {
@@ -349,10 +355,10 @@ struct CreateWordFieldOp;
 
 /// # References
 /// * [DWordConst](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#dwordconst)
-#[derive(Debug, Symbol)]
+#[derive(Symbol)]
 struct DWordConst(DWordPrefix, DWordData);
 
-impl Display for DWordConst {
+impl Debug for DWordConst {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
         write!(formatter, "{:#x?}", Into::<u32>::into(self))
     }
@@ -366,8 +372,14 @@ impl From<&DWordConst> for u32 {
 
 /// # References
 /// * [DWordData](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#dworddata)
-#[derive(Debug, Symbol)]
+#[derive(Symbol)]
 struct DWordData([WordData; 2]);
+
+impl Debug for DWordData {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        write!(formatter, "{:#x?}", Into::<u32>::into(self))
+    }
+}
 
 impl From<&DWordData> for u32 {
     fn from(DWordData(word_data): &DWordData) -> Self {
@@ -1877,8 +1889,14 @@ impl From<&QWordConst> for u64 {
 
 /// # References
 /// * [QWordData](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#qworddata)
-#[derive(Debug, Symbol)]
+#[derive(Symbol)]
 struct QWordData([DWordData; 2]);
+
+impl Debug for QWordData {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        write!(formatter, "{:#x?}", Into::<u64>::into(self))
+    }
+}
 
 impl From<&QWordData> for u64 {
     fn from(QWordData(dword_data): &QWordData) -> Self {
@@ -2325,8 +2343,14 @@ impl From<&WordConst> for u16 {
 
 /// # References
 /// * [WordData](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#worddata)
-#[derive(Debug, Symbol)]
+#[derive(Symbol)]
 struct WordData([ByteData; 2]);
+
+impl Debug for WordData {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        write!(formatter, "{:#x?}", Into::<u16>::into(self))
+    }
+}
 
 impl From<&WordData> for u16 {
     fn from(WordData(byte_data): &WordData) -> Self {
