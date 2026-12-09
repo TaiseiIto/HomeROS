@@ -852,6 +852,12 @@ struct DeviceOpSuffix;
 #[value('0'..='9')]
 struct DigitChar(char);
 
+impl From<&DigitChar> for char {
+    fn from(DigitChar(digit_char): &DigitChar) -> Self {
+        *digit_char
+    }
+}
+
 /// # References
 /// * [DivideOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#divideop)
 #[derive(Debug, Symbol)]
@@ -1195,6 +1201,15 @@ enum LeadNameChar {
     Underscore(Underscore),
 }
 
+impl From<&LeadNameChar> for char {
+    fn from(lead_name_char: &LeadNameChar) -> Self {
+        match lead_name_char {
+            LeadNameChar::Uppercase(uppercase) => uppercase.into(),
+            LeadNameChar::Underscore(underscore) => underscore.into(),
+        }
+    }
+}
+
 /// # References
 /// * [LengthArg](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#lengtharg)
 #[derive(Debug, Symbol)]
@@ -1343,6 +1358,15 @@ struct NOrOp;
 enum NameChar {
     DigitChar(DigitChar),
     LeadNameChar(LeadNameChar),
+}
+
+impl From<&NameChar> for char {
+    fn from(name_char: &NameChar) -> Self {
+        match name_char {
+            NameChar::DigitChar(digit_char) => digit_char.into(),
+            NameChar::LeadNameChar(lead_name_char) => lead_name_char.into(),
+        }
+    }
 }
 
 /// # References
@@ -1548,6 +1572,12 @@ struct PackageOp;
 #[derive(Debug, Symbol)]
 #[value('^')]
 struct ParentPrefixChar;
+
+impl From<&ParentPrefixChar> for char {
+    fn from(_: &ParentPrefixChar) -> Self {
+        '^'
+    }
+}
 
 /// # References
 /// * [Advanced Configuration and Power Interface Specification](https://uefi.org/sites/default/files/resources/ACPI_5_1release.pdf) 20.2.5.2 Named Objects Encoding
@@ -1766,6 +1796,12 @@ struct RevisionOpSuffix;
 #[derive(Debug, Symbol)]
 #[value('\\')]
 struct RootChar;
+
+impl From<&RootChar> for char {
+    fn from(_: &RootChar) -> Self {
+        '\\'
+    }
+}
 
 /// # References
 /// * [ScopeOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#scopeop)
@@ -2018,9 +2054,21 @@ struct ToStringOp;
 #[value('_')]
 struct Underscore;
 
+impl From<&Underscore> for char {
+    fn from(_: &Underscore) -> Self {
+        '_'
+    }
+}
+
 #[derive(Debug, Symbol)]
 #[value('A'..='Z')]
 struct Uppercase(char);
+
+impl From<&Uppercase> for char {
+    fn from(Uppercase(uppercase): &Uppercase) -> Self {
+        *uppercase
+    }
+}
 
 /// # References
 /// * [UsecTime](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#usectime)
