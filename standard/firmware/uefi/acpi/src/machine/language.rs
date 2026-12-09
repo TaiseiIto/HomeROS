@@ -1342,6 +1342,20 @@ impl MultiNamePath {
     }
 }
 
+impl Display for MultiNamePath {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        write!(
+            formatter,
+            "{}",
+            self.2
+                .iter()
+                .map(ToString::to_string)
+                .collect::<Vec<String>>()
+                .join(".")
+        )
+    }
+}
+
 /// # References
 /// * [MultiNamePrefix](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#multinameprefix)
 #[derive(Debug, Symbol)]
@@ -1411,6 +1425,17 @@ enum NamePath {
     DualNamePath(DualNamePath),
     MultiNamePath(MultiNamePath),
     NullName(NullName),
+}
+
+impl Display for NamePath {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        match self {
+            Self::NameSeg(name_seg) => write!(formatter, "{}", name_seg),
+            Self::DualNamePath(dual_name_path) => write!(formatter, "{}", dual_name_path),
+            Self::MultiNamePath(multi_name_path) => write!(formatter, "{}", multi_name_path),
+            Self::NullName(null_name) => write!(formatter, "{}", null_name),
+        }
+    }
 }
 
 /// # References
@@ -1517,6 +1542,12 @@ struct NullChar;
 #[derive(Debug, Symbol)]
 #[value(0x00)]
 struct NullName;
+
+impl Display for NullName {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        write!(formatter, "")
+    }
+}
 
 /// # References
 /// * [NumBits](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#numbits)
