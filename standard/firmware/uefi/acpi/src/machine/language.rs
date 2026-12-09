@@ -187,6 +187,12 @@ struct ByteConst(BytePrefix, ByteData);
 #[value(..)]
 struct ByteData(u8);
 
+impl From<&ByteData> for u8 {
+    fn from(ByteData(byte_data): &ByteData) -> Self {
+        *byte_data
+    }
+}
+
 /// # References
 /// * [ByteIndex](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#byteindex)
 #[derive(Debug, Symbol)]
@@ -194,8 +200,20 @@ struct ByteIndex(TermArg);
 
 /// # References
 /// * [ByteList](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#bytelist)
-#[derive(Debug, Symbol)]
+#[derive(Symbol)]
 struct ByteList(Vec<ByteData>);
+
+impl Debug for ByteList {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        write!(formatter, "{:#x?}", Into::<Vec<u8>>::into(self))
+    }
+}
+
+impl From<&ByteList> for Vec<u8> {
+    fn from(ByteList(byte_list): &ByteList) -> Self {
+        byte_list.iter().map(Into::<u8>::into).collect()
+    }
+}
 
 /// # References
 /// * [BytePrefix](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#byteprefix)
