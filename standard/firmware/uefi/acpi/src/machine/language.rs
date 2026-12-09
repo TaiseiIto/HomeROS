@@ -1860,13 +1860,36 @@ struct ProcessorOpSuffix;
 
 /// # References
 /// * [QWordConst](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#qwordconst)
-#[derive(Debug, Symbol)]
+#[derive(Symbol)]
 struct QWordConst(QWordPrefix, QWordData);
+
+impl Debug for QWordConst {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        write!(formatter, "{:#x?}", Into::<u64>::into(self))
+    }
+}
+
+impl From<&QWordConst> for u64 {
+    fn from(QWordConst(_, qword_data): &QWordConst) -> Self {
+        qword_data.into()
+    }
+}
 
 /// # References
 /// * [QWordData](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#qworddata)
 #[derive(Debug, Symbol)]
 struct QWordData([DWordData; 2]);
+
+impl From<&QWordData> for u64 {
+    fn from(QWordData(dword_data): &QWordData) -> Self {
+        dword_data
+            .iter()
+            .map(Into::<u32>::into)
+            .fold(0, |qword_data, dword_data| {
+                (qword_data << u32::BITS) + dword_data as Self
+            })
+    }
+}
 
 /// # References
 /// * [QWordPrefix](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#qwordprefix)
