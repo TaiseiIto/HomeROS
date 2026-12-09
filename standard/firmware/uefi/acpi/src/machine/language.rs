@@ -2262,13 +2262,36 @@ struct WhileOp;
 
 /// # References
 /// * [WordConst](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#wordconst)
-#[derive(Debug, Symbol)]
+#[derive(Symbol)]
 struct WordConst(WordPrefix, WordData);
+
+impl Debug for WordConst {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        write!(formatter, "{:#x?}", Into::<u16>::into(self))
+    }
+}
+
+impl From<&WordConst> for u16 {
+    fn from(WordConst(_, word_data): &WordConst) -> Self {
+        word_data.into()
+    }
+}
 
 /// # References
 /// * [WordData](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#worddata)
 #[derive(Debug, Symbol)]
 struct WordData([ByteData; 2]);
+
+impl From<&WordData> for u16 {
+    fn from(WordData(byte_data): &WordData) -> Self {
+        byte_data
+            .iter()
+            .map(Into::<u8>::into)
+            .fold(0, |word_data, byte_data| {
+                (word_data << u8::BITS) + byte_data as Self
+            })
+    }
+}
 
 /// # References
 /// * [WordPrefix](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#wordprefix)
