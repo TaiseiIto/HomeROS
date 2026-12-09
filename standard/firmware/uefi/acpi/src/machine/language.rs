@@ -1473,6 +1473,19 @@ enum NameString {
     Relative(PrefixPath, NamePath),
 }
 
+impl Display for NameString {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        match self {
+            Self::Absolute(root_char, name_path) => {
+                write!(formatter, "{}{}", Into::<char>::into(root_char), name_path)
+            }
+            Self::Relative(prefix_path, name_path) => {
+                write!(formatter, "{}{}", prefix_path, name_path)
+            }
+        }
+    }
+}
+
 /// # References
 /// * [NamedField](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#namedfield)
 #[derive(Debug, Symbol)]
@@ -1745,6 +1758,16 @@ struct Predicate(TermArg);
 /// * [PrefixPath](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#prefixpath)
 #[derive(Debug, Symbol)]
 struct PrefixPath(Vec<ParentPrefixChar>);
+
+impl Display for PrefixPath {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        write!(
+            formatter,
+            "{}",
+            self.0.iter().map(Into::<char>::into).collect::<String>()
+        )
+    }
+}
 
 /// # References
 /// * [Advanced Configuration and Power Interface Specification](https://uefi.org/sites/default/files/resources/ACPI_5_1release.pdf) 20.2.5.2 Named Objects Encoding
