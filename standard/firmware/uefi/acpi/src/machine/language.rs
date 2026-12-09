@@ -1467,10 +1467,16 @@ enum NameSpaceModifierObj {
 
 /// # References
 /// * [NameString](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#namestring)
-#[derive(Debug, Symbol)]
+#[derive(Symbol)]
 enum NameString {
     Absolute(RootChar, NamePath),
     Relative(PrefixPath, NamePath),
+}
+
+impl Debug for NameString {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        formatter.write_str(&self.to_string())
+    }
 }
 
 impl Display for NameString {
