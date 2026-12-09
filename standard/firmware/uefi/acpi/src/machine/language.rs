@@ -352,10 +352,33 @@ struct CreateWordFieldOp;
 #[derive(Debug, Symbol)]
 struct DWordConst(DWordPrefix, DWordData);
 
+impl Display for DWordConst {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        write!(formatter, "{:#x?}", Into::<u32>::into(self))
+    }
+}
+
+impl From<&DWordConst> for u32 {
+    fn from(DWordConst(_, dword_data): &DWordConst) -> Self {
+        dword_data.into()
+    }
+}
+
 /// # References
 /// * [DWordData](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#dworddata)
 #[derive(Debug, Symbol)]
 struct DWordData([WordData; 2]);
+
+impl From<&DWordData> for u32 {
+    fn from(DWordData(word_data): &DWordData) -> Self {
+        word_data
+            .iter()
+            .map(Into::<u16>::into)
+            .fold(0, |dword_data, word_data| {
+                (dword_data << u16::BITS) + word_data as Self
+            })
+    }
+}
 
 /// # References
 /// * [DWordPrefix](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#dwordprefix)
