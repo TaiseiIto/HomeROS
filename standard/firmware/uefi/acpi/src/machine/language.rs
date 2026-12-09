@@ -1,8 +1,15 @@
 //! [ACPI Machine Language (AML) Specification](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#acpi-machine-language-aml-specification)
 
 use {
-    alloc::{boxed::Box, vec::Vec},
-    core::fmt::{Debug, Formatter, Result},
+    alloc::{
+        boxed::Box,
+        string::{String, ToString},
+        vec::Vec,
+    },
+    core::{
+        fmt::{Debug, Formatter, Result},
+        iter::once,
+    },
     language::Symbol,
 };
 
@@ -89,6 +96,12 @@ struct ArgumentCount(ByteData);
 #[derive(Debug, Symbol)]
 #[value(0x01..=0x7f)]
 struct AsciiChar(char);
+
+impl From<&AsciiChar> for char {
+    fn from(AsciiChar(ascii_char): &AsciiChar) -> Self {
+        *ascii_char
+    }
+}
 
 /// # References
 /// * [AsciiCharList](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#asciicharlist)
@@ -188,7 +201,7 @@ enum ComputationalData {
     WordConst(WordConst),
     DWordConst(DWordConst),
     QWordConst(QWordConst),
-    String(String),
+    Str(Str),
     ConstObj(ConstObj),
     RevisionOp(RevisionOp),
     DefBuffer(DefBuffer),
@@ -1390,6 +1403,15 @@ enum NamePath {
 #[derive(Debug, Symbol)]
 struct NameSeg(LeadNameChar, [NameChar; 3]);
 
+impl ToString for NameSeg {
+    fn to_string(&self) -> String {
+        let Self(lead_name_char, name_chars) = self;
+        once::<char>(lead_name_char.into())
+            .chain(name_chars.iter().map(Into::into))
+            .collect()
+    }
+}
+
 /// # References
 /// * [NameSpaceModifierObj](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#namespacemodifierobj)
 #[derive(Debug, Symbol)]
@@ -1917,7 +1939,7 @@ struct StoreOp;
 /// # References
 /// * [String](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#aml-string)
 #[derive(Debug, Symbol)]
-struct String(StringPrefix, AsciiCharList, NullChar);
+struct Str(StringPrefix, AsciiCharList, NullChar);
 
 /// # References
 /// * [StringPrefix](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#stringprefix)
