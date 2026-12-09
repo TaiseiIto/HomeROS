@@ -1,13 +1,9 @@
 //! [ACPI Machine Language (AML) Specification](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#acpi-machine-language-aml-specification)
 
 use {
-    alloc::{
-        boxed::Box,
-        string::{String, ToString},
-        vec::Vec,
-    },
+    alloc::{boxed::Box, string::String, vec::Vec},
     core::{
-        fmt::{Debug, Formatter, Result},
+        fmt::{Debug, Display, Formatter, Result},
         iter::once,
     },
     language::Symbol,
@@ -254,9 +250,9 @@ struct ConnectFieldOp;
 /// * [ConstObj](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#constobj)
 #[derive(Debug, Symbol)]
 enum ConstObj {
-    ZeroOp(ZeroOp),
-    OneOp(OneOp),
-    OnesOp(OnesOp),
+    Zero(ZeroOp),
+    One(OneOp),
+    Ones(OnesOp),
 }
 
 /// # References
@@ -922,55 +918,55 @@ struct EventOpSuffix;
 /// * [ExpressionOpcode](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#expressionopcode)
 #[derive(Debug, Symbol)]
 enum ExpressionOpcode {
-    DefAcquire(DefAcquire),
-    DefAdd(DefAdd),
-    DefAnd(DefAnd),
-    DefBuffer(DefBuffer),
-    DefConcat(DefConcat),
-    DefConcatRes(DefConcatRes),
-    DefCondRefOf(DefCondRefOf),
-    DefCopyObject(DefCopyObject),
-    DefDecrement(DefDecrement),
-    DefDerefOf(DefDerefOf),
-    DefDivide(DefDivide),
-    DefFindSetLeftBit(DefFindSetLeftBit),
-    DefFindSetRightBit(DefFindSetRightBit),
-    DefFromBcd(DefFromBcd),
-    DefIncrement(DefIncrement),
-    DefIndex(DefIndex),
-    DefLAnd(DefLAnd),
-    DefLEqual(DefLEqual),
-    DefLGreater(DefLGreater),
-    DefLLess(DefLLess),
-    DefMid(DefMid),
-    DefLNot(DefLNot),
-    DefLoadTable(DefLoadTable),
-    DefLOr(DefLOr),
-    DefMatch(DefMatch),
-    DefMod(DefMod),
-    DefMultiply(DefMultiply),
-    DefNAnd(DefNAnd),
-    DefNOr(DefNOr),
-    DefNot(DefNot),
-    DefObjectType(DefObjectType),
-    DefOr(DefOr),
-    DefPackage(DefPackage),
-    DefVarPackage(DefVarPackage),
-    DefRefOf(DefRefOf),
-    DefShiftLeft(DefShiftLeft),
-    DefShiftRight(DefShiftRight),
-    DefSizeOf(DefSizeOf),
-    DefStore(DefStore),
-    DefSubtract(DefSubtract),
-    DefTimer(DefTimer),
-    DefToBcd(DefToBcd),
-    DefToBuffer(DefToBuffer),
-    DefToDecimalString(DefToDecimalString),
-    DefToHexString(DefToHexString),
-    DefToInteger(DefToInteger),
-    DefToString(DefToString),
-    DefWait(DefWait),
-    DefXOr(DefXOr),
+    Acquire(DefAcquire),
+    Add(DefAdd),
+    And(DefAnd),
+    Buffer(DefBuffer),
+    Concat(DefConcat),
+    ConcatRes(DefConcatRes),
+    CondRefOf(DefCondRefOf),
+    CopyObject(DefCopyObject),
+    Decrement(DefDecrement),
+    DerefOf(DefDerefOf),
+    Divide(DefDivide),
+    FindSetLeftBit(DefFindSetLeftBit),
+    FindSetRightBit(DefFindSetRightBit),
+    FromBcd(DefFromBcd),
+    Increment(DefIncrement),
+    Index(DefIndex),
+    LAnd(DefLAnd),
+    LEqual(DefLEqual),
+    LGreater(DefLGreater),
+    LLess(DefLLess),
+    Mid(DefMid),
+    LNot(DefLNot),
+    LoadTable(DefLoadTable),
+    LOr(DefLOr),
+    Match(DefMatch),
+    Mod(DefMod),
+    Multiply(DefMultiply),
+    NAnd(DefNAnd),
+    NOr(DefNOr),
+    Not(DefNot),
+    ObjectType(DefObjectType),
+    Or(DefOr),
+    Package(DefPackage),
+    VarPackage(DefVarPackage),
+    RefOf(DefRefOf),
+    ShiftLeft(DefShiftLeft),
+    ShiftRight(DefShiftRight),
+    SizeOf(DefSizeOf),
+    Store(DefStore),
+    Subtract(DefSubtract),
+    Timer(DefTimer),
+    ToBcd(DefToBcd),
+    ToBuffer(DefToBuffer),
+    ToDecimalString(DefToDecimalString),
+    ToHexString(DefToHexString),
+    ToInteger(DefToInteger),
+    ToString(DefToString),
+    Wait(DefWait),
+    XOr(DefXOr),
     // MethodInvocation(MethodInvocation),
 }
 
@@ -1037,11 +1033,11 @@ struct FatalType(ByteData);
 /// * [FieldElement](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#fieldelement)
 #[derive(Debug, Symbol)]
 enum FieldElement {
-    NamedField(NamedField),
-    ReservedField(ReservedField),
-    AccessField(AccessField),
-    ExtendedAccessField(ExtendedAccessField),
-    ConnectField(ConnectField),
+    Named(NamedField),
+    Reserved(ReservedField),
+    Access(AccessField),
+    ExtendedAccess(ExtendedAccessField),
+    Connect(ConnectField),
 }
 
 /// # References
@@ -1403,12 +1399,13 @@ enum NamePath {
 #[derive(Debug, Symbol)]
 struct NameSeg(LeadNameChar, [NameChar; 3]);
 
-impl ToString for NameSeg {
-    fn to_string(&self) -> String {
+impl Display for NameSeg {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
         let Self(lead_name_char, name_chars) = self;
-        once::<char>(lead_name_char.into())
+        let name_seg: String = once::<char>(lead_name_char.into())
             .chain(name_chars.iter().map(Into::into))
-            .collect()
+            .collect();
+        write!(formatter, "{}", name_seg)
     }
 }
 
@@ -1416,9 +1413,9 @@ impl ToString for NameSeg {
 /// * [NameSpaceModifierObj](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#namespacemodifierobj)
 #[derive(Debug, Symbol)]
 enum NameSpaceModifierObj {
-    DefAlias(DefAlias),
-    DefName(DefName),
-    DefScope(DefScope),
+    Alias(DefAlias),
+    Name(DefName),
+    Scope(DefScope),
 }
 
 /// # References
@@ -1438,25 +1435,25 @@ struct NamedField(NameSeg, FieldLength);
 /// * [NamedObj](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#namedobj)
 #[derive(Debug, Symbol)]
 enum NamedObj {
-    DefBankField(DefBankField),
-    DefCreateBitField(DefCreateBitField),
-    DefCreateByteField(DefCreateByteField),
-    DefCreateDWordField(DefCreateDWordField),
-    DefCreateField(DefCreateField),
-    DefCreateQWordField(DefCreateQWordField),
-    DefCreateWordField(DefCreateWordField),
-    DefDataRegion(DefDataRegion),
-    DefDevice(DefDevice),
-    DefEvent(DefEvent),
-    DefExternal(DefExternal),
-    DefField(DefField),
-    DefIndexField(DefIndexField),
-    DefMethod(DefMethod),
-    DefMutex(DefMutex),
-    DefOpRegion(DefOpRegion),
-    DefPowerRes(DefPowerRes),
-    DefProcessor(DefProcessor),
-    DefThermalZone(DefThermalZone),
+    BankField(DefBankField),
+    CreateBitField(DefCreateBitField),
+    CreateByteField(DefCreateByteField),
+    CreateDWordField(DefCreateDWordField),
+    CreateField(DefCreateField),
+    CreateQWordField(DefCreateQWordField),
+    CreateWordField(DefCreateWordField),
+    DataRegion(DefDataRegion),
+    Device(DefDevice),
+    Event(DefEvent),
+    External(DefExternal),
+    Field(DefField),
+    IndexField(DefIndexField),
+    Method(DefMethod),
+    Mutex(DefMutex),
+    OpRegion(DefOpRegion),
+    PowerRes(DefPowerRes),
+    Processor(DefProcessor),
+    ThermalZone(DefThermalZone),
 }
 
 /// # References
@@ -1741,9 +1738,9 @@ struct RefOfOp;
 /// * [ReferenceTypeOpcode](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#referencetypeopcode)
 #[derive(Debug, Symbol)]
 enum ReferenceTypeOpcode {
-    DefRefOf(DefRefOf),
-    DefDerefOf(DefDerefOf),
-    DefIndex(DefIndex),
+    RefOf(DefRefOf),
+    DerefOf(DefDerefOf),
+    Index(DefIndex),
 }
 
 /// # References
@@ -1914,20 +1911,20 @@ struct StartIndex(TermArg);
 /// * [StatementOpcode](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#statementopcode)
 #[derive(Debug, Symbol)]
 enum StatementOpcode {
-    DefBreak(DefBreak),
-    DefBreakPoint(DefBreakPoint),
-    DefContinue(DefContinue),
-    DefFatal(DefFatal),
-    DefIfElse(DefIfElse),
-    DefNoop(DefNoop),
-    DefNotify(DefNotify),
-    DefRelease(DefRelease),
-    DefReset(DefReset),
-    DefReturn(DefReturn),
-    DefSignal(DefSignal),
-    DefSleep(DefSleep),
-    DefStall(DefStall),
-    DefWhile(DefWhile),
+    Break(DefBreak),
+    BreakPoint(DefBreakPoint),
+    Continue(DefContinue),
+    Fatal(DefFatal),
+    IfElse(DefIfElse),
+    Noop(DefNoop),
+    Notify(DefNotify),
+    Release(DefRelease),
+    Reset(DefReset),
+    Return(DefReturn),
+    Signal(DefSignal),
+    Sleep(DefSleep),
+    Stall(DefStall),
+    While(DefWhile),
 }
 
 /// # References
