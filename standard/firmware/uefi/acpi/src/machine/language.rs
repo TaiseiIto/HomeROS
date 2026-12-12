@@ -14,17 +14,6 @@ use {
 };
 
 /// # References
-/// * [TermList](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#termlist)
-#[derive(Debug, Symbol)]
-pub struct TermList(Vec<TermObj>);
-
-impl From<&[u8]> for TermList {
-    fn from(term_list: &[u8]) -> Self {
-        Self::parse(term_list, true).unwrap().0
-    }
-}
-
-/// # References
 /// * [AccessAttrib](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#accessattrib)
 #[derive(Debug, Symbol)]
 struct AccessAttrib(ByteData);
@@ -2218,6 +2207,17 @@ enum TermArg {
     DataObject(Box<DataObject>),
     ArgObj(ArgObj),
     LocalObj(LocalObj),
+}
+
+/// # References
+/// * [TermList](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#termlist)
+#[derive(Debug, Symbol)]
+pub struct TermList(Vec<TermObj>);
+
+impl From<&[u8]> for TermList {
+    fn from(term_list: &[u8]) -> Self {
+        Self::parse(term_list, true).unwrap().0
+    }
 }
 
 /// # References
