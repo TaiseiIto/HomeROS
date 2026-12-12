@@ -5,6 +5,7 @@ use {
     alloc::{
         boxed::Box,
         string::{String, ToString},
+        vec,
         vec::Vec,
     },
     core::{
@@ -1515,6 +1516,21 @@ impl Display for NamePath {
             Self::DualNamePath(dual_name_path) => write!(formatter, "{}", dual_name_path),
             Self::MultiNamePath(multi_name_path) => write!(formatter, "{}", multi_name_path),
             Self::NullName(null_name) => write!(formatter, "{}", null_name),
+        }
+    }
+}
+
+impl From<&NamePath> for Vec<Hop> {
+    fn from(name_path: &NamePath) -> Self {
+        match name_path {
+            NamePath::NameSeg(name_seg) => vec![name_seg.into()],
+            NamePath::DualNamePath(DualNamePath(_, name_segs)) => {
+                name_segs.iter().map(Into::into).collect()
+            }
+            NamePath::MultiNamePath(MultiNamePath(_, _, name_segs)) => {
+                name_segs.iter().map(Into::into).collect()
+            }
+            NamePath::NullName(_) => Self::default(),
         }
     }
 }
