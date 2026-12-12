@@ -149,7 +149,7 @@ impl Component {
             Self::PkgLength => quote! { PkgLength::parse(bytes, read_all) },
             Self::Terminal { inner, values } => {
                 let inner: Option<String> = inner.as_ref().map(ToString::to_string);
-                let result: TokenStream = match inner.as_ref().map(|inner| inner.as_str()) {
+                let result: TokenStream = match inner.as_deref() {
                     None => quote! { Self },
                     Some("u8") => quote! { Self(*byte) },
                     Some("char") => quote! { Self(*byte as char) },
@@ -163,8 +163,7 @@ impl Component {
                 }
             }
             Self::Tuple { name, elements } => {
-                let (last_element, elements): (&Self, &[Self]) =
-                    elements.as_slice().split_last().unwrap();
+                let (last_element, elements): (&Self, &[Self]) = elements.split_last().unwrap();
                 let (mut lets, (mut symbols, element_is_pkg_length)): (
                     Vec<TokenStream>,
                     (Vec<Ident>, Vec<bool>),

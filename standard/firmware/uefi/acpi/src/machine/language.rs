@@ -1550,7 +1550,7 @@ enum NameString {
 
 impl Debug for NameString {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
-        write!(formatter, "{:#x?}", &self.to_string())
+        write!(formatter, "{:#x?}", self.to_string())
     }
 }
 
