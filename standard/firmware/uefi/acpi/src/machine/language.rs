@@ -1,6 +1,7 @@
 //! [ACPI Machine Language (AML) Specification](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#acpi-machine-language-aml-specification)
 
 use {
+    super::tree::Hop,
     alloc::{
         boxed::Box,
         string::{String, ToString},
@@ -1680,7 +1681,7 @@ enum Object {
 /// # References
 /// * [Advanced Configuration and Power Interface Specification](https://uefi.org/sites/default/files/resources/ACPI_5_1release.pdf) 20.2.5 Term Objects Encoding
 #[derive(Debug, Symbol)]
-pub struct ObjectList(Vec<Object>);
+struct ObjectList(Vec<Object>);
 
 /// # References
 /// * [ObjectType](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#objecttype)
@@ -1849,11 +1850,11 @@ struct Predicate(TermArg);
 /// # References
 /// * [PrefixPath](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#prefixpath)
 #[derive(Debug, Symbol)]
-pub struct PrefixPath(Vec<ParentPrefixChar>);
+struct PrefixPath(Vec<ParentPrefixChar>);
 
-impl<'a> From<&'a PrefixPath> for &'a [ParentPrefixChar] {
-    fn from(PrefixPath(parent_prefix_chars): &'a PrefixPath) -> Self {
-        &parent_prefix_chars
+impl From<&PrefixPath> for Vec<Hop> {
+    fn from(PrefixPath(parent_prefix_chars): &PrefixPath) -> Self {
+        parent_prefix_chars.iter().map(Into::into).collect()
     }
 }
 
