@@ -1521,7 +1521,7 @@ impl Display for NamePath {
 /// # References
 /// * [NameSeg](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#nameseg)
 #[derive(Symbol)]
-struct NameSeg(LeadNameChar, [NameChar; 3]);
+pub struct NameSeg(LeadNameChar, [NameChar; 3]);
 
 impl Debug for NameSeg {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
@@ -1748,7 +1748,7 @@ struct PackageOp;
 /// * [ParentPrefixChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#parentprefixchar)
 #[derive(Debug, Symbol)]
 #[value('^')]
-struct ParentPrefixChar;
+pub struct ParentPrefixChar;
 
 impl From<&ParentPrefixChar> for char {
     fn from(_: &ParentPrefixChar) -> Self {
@@ -2011,7 +2011,7 @@ struct RevisionOpSuffix;
 /// * [RootChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#rootchar)
 #[derive(Debug, Symbol)]
 #[value('\\')]
-struct RootChar;
+pub struct RootChar;
 
 impl From<&RootChar> for char {
     fn from(_: &RootChar) -> Self {
