@@ -469,7 +469,7 @@ struct DefAnd(AndOp, [Operand; 2], Target);
 /// * [DefBankField](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defbankfield)
 /// The first NameString points at an DefOpRegion that there is the bank field on.
 /// The second NameString points the bank switch register.
-/// DefBankField doesn't have its own name and the fields in FieldList are referenced directly.
+/// DefBankField doesn't have its own name and fields in the FieldList are referenced directly.
 #[derive(Debug, Symbol)]
 struct DefBankField(
     BankFieldOp,
@@ -635,6 +635,9 @@ struct DefIndex(IndexOp, BuffPkgStrObj, IndexValue, Target);
 
 /// # References
 /// * [DefIndexField](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defindexfield)
+/// The first NameString points at the index register.
+/// The second NemeString points at the data register.
+/// DefIndexField doesn't have its own name and fields in the FieldList are referenced directly.
 #[derive(Debug, Symbol)]
 struct DefIndexField(
     IndexFieldOp,
@@ -673,6 +676,11 @@ struct DefLNot(LNotOp, Operand);
 /// * [DefLOr](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#deflor)
 #[derive(Debug, Symbol)]
 struct DefLOr(LOrOp, [Operand; 2]);
+
+/// # References
+/// * [DefLoad](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defload)
+#[derive(Debug, Symbol)]
+struct DefLoad(LoadOp, NameString, Target);
 
 /// # References
 /// * [DefLoadTable](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defloadtable)
@@ -1316,6 +1324,15 @@ impl From<&LeadNameChar> for char {
 /// * [LengthArg](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#lengtharg)
 #[derive(Debug, Symbol)]
 struct LengthArg(TermArg);
+
+/// # References
+/// * [LoadOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#loadop)
+#[derive(Debug, Symbol)]
+struct LoadOp(ExtOpPrefix, LoadOpSuffix);
+
+#[derive(Debug, Symbol)]
+#[value(0x20)]
+struct LoadOpSuffix;
 
 /// # References
 /// * [LoadTableOp](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#loadtableop)
@@ -2107,6 +2124,8 @@ enum StatementOpcode {
     Continue(DefContinue),
     Fatal(DefFatal),
     IfElse(DefIfElse),
+    /// * [Advanced Configuration and Power Interface (ACPI) Specification, version 6.3](https://uefi.org/sites/default/files/resources/ACPI_6_3_May16.pdf) 20.2.5.3 Type 1 Opcodes Encoding
+    Load(DefLoad),
     Noop(DefNoop),
     Notify(DefNotify),
     Release(DefRelease),
