@@ -1851,9 +1851,9 @@ struct Predicate(TermArg);
 #[derive(Debug, Symbol)]
 pub struct PrefixPath(Vec<ParentPrefixChar>);
 
-impl PrefixPath {
-    pub fn parent_prefix_chars(&self) -> &[ParentPrefixChar] {
-        &self.0
+impl<'a> From<&'a PrefixPath> for &'a [ParentPrefixChar] {
+    fn from(PrefixPath(parent_prefix_chars): &'a PrefixPath) -> Self {
+        &parent_prefix_chars
     }
 }
 

@@ -41,8 +41,7 @@ struct Path(Vec<Hop>);
 impl From<&PrefixPath> for Path {
     fn from(prefix_path: &PrefixPath) -> Self {
         Self(
-            prefix_path
-                .parent_prefix_chars()
+            Into::<&[ParentPrefixChar]>::into(prefix_path)
                 .iter()
                 .map(Into::into)
                 .collect(),
