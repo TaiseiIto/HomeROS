@@ -1543,6 +1543,12 @@ impl Display for NameSeg {
     }
 }
 
+impl From<&NameSeg> for Hop {
+    fn from(name_seg: &NameSeg) -> Self {
+        Self::Child(name_seg.to_string())
+    }
+}
+
 /// # References
 /// * [NameSpaceModifierObj](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#namespacemodifierobj)
 #[derive(Debug, Symbol)]
@@ -1754,6 +1760,12 @@ pub struct ParentPrefixChar;
 impl From<&ParentPrefixChar> for char {
     fn from(_: &ParentPrefixChar) -> Self {
         '^'
+    }
+}
+
+impl From<&ParentPrefixChar> for Hop {
+    fn from(_: &ParentPrefixChar) -> Self {
+        Self::Parent
     }
 }
 
@@ -2019,6 +2031,12 @@ struct RevisionOpSuffix;
 #[derive(Debug, Symbol)]
 #[value('\\')]
 pub struct RootChar;
+
+impl From<&RootChar> for Hop {
+    fn from(_: &RootChar) -> Self {
+        Self::Root
+    }
+}
 
 impl From<&RootChar> for char {
     fn from(_: &RootChar) -> Self {
