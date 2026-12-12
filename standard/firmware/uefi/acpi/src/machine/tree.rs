@@ -1,5 +1,5 @@
 use {
-    super::language::{NameSeg, ParentPrefixChar, RootChar},
+    super::language::NameString,
     alloc::{
         string::{String, ToString},
         vec,
@@ -19,3 +19,9 @@ struct Node {
 }
 
 struct Path(Vec<Hop>);
+
+impl From<&NameString> for Path {
+    fn from(name_string: &NameString) -> Self {
+        Self(name_string.into())
+    }
+}

@@ -1538,7 +1538,7 @@ impl From<&NamePath> for Vec<Hop> {
 /// # References
 /// * [NameSeg](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#nameseg)
 #[derive(Symbol)]
-pub struct NameSeg(LeadNameChar, [NameChar; 3]);
+struct NameSeg(LeadNameChar, [NameChar; 3]);
 
 impl Debug for NameSeg {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
@@ -1577,7 +1577,7 @@ enum NameSpaceModifierObj {
 /// # References
 /// * [NameString](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#namestring)
 #[derive(Symbol)]
-enum NameString {
+pub enum NameString {
     Absolute(RootChar, NamePath),
     Relative(PrefixPath, NamePath),
 }
@@ -1785,7 +1785,7 @@ struct PackageOp;
 /// * [ParentPrefixChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#parentprefixchar)
 #[derive(Debug, Symbol)]
 #[value('^')]
-pub struct ParentPrefixChar;
+struct ParentPrefixChar;
 
 impl From<&ParentPrefixChar> for char {
     fn from(_: &ParentPrefixChar) -> Self {
@@ -2060,7 +2060,7 @@ struct RevisionOpSuffix;
 /// * [RootChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#rootchar)
 #[derive(Debug, Symbol)]
 #[value('\\')]
-pub struct RootChar;
+struct RootChar;
 
 impl From<&RootChar> for Hop {
     fn from(_: &RootChar) -> Self {
