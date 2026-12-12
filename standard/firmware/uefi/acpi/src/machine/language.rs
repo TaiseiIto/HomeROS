@@ -455,6 +455,8 @@ struct DefAdd(AddOp, [Operand; 2], Target);
 
 /// # References
 /// * [DefAlias](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defalias)
+/// The first NameString is an old name.
+/// The second NameString is a new name.
 #[derive(Debug, Symbol)]
 struct DefAlias(AliasOp, [NameString; 2]);
 
@@ -465,6 +467,9 @@ struct DefAnd(AndOp, [Operand; 2], Target);
 
 /// # References
 /// * [DefBankField](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defbankfield)
+/// The first NameString points at an DefOpRegion that there is the bank field on.
+/// The second NameString points the bank switch register.
+/// DefBankField doesn't have its own name and the fields in FieldList are referenced directly.
 #[derive(Debug, Symbol)]
 struct DefBankField(
     BankFieldOp,
