@@ -1601,6 +1601,20 @@ impl Display for NameString {
     }
 }
 
+impl From<&NameString> for Vec<Hop> {
+    fn from(name_string: &NameString) -> Self {
+        match name_string {
+            NameString::Absolute(root_char, name_path) => once(root_char.into())
+                .chain(Into::<Self>::into(name_path))
+                .collect(),
+            NameString::Relative(prefix_path, name_path) => Into::<Self>::into(prefix_path)
+                .into_iter()
+                .chain(Into::<Self>::into(name_path))
+                .collect(),
+        }
+    }
+}
+
 /// # References
 /// * [NamedField](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#namedfield)
 #[derive(Debug, Symbol)]
