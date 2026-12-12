@@ -1,7 +1,8 @@
 use {
-    super::language::{NameSeg, ParentPrefixChar, RootChar},
+    super::language::{NameSeg, ParentPrefixChar, PrefixPath, RootChar},
     alloc::{
         string::{String, ToString},
+        vec,
         vec::Vec,
     },
 };
@@ -36,3 +37,24 @@ struct Node {
 }
 
 struct Path(Vec<Hop>);
+
+impl From<&PrefixPath> for Path {
+    fn from(prefix_path: &PrefixPath) -> Self {
+        Self(
+            prefix_path
+                .parent_prefix_chars()
+                .iter()
+                .map(Into::into)
+                .collect(),
+        )
+    }
+}
+
+impl<T> From<T> for Path
+where
+    T: Into<Hop>,
+{
+    fn from(hop: T) -> Self {
+        Self(vec![hop.into()])
+    }
+}

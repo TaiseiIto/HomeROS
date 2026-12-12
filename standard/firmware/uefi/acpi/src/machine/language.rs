@@ -1849,7 +1849,13 @@ struct Predicate(TermArg);
 /// # References
 /// * [PrefixPath](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#prefixpath)
 #[derive(Debug, Symbol)]
-struct PrefixPath(Vec<ParentPrefixChar>);
+pub struct PrefixPath(Vec<ParentPrefixChar>);
+
+impl PrefixPath {
+    pub fn parent_prefix_chars(&self) -> &[ParentPrefixChar] {
+        &self.0
+    }
+}
 
 impl Display for PrefixPath {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
