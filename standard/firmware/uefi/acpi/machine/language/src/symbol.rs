@@ -18,7 +18,7 @@ pub struct Symbol {
 impl Symbol {
     fn implement(&self) -> TokenStream {
         let name: &Ident = &self.name;
-        let parse: TokenStream = self.parse();
+        let parse: TokenStream = self.parse_overview();
         quote! {
             impl #name {
                 #parse
@@ -26,10 +26,10 @@ impl Symbol {
         }
     }
 
-    fn parse(&self) -> TokenStream {
+    fn parse_overview(&self) -> TokenStream {
         let value: TokenStream = self.definition.value();
         quote! {
-            fn parse(bytes: &[u8], read_all: bool) -> Option<(Self, &[u8])> {
+            fn parse_overview(bytes: &[u8], read_all: bool) -> Option<(Self, &[u8])> {
                 #value
             }
         }
@@ -145,8 +145,8 @@ impl Component {
                     })
                 }
             }
-            Self::Part(ident) => quote! { #ident::parse(bytes, read_all) },
-            Self::PkgLength => quote! { PkgLength::parse(bytes, read_all) },
+            Self::Part(ident) => quote! { #ident::parse_overview(bytes, read_all) },
+            Self::PkgLength => quote! { PkgLength::parse_overview(bytes, read_all) },
             Self::Terminal { inner, values } => {
                 let inner: Option<String> = inner.as_ref().map(ToString::to_string);
                 let result: TokenStream = match inner.as_deref() {

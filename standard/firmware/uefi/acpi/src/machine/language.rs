@@ -1122,7 +1122,7 @@ struct FieldFlags {
 }
 
 impl FieldFlags {
-    fn parse(bytes: &[u8], _: bool) -> Option<(Self, &[u8])> {
+    fn parse_overview(bytes: &[u8], _: bool) -> Option<(Self, &[u8])> {
         bytes
             .split_first()
             .map(|(byte, remaining_bytes)| (FieldFlagsRaw(*byte).into(), remaining_bytes))
@@ -1148,12 +1148,12 @@ impl FieldLength {
             + pkg_lead_byte.read_length_shift() as usize
     }
 
-    fn parse(bytes: &[u8], _: bool) -> Option<(Self, &[u8])> {
+    fn parse_overview(bytes: &[u8], _: bool) -> Option<(Self, &[u8])> {
         let (pkg_lead_byte, mut remaining_bytes): (PkgLeadByte, &[u8]) =
-            PkgLeadByte::parse(bytes, false).unwrap();
+            PkgLeadByte::parse_overview(bytes, false).unwrap();
         let mut lengths: Vec<ByteData> = Vec::default();
         for _ in 0..pkg_lead_byte.byte_data_count() {
-            let (length, bytes) = ByteData::parse(remaining_bytes, false).unwrap();
+            let (length, bytes) = ByteData::parse_overview(remaining_bytes, false).unwrap();
             lengths.push(length);
             remaining_bytes = bytes;
         }
@@ -1340,7 +1340,7 @@ struct MethodFlags {
 }
 
 impl MethodFlags {
-    fn parse(bytes: &[u8], _: bool) -> Option<(Self, &[u8])> {
+    fn parse_overview(bytes: &[u8], _: bool) -> Option<(Self, &[u8])> {
         bytes
             .split_first()
             .map(|(byte, remaining_bytes)| (MethodFlagsRaw(*byte).into(), remaining_bytes))
@@ -1380,15 +1380,16 @@ struct MsecTime(TermArg);
 struct MultiNamePath(MultiNamePrefix, SegCount, Vec<NameSeg>);
 
 impl MultiNamePath {
-    fn parse(bytes: &[u8], _: bool) -> Option<(Self, &[u8])> {
-        if let Some((multi_name_prefix, bytes)) = MultiNamePrefix::parse(bytes, false)
+    fn parse_overview(bytes: &[u8], _: bool) -> Option<(Self, &[u8])> {
+        if let Some((multi_name_prefix, bytes)) = MultiNamePrefix::parse_overview(bytes, false)
             && let Some((seg_count @ SegCount(ByteData(number_of_name_segments)), bytes)) =
-                SegCount::parse(bytes, false)
+                SegCount::parse_overview(bytes, false)
         {
             let mut name_segments: Vec<NameSeg> = Vec::default();
             let mut bytes: &[u8] = bytes;
             for _ in 0..number_of_name_segments {
-                let (name_segment, remaining_bytes) = NameSeg::parse(bytes, false).unwrap();
+                let (name_segment, remaining_bytes) =
+                    NameSeg::parse_overview(bytes, false).unwrap();
                 name_segments.push(name_segment);
                 bytes = remaining_bytes;
             }
@@ -1752,7 +1753,7 @@ impl PkgLeadByte {
         self.read_byte_data_count_shift() as usize
     }
 
-    fn parse(bytes: &[u8], _: bool) -> Option<(Self, &[u8])> {
+    fn parse_overview(bytes: &[u8], _: bool) -> Option<(Self, &[u8])> {
         bytes
             .split_first()
             .map(|(byte, remaining_bytes)| (PkgLeadByteRaw(*byte).into(), remaining_bytes))
@@ -1780,12 +1781,12 @@ impl PkgLength {
             + pkg_lead_byte.read_length_shift() as usize
     }
 
-    fn parse(bytes: &[u8], _: bool) -> Option<(Self, &[u8], &[u8])> {
+    fn parse_overview(bytes: &[u8], _: bool) -> Option<(Self, &[u8], &[u8])> {
         let (pkg_lead_byte, mut remaining_bytes): (PkgLeadByte, &[u8]) =
-            PkgLeadByte::parse(bytes, false).unwrap();
+            PkgLeadByte::parse_overview(bytes, false).unwrap();
         let mut lengths: Vec<ByteData> = Vec::default();
         for _ in 0..pkg_lead_byte.byte_data_count() {
-            let (length, bytes) = ByteData::parse(remaining_bytes, false).unwrap();
+            let (length, bytes) = ByteData::parse_overview(remaining_bytes, false).unwrap();
             lengths.push(length);
             remaining_bytes = bytes;
         }
@@ -2148,7 +2149,7 @@ struct SyncFlags {
 }
 
 impl SyncFlags {
-    fn parse(bytes: &[u8], _: bool) -> Option<(Self, &[u8])> {
+    fn parse_overview(bytes: &[u8], _: bool) -> Option<(Self, &[u8])> {
         bytes
             .split_first()
             .map(|(byte, remaining_bytes)| (SyncFlagsRaw(*byte).into(), remaining_bytes))
@@ -2185,7 +2186,7 @@ pub struct TermList(Vec<TermObj>);
 
 impl From<&[u8]> for TermList {
     fn from(term_list: &[u8]) -> Self {
-        Self::parse(term_list, true).unwrap().0
+        Self::parse_overview(term_list, true).unwrap().0
     }
 }
 
