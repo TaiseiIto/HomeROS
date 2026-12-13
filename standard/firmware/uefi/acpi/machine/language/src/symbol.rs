@@ -16,12 +16,21 @@ pub struct Symbol {
 }
 
 impl Symbol {
+    fn grow_tree(&self) -> TokenStream {
+        quote! {
+            fn grow_tree(&self, tree: &mut Node, current: Path) {
+            }
+        }
+    }
+
     fn implement(&self) -> TokenStream {
         let name: &Ident = &self.name;
-        let parse: TokenStream = self.parse_overview();
+        let grow_tree: TokenStream = self.grow_tree();
+        let parse_overview: TokenStream = self.parse_overview();
         quote! {
             impl #name {
-                #parse
+                #grow_tree
+                #parse_overview
             }
         }
     }
