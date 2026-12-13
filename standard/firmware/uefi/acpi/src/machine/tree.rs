@@ -1,7 +1,16 @@
 use {
     super::language::NameString,
-    alloc::{collections::vec_deque::VecDeque, string::String, vec::Vec},
-    core::ops::Div,
+    alloc::{
+        collections::vec_deque::VecDeque,
+        format,
+        string::{String, ToString},
+        vec::Vec,
+    },
+    core::{
+        fmt::{Debug, Display, Formatter, Result},
+        iter::once,
+        ops::Div,
+    },
 };
 
 #[derive(Clone)]
@@ -9,6 +18,22 @@ pub enum Hop {
     Root,
     Parent,
     Child(String),
+}
+
+impl Debug for Hop {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        write!(formatter, "{:#x?}", self.to_string())
+    }
+}
+
+impl Display for Hop {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        formatter.write_str(match self {
+            Self::Root => "\\",
+            Self::Parent => "^",
+            Self::Child(name) => name,
+        })
+    }
 }
 
 #[derive(Default)]
@@ -42,6 +67,30 @@ impl Node {
 
 #[derive(Clone, Default)]
 struct Path(VecDeque<Hop>);
+
+impl Display for Path {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        formatter.write_str(
+            self.0
+                .iter()
+                .zip(self.0.iter().skip(1).map(Some).chain(once(None)))
+                .map(|(hop, next)| match hop {
+                    Hop::Root => "\\".to_string(),
+                    Hop::Parent => "^".to_string(),
+                    Hop::Child(name) => {
+                        if let Some(Hop::Child(_)) = next {
+                            format!("{}.", name)
+                        } else {
+                            name.to_string()
+                        }
+                    }
+                })
+                .collect::<Vec<String>>()
+                .concat()
+                .as_str(),
+        )
+    }
+}
 
 impl Path {
     fn normalize(self) -> Self {

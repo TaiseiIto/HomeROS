@@ -6,7 +6,6 @@ use {
         boxed::Box,
         collections::vec_deque::VecDeque,
         string::{String, ToString},
-        vec,
         vec::Vec,
     },
     core::{
@@ -1524,7 +1523,7 @@ impl Display for NamePath {
 impl From<&NamePath> for VecDeque<Hop> {
     fn from(name_path: &NamePath) -> Self {
         match name_path {
-            NamePath::NameSeg(name_seg) => Self::from([name_seg.into()]),
+            NamePath::NameSeg(name_seg) => [name_seg.into()].into(),
             NamePath::DualNamePath(DualNamePath(_, name_segs)) => {
                 name_segs.iter().map(Into::into).collect()
             }
