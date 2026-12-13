@@ -1,5 +1,4 @@
 use {
-    super::language::NameString,
     alloc::{
         collections::vec_deque::VecDeque,
         format,
@@ -113,9 +112,13 @@ impl Div for Path {
     }
 }
 
-impl From<&NameString> for Path {
-    fn from(name_string: &NameString) -> Self {
-        Self(name_string.into())
+impl<T> From<T> for Path
+where
+    T: Into<Vec<Hop>>,
+{
+    fn from(path: T) -> Self {
+        let path: Vec<Hop> = path.into();
+        Self(path.into())
     }
 }
 

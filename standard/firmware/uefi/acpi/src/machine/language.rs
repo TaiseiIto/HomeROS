@@ -4,8 +4,8 @@ use {
     super::tree::{Hop, Path},
     alloc::{
         boxed::Box,
-        collections::vec_deque::VecDeque,
         string::{String, ToString},
+        vec,
         vec::Vec,
     },
     core::{
@@ -1473,10 +1473,10 @@ enum NamePath {
     NullName(NullName),
 }
 
-impl From<&NamePath> for VecDeque<Hop> {
+impl From<&NamePath> for Vec<Hop> {
     fn from(name_path: &NamePath) -> Self {
         match name_path {
-            NamePath::NameSeg(name_seg) => [name_seg.into()].into(),
+            NamePath::NameSeg(name_seg) => vec![name_seg.into()],
             NamePath::DualNamePath(DualNamePath(_, name_segs)) => {
                 name_segs.iter().map(Into::into).collect()
             }
@@ -1530,7 +1530,7 @@ enum NameSpaceModifierObj {
 /// # References
 /// * [NameString](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#namestring)
 #[derive(Symbol)]
-pub enum NameString {
+enum NameString {
     Absolute(RootChar, NamePath),
     Relative(PrefixPath, NamePath),
 }
@@ -1541,7 +1541,7 @@ impl Debug for NameString {
     }
 }
 
-impl From<&NameString> for VecDeque<Hop> {
+impl From<&NameString> for Vec<Hop> {
     fn from(name_string: &NameString) -> Self {
         match name_string {
             NameString::Absolute(root_char, name_path) => once(root_char.into())
@@ -1822,7 +1822,7 @@ struct Predicate(TermArg);
 #[derive(Symbol)]
 struct PrefixPath(Vec<ParentPrefixChar>);
 
-impl From<&PrefixPath> for VecDeque<Hop> {
+impl From<&PrefixPath> for Vec<Hop> {
     fn from(PrefixPath(parent_prefix_chars): &PrefixPath) -> Self {
         parent_prefix_chars.iter().map(Into::into).collect()
     }
