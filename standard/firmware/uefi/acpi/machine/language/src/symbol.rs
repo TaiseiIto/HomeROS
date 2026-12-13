@@ -19,7 +19,7 @@ impl Symbol {
     fn grow_tree(&self) -> TokenStream {
         let grow_tree: TokenStream = self
             .definition
-            .grow_tree(Ident::new("self", Span::call_site()));
+            .grow_tree(&Ident::new("self", Span::call_site()));
         quote! {
             fn grow_tree(&self, tree: &mut Node, current: &Path) {
                 #grow_tree
@@ -89,17 +89,34 @@ pub enum Component {
 }
 
 impl Component {
-    fn grow_tree(&self, ident: Ident) -> TokenStream {
+    fn grow_tree(&self, ident: &Ident) -> TokenStream {
         match self {
             Self::Array { unit, size } => quote! {},
-            Self::Box(component) => quote! {},
+            Self::Box(component) => component.grow_tree(ident),
             Self::Enum(variants) => quote! {},
-            Self::Option(component) => quote! {},
-            Self::Part(ident) => quote! {},
-            Self::PkgLength => quote! {},
-            Self::Terminal { inner, values } => quote! {},
+            Self::Option(component) => {
+                let symbol: Ident = Ident::new("symbol", Span::call_site());
+                let grow_tree: TokenStream = component.grow_tree(&symbol);
+                quote! {
+                    if let Some(#symbol) = #ident {
+                        #grow_tree
+                    }
+                }
+            }
+            Self::Part(_) => quote! {
+                #ident.grow_tree(tree, current);
+            },
+            Self::PkgLength | Self::Terminal { .. } => quote! {},
             Self::Tuple { name, elements } => quote! {},
-            Self::Vec(component) => quote! {},
+            Self::Vec(component) => {
+                let symbol: Ident = Ident::new("symbol", Span::call_site());
+                let grow_tree: TokenStream = component.grow_tree(&symbol);
+                quote! {
+                    for #symbol in #ident.iter() {
+                        #grow_tree
+                    }
+                }
+            }
         }
     }
 
