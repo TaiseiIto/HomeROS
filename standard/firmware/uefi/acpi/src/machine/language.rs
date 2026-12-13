@@ -1,7 +1,7 @@
 //! [ACPI Machine Language (AML) Specification](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#acpi-machine-language-aml-specification)
 
 use {
-    super::tree::Hop,
+    super::tree::{Hop, Path},
     alloc::{
         boxed::Box,
         collections::vec_deque::VecDeque,
@@ -96,7 +96,7 @@ impl From<&AsciiChar> for char {
 
 /// # References
 /// * [AsciiCharList](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#asciicharlist)
-#[derive(Debug, Symbol)]
+#[derive(Symbol)]
 struct AsciiCharList(Vec<AsciiChar>);
 
 impl Display for AsciiCharList {
@@ -962,23 +962,8 @@ struct Divisor(TermArg);
 
 /// # References
 /// * [DualNamePath](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#dualnamepath)
-#[derive(Debug, Symbol)]
+#[derive(Symbol)]
 struct DualNamePath(DualNamePrefix, [NameSeg; 2]);
-
-impl Display for DualNamePath {
-    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
-        let Self(_, name_segs) = self;
-        write!(
-            formatter,
-            "{}",
-            name_segs
-                .iter()
-                .map(ToString::to_string)
-                .collect::<Vec<String>>()
-                .join(".")
-        )
-    }
-}
 
 /// # References
 /// * [DualNamePrefix](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#dualnameprefix)
@@ -1398,7 +1383,6 @@ struct MsecTime(TermArg);
 
 /// # References
 /// * [MultiNamePath](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#multinamepath)
-#[derive(Debug)]
 struct MultiNamePath(MultiNamePrefix, SegCount, Vec<NameSeg>);
 
 impl MultiNamePath {
@@ -1421,20 +1405,6 @@ impl MultiNamePath {
         } else {
             None
         }
-    }
-}
-
-impl Display for MultiNamePath {
-    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
-        write!(
-            formatter,
-            "{}",
-            self.2
-                .iter()
-                .map(ToString::to_string)
-                .collect::<Vec<String>>()
-                .join(".")
-        )
     }
 }
 
@@ -1501,23 +1471,12 @@ struct NameOp;
 
 /// # References
 /// * [NamePath](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#namepath)
-#[derive(Debug, Symbol)]
+#[derive(Symbol)]
 enum NamePath {
     NameSeg(NameSeg),
     DualNamePath(DualNamePath),
     MultiNamePath(MultiNamePath),
     NullName(NullName),
-}
-
-impl Display for NamePath {
-    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
-        match self {
-            Self::NameSeg(name_seg) => write!(formatter, "{}", name_seg),
-            Self::DualNamePath(dual_name_path) => write!(formatter, "{}", dual_name_path),
-            Self::MultiNamePath(multi_name_path) => write!(formatter, "{}", multi_name_path),
-            Self::NullName(null_name) => write!(formatter, "{}", null_name),
-        }
-    }
 }
 
 impl From<&NamePath> for VecDeque<Hop> {
@@ -1542,7 +1501,7 @@ struct NameSeg(LeadNameChar, [NameChar; 3]);
 
 impl Debug for NameSeg {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
-        write!(formatter, "{:#x?}", self.to_string())
+        formatter.write_str(&self.to_string())
     }
 }
 
@@ -1584,20 +1543,7 @@ pub enum NameString {
 
 impl Debug for NameString {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
-        write!(formatter, "{:#x?}", self.to_string())
-    }
-}
-
-impl Display for NameString {
-    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
-        match self {
-            Self::Absolute(root_char, name_path) => {
-                write!(formatter, "{}{}", Into::<char>::into(root_char), name_path)
-            }
-            Self::Relative(prefix_path, name_path) => {
-                write!(formatter, "{}{}", prefix_path, name_path)
-            }
-        }
+        write!(formatter, "{:#x?}", Into::<Path>::into(self))
     }
 }
 
@@ -1681,9 +1627,15 @@ struct NullChar;
 
 /// # References
 /// * [NullName](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#nullname)
-#[derive(Debug, Symbol)]
+#[derive(Symbol)]
 #[value(0x00)]
 struct NullName;
+
+impl Debug for NullName {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        write!(formatter, "")
+    }
+}
 
 impl Display for NullName {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
@@ -1891,7 +1843,7 @@ struct Predicate(TermArg);
 
 /// # References
 /// * [PrefixPath](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#prefixpath)
-#[derive(Debug, Symbol)]
+#[derive(Symbol)]
 struct PrefixPath(Vec<ParentPrefixChar>);
 
 impl From<&PrefixPath> for VecDeque<Hop> {

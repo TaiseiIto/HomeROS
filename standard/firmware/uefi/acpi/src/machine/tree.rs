@@ -20,22 +20,6 @@ pub enum Hop {
     Child(String),
 }
 
-impl Debug for Hop {
-    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
-        write!(formatter, "{:#x?}", self.to_string())
-    }
-}
-
-impl Display for Hop {
-    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
-        formatter.write_str(match self {
-            Self::Root => "\\",
-            Self::Parent => "^",
-            Self::Child(name) => name,
-        })
-    }
-}
-
 #[derive(Default)]
 pub struct Node {
     name: String,
@@ -66,7 +50,13 @@ impl Node {
 }
 
 #[derive(Clone, Default)]
-struct Path(VecDeque<Hop>);
+pub struct Path(VecDeque<Hop>);
+
+impl Debug for Path {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        write!(formatter, "{:#x?}", self.to_string())
+    }
+}
 
 impl Display for Path {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
@@ -126,5 +116,11 @@ impl Div for Path {
 impl From<&NameString> for Path {
     fn from(name_string: &NameString) -> Self {
         Self(name_string.into())
+    }
+}
+
+impl From<Hop> for Path {
+    fn from(hop: Hop) -> Self {
+        Self([hop].into())
     }
 }
