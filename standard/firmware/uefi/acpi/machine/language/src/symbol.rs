@@ -18,7 +18,7 @@ pub struct Symbol {
 impl Symbol {
     fn grow_tree(&self) -> TokenStream {
         quote! {
-            fn grow_tree(&self, tree: &mut Node, current: Path) {
+            fn grow_tree(&self, tree: &mut Node, current: &Path) {
             }
         }
     }
