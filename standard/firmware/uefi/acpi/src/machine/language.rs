@@ -1495,7 +1495,7 @@ struct NameSeg(LeadNameChar, [NameChar; 3]);
 
 impl Debug for NameSeg {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
-        formatter.write_str(&self.to_string())
+        write!(formatter, "{:#x?}", self.to_string())
     }
 }
 
