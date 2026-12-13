@@ -4,6 +4,7 @@ use {
     super::tree::Hop,
     alloc::{
         boxed::Box,
+        collections::vec_deque::VecDeque,
         string::{String, ToString},
         vec,
         vec::Vec,
@@ -1520,10 +1521,10 @@ impl Display for NamePath {
     }
 }
 
-impl From<&NamePath> for Vec<Hop> {
+impl From<&NamePath> for VecDeque<Hop> {
     fn from(name_path: &NamePath) -> Self {
         match name_path {
-            NamePath::NameSeg(name_seg) => vec![name_seg.into()],
+            NamePath::NameSeg(name_seg) => Self::from([name_seg.into()]),
             NamePath::DualNamePath(DualNamePath(_, name_segs)) => {
                 name_segs.iter().map(Into::into).collect()
             }
@@ -1601,7 +1602,7 @@ impl Display for NameString {
     }
 }
 
-impl From<&NameString> for Vec<Hop> {
+impl From<&NameString> for VecDeque<Hop> {
     fn from(name_string: &NameString) -> Self {
         match name_string {
             NameString::Absolute(root_char, name_path) => once(root_char.into())
@@ -1894,7 +1895,7 @@ struct Predicate(TermArg);
 #[derive(Debug, Symbol)]
 struct PrefixPath(Vec<ParentPrefixChar>);
 
-impl From<&PrefixPath> for Vec<Hop> {
+impl From<&PrefixPath> for VecDeque<Hop> {
     fn from(PrefixPath(parent_prefix_chars): &PrefixPath) -> Self {
         parent_prefix_chars.iter().map(Into::into).collect()
     }

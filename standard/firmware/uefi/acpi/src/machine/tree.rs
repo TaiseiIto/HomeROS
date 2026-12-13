@@ -1,43 +1,65 @@
 use {
     super::language::NameString,
-    alloc::{
-        string::{String, ToString},
-        vec,
-        vec::Vec,
-    },
+    alloc::{collections::vec_deque::VecDeque, string::String, vec::Vec},
     core::ops::Div,
 };
 
+#[derive(Clone)]
 pub enum Hop {
     Root,
     Parent,
     Child(String),
 }
 
-struct Node {
+#[derive(Default)]
+pub struct Node {
     name: String,
     children: Vec<Self>,
 }
 
-struct Path(Vec<Hop>);
+impl Node {
+    pub fn add(&mut self, mut path: Path) {
+        if let Some(hop) = path.0.pop_front() {
+            match hop {
+                Hop::Root => self.add(path),
+                Hop::Parent => panic!(),
+                Hop::Child(name) => {
+                    if let Some(child) = self.children.iter_mut().find(|child| child.name == name) {
+                        child.add(path);
+                    } else {
+                        let mut child: Self = Self {
+                            name,
+                            children: Vec::default(),
+                        };
+                        child.add(path);
+                        self.children.push(child);
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[derive(Clone, Default)]
+struct Path(VecDeque<Hop>);
 
 impl Path {
     fn normalize(self) -> Self {
-        let mut hops: Vec<Hop> = Vec::default();
+        let mut hops: VecDeque<Hop> = VecDeque::default();
         for hop in self.0.into_iter() {
             match hop {
                 Hop::Root => {
                     hops.clear();
-                    hops.push(hop)
+                    hops.push_back(hop)
                 }
-                Hop::Parent => match hops.last() {
-                    None | Some(Hop::Parent) => hops.push(hop),
+                Hop::Parent => match hops.back() {
+                    None | Some(Hop::Parent) => hops.push_back(hop),
                     Some(Hop::Root) => panic!(),
                     Some(Hop::Child(_)) => {
-                        hops.pop();
+                        hops.pop_back();
                     }
                 },
-                Hop::Child(_) => hops.push(hop),
+                Hop::Child(_) => hops.push_back(hop),
             }
         }
         Self(hops)
