@@ -107,7 +107,22 @@ impl Component {
                 #ident.grow_tree(tree, current);
             },
             Self::PkgLength | Self::Terminal { .. } => quote! {},
-            Self::Tuple { name, elements } => quote! {},
+            Self::Tuple { name, elements } => {
+                let (symbols, grow_trees): (Vec<Ident>, Vec<TokenStream>) = elements
+                    .iter()
+                    .enumerate()
+                    .map(|(index, element)| {
+                        let symbol: Ident =
+                            Ident::new(&format!("symbol{}", index), Span::call_site());
+                        let grow_tree: TokenStream = element.grow_tree(&symbol);
+                        (symbol, grow_tree)
+                    })
+                    .unzip();
+                quote! {
+                    let #name(#(#symbols),*) = #ident;
+                    #(#grow_trees)*
+                }
+            }
             Self::Vec(component) => {
                 let symbol: Ident = Ident::new("symbol", Span::call_site());
                 let grow_tree: TokenStream = component.grow_tree(&symbol);
