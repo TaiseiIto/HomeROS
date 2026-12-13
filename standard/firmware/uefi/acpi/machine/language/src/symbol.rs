@@ -91,7 +91,15 @@ pub enum Component {
 impl Component {
     fn grow_tree(&self, ident: &Ident) -> TokenStream {
         match self {
-            Self::Array { unit, size } => quote! {},
+            Self::Array { unit, size } => {
+                let symbol: Ident = Ident::new("symbol", Span::call_site());
+                let grow_tree: TokenStream = unit.grow_tree(&symbol);
+                quote! {
+                    for #symbol in #ident.iter() {
+                        #grow_tree
+                    }
+                }
+            }
             Self::Box(component) => component.grow_tree(ident),
             Self::Enum(variants) => {
                 let grow_trees: Vec<TokenStream> = variants
