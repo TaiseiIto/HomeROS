@@ -1508,6 +1508,8 @@ impl Display for NameSeg {
             once::<char>(lead_name_char.into())
                 .chain(name_chars.iter().map(Into::into))
                 .collect::<String>()
+                .trim_end_matches('_')
+                .to_string()
         )
     }
 }
