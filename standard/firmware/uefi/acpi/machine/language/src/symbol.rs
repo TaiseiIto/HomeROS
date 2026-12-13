@@ -65,12 +65,12 @@ impl From<Symbol> for TokenStream {
 
 pub enum Component {
     Array {
-        unit: Box<Component>,
+        unit: Box<Self>,
         size: Expr,
     },
-    Box(Box<Component>),
-    Enum(Vec<Component>),
-    Option(Box<Component>),
+    Box(Box<Self>),
+    Enum(Vec<Self>),
+    Option(Box<Self>),
     Part(Ident),
     PkgLength,
     Terminal {
@@ -79,9 +79,9 @@ pub enum Component {
     },
     Tuple {
         name: Option<Ident>,
-        elements: Vec<Component>,
+        elements: Vec<Self>,
     },
-    Vec(Box<Component>),
+    Vec(Box<Self>),
 }
 
 impl Component {
