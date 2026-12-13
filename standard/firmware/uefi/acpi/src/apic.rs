@@ -71,7 +71,7 @@ impl Debug for Table {
 
 impl super::Table for Table {
     fn initialize(&mut self) {
-        for structure in self.get_structures_mut().into_iter() {
+        for structure in self.get_structures_mut() {
             structure.initialize()
         }
     }

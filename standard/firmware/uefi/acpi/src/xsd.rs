@@ -41,7 +41,7 @@ impl Table {
     }
 
     fn initialize(&mut self) {
-        for table in self.entries_mut().into_iter() {
+        for table in self.entries_mut() {
             table.initialize();
         }
     }

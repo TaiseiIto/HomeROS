@@ -8,7 +8,7 @@ use {
 };
 
 pub fn build() {
-    for binary in Binary::domain().into_iter() {
+    for binary in Binary::domain() {
         binary.build();
     }
 }
@@ -18,7 +18,7 @@ pub fn destination() -> PathBuf {
 }
 
 pub fn lint() {
-    for binary in Binary::domain().into_iter() {
+    for binary in Binary::domain() {
         binary.lint();
     }
 }

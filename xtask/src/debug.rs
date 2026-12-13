@@ -39,7 +39,7 @@ impl Command {
     }
 
     fn delete_old_files(&self) {
-        for file in [self.debug_log(), self.gdbinit()].as_slice().iter() {
+        for file in [self.debug_log(), self.gdbinit()] {
             if file.exists() {
                 assert!(file.is_file());
                 remove_file(file).unwrap();

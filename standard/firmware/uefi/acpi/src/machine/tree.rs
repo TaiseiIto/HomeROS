@@ -84,7 +84,7 @@ impl Display for Path {
 impl Path {
     fn normalize(self) -> Self {
         let mut hops: VecDeque<Hop> = VecDeque::default();
-        for hop in self.0.into_iter() {
+        for hop in self.0 {
             match hop {
                 Hop::Root => {
                     hops.clear();
