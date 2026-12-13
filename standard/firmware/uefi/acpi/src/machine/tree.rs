@@ -121,9 +121,3 @@ where
         Self(path.into())
     }
 }
-
-impl From<Hop> for Path {
-    fn from(hop: Hop) -> Self {
-        Self([hop].into())
-    }
-}
