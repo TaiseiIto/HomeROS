@@ -95,7 +95,7 @@ impl Component {
                 let symbol: Ident = Ident::new("symbol", Span::call_site());
                 let grow_tree: TokenStream = unit.grow_tree(&symbol);
                 quote! {
-                    for #symbol in #ident.iter() {
+                    for #symbol in #ident {
                         #grow_tree
                     }
                 }
@@ -204,7 +204,7 @@ impl Component {
                 let symbol: Ident = Ident::new("symbol", Span::call_site());
                 let grow_tree: TokenStream = component.grow_tree(&symbol);
                 quote! {
-                    for #symbol in #ident.iter() {
+                    for #symbol in #ident {
                         #grow_tree
                     }
                 }
