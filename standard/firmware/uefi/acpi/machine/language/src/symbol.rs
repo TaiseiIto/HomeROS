@@ -93,7 +93,35 @@ impl Component {
         match self {
             Self::Array { unit, size } => quote! {},
             Self::Box(component) => component.grow_tree(ident),
-            Self::Enum(variants) => quote! {},
+            Self::Enum(variants) => {
+                let grow_trees: Vec<TokenStream> = variants
+                    .iter()
+                    .map(|variant| {
+                        if let Self::Tuple { name, elements } = variant {
+                            let (symbols, grow_trees): (Vec<Ident>, Vec<TokenStream>) = elements
+                                .iter()
+                                .enumerate()
+                                .map(|(index, element)| {
+                                    let symbol: Ident =
+                                        Ident::new(&format!("symbol{}", index), Span::call_site());
+                                    let grow_tree: TokenStream = element.grow_tree(&symbol);
+                                    (symbol, grow_tree)
+                                })
+                                .unzip();
+                            quote! {
+                                Self::#name(#(#symbols),*) => { #(#grow_trees)* }
+                            }
+                        } else {
+                            panic!();
+                        }
+                    })
+                    .collect();
+                quote! {
+                    match #ident {
+                        #(#grow_trees)*
+                    }
+                }
+            }
             Self::Option(component) => {
                 let symbol: Ident = Ident::new("symbol", Span::call_site());
                 let grow_tree: TokenStream = component.grow_tree(&symbol);

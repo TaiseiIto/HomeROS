@@ -1386,6 +1386,8 @@ struct MsecTime(TermArg);
 struct MultiNamePath(MultiNamePrefix, SegCount, Vec<NameSeg>);
 
 impl MultiNamePath {
+    fn grow_tree(&self, _: &mut Node, _: &Path) {}
+
     fn parse_overview(bytes: &[u8], _: bool) -> Option<(Self, &[u8])> {
         if let Some((multi_name_prefix, bytes)) = MultiNamePrefix::parse_overview(bytes, false)
             && let Some((seg_count @ SegCount(ByteData(number_of_name_segments)), bytes)) =
