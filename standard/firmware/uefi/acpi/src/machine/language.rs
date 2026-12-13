@@ -84,7 +84,7 @@ struct ArgumentCount(ByteData);
 
 /// # References
 /// * [AsciiChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#asciichar)
-#[derive(Debug, Symbol)]
+#[derive(Symbol)]
 #[value(0x01..=0x7f)]
 struct AsciiChar(char);
 
@@ -211,12 +211,6 @@ struct ByteIndex(TermArg);
 /// * [ByteList](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#bytelist)
 #[derive(Debug, Symbol)]
 struct ByteList(Vec<ByteData>);
-
-impl From<&ByteList> for Vec<u8> {
-    fn from(ByteList(byte_list): &ByteList) -> Self {
-        byte_list.iter().map(Into::<u8>::into).collect()
-    }
-}
 
 /// # References
 /// * [BytePrefix](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#byteprefix)
@@ -1627,21 +1621,9 @@ struct NullChar;
 
 /// # References
 /// * [NullName](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#nullname)
-#[derive(Symbol)]
+#[derive(Debug, Symbol)]
 #[value(0x00)]
 struct NullName;
-
-impl Debug for NullName {
-    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
-        write!(formatter, "")
-    }
-}
-
-impl Display for NullName {
-    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
-        write!(formatter, "")
-    }
-}
 
 /// # References
 /// * [NumBits](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#numbits)
@@ -1735,15 +1717,9 @@ struct PackageOp;
 
 /// # References
 /// * [ParentPrefixChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#parentprefixchar)
-#[derive(Debug, Symbol)]
+#[derive(Symbol)]
 #[value('^')]
 struct ParentPrefixChar;
-
-impl From<&ParentPrefixChar> for char {
-    fn from(_: &ParentPrefixChar) -> Self {
-        '^'
-    }
-}
 
 impl From<&ParentPrefixChar> for Hop {
     fn from(_: &ParentPrefixChar) -> Self {
@@ -1849,16 +1825,6 @@ struct PrefixPath(Vec<ParentPrefixChar>);
 impl From<&PrefixPath> for VecDeque<Hop> {
     fn from(PrefixPath(parent_prefix_chars): &PrefixPath) -> Self {
         parent_prefix_chars.iter().map(Into::into).collect()
-    }
-}
-
-impl Display for PrefixPath {
-    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
-        write!(
-            formatter,
-            "{}",
-            self.0.iter().map(Into::<char>::into).collect::<String>()
-        )
     }
 }
 
@@ -2017,12 +1983,6 @@ struct RootChar;
 impl From<&RootChar> for Hop {
     fn from(_: &RootChar) -> Self {
         Self::Root
-    }
-}
-
-impl From<&RootChar> for char {
-    fn from(_: &RootChar) -> Self {
-        '\\'
     }
 }
 
