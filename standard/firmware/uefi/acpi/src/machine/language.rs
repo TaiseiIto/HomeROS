@@ -2194,6 +2194,15 @@ enum TermArg {
 #[derive(Debug, Symbol)]
 pub struct TermList(Vec<TermObj>);
 
+impl From<&TermList> for Node {
+    fn from(term_list: &TermList) -> Self {
+        let mut node: Self = Self::default();
+        let path: Path = Path::default();
+        term_list.grow_tree(&mut node, &path);
+        node
+    }
+}
+
 impl From<&[u8]> for TermList {
     fn from(term_list: &[u8]) -> Self {
         Self::parse_overview(term_list, true).unwrap().0

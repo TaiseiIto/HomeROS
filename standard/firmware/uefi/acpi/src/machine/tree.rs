@@ -19,7 +19,7 @@ pub enum Hop {
     Child(String),
 }
 
-#[derive(Default)]
+#[derive(Debug, Default)]
 pub struct Node {
     name: String,
     children: Vec<Self>,
