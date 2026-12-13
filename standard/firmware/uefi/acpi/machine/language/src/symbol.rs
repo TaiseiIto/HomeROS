@@ -136,6 +136,28 @@ impl Component {
             },
             Self::PkgLength | Self::Terminal { .. } => quote! {},
             Self::Tuple { name, elements } => {
+                let name_string_index: Option<usize> =
+                    elements
+                        .iter()
+                        .all(|element| {
+                            if let Self::Part(ident) = element {
+                                &ident.to_string() != "FieldList"
+                            } else {
+                                true
+                            }
+                        })
+                        .then_some(elements.iter().enumerate().rev().find_map(
+                            |(index, element)| {
+                                if let Self::Part(ident) = element
+                                    && &ident.to_string() == "NameString"
+                                {
+                                    Some(index)
+                                } else {
+                                    None
+                                }
+                            },
+                        ))
+                        .flatten();
                 let (symbols, grow_trees): (Vec<Ident>, Vec<TokenStream>) = elements
                     .iter()
                     .enumerate()
@@ -146,9 +168,28 @@ impl Component {
                         (symbol, grow_tree)
                     })
                     .unzip();
+                let grow_trees: TokenStream = if let Some(name_string_index) = name_string_index {
+                    let (until_name_string, after_name_string): (&[TokenStream], &[TokenStream]) =
+                        grow_trees.split_at(name_string_index + 1);
+                    let name_string: &Ident = &symbols[name_string_index];
+                    quote! {
+                        #(#until_name_string)*
+                        {
+                            let #name_string: Path = #name_string.into();
+                            let current: Path = current.clone() / #name_string;
+                            let current: &Path = &current;
+                            tree.add(current.clone());
+                            #(#after_name_string)*
+                        }
+                    }
+                } else {
+                    quote! {
+                        #(#grow_trees)*
+                    }
+                };
                 quote! {
                     let #name(#(#symbols),*) = #ident;
-                    #(#grow_trees)*
+                    #grow_trees
                 }
             }
             Self::Vec(component) => {
