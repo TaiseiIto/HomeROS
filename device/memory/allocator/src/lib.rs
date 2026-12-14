@@ -10,6 +10,7 @@ mod linked;
 use {
     alloc::alloc::Layout,
     core::{alloc::GlobalAlloc, cell::UnsafeCell, cmp::max, ops::Range},
+    memory::page,
     sync::spin::Lock,
 };
 
@@ -161,8 +162,9 @@ impl Allocator {
             #[cfg(firmware = "uefi")]
             map,
         };
-        for lightning_root in self.lightning_roots() {
-            lightning::Nodes::initialize(lightning_root);
+        for Range { start, end } in self.lightning_roots() {
+            let start: usize = max(start, page::SIZE);
+            lightning::Nodes::initialize(Range { start, end });
         }
     }
 

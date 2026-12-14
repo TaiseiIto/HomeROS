@@ -2,6 +2,8 @@
 
 extern crate alloc;
 
+pub mod page;
+
 use {
     alloc::{vec, vec::Vec},
     core::{
