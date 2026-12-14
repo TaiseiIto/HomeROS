@@ -114,9 +114,9 @@ fn privilege(claude_token: &Path, gpg_key: &Path, ssh_key: &Path) {
     assert!(ssh_key.is_file());
     let container: Container = build();
     let claude_token: String = read_to_string(claude_token).unwrap();
-    container.add_line(
+    container.append(
         &bashrc(),
-        &format!("export CLAUDE_CODE_OAUTH_TOKEN={}", claude_token),
+        format!("export CLAUDE_CODE_OAUTH_TOKEN={}", claude_token).as_bytes(),
     );
     container.import(gpg_key, &gpg_key_destination());
     container.import(ssh_key, &ssh_key_destination());
@@ -164,6 +164,8 @@ fn privilege(claude_token: &Path, gpg_key: &Path, ssh_key: &Path) {
     .for_each(|command| {
         container.execute(&command);
     });
+    container.stop();
+    container.start();
 }
 
 fn remove() {
