@@ -13,6 +13,20 @@ pub struct Container {
 }
 
 impl Container {
+    pub fn append(&self, destination: &Path, data: &[u8]) {
+        if !self.runs() {
+            self.start();
+        }
+        give_stdin(
+            &format!(
+                "docker exec --interactive {} bash -c 'cat >> {}'",
+                self.id,
+                destination.to_str().unwrap()
+            ),
+            data,
+        );
+    }
+
     pub fn attach(&self) {
         assert!(self.runs());
         run(&format!("docker attach {}", self.id));

@@ -69,7 +69,7 @@ This command builds development environment as a docker container and enter the 
 If you have push permission to this repository, this command make you able to push commits in the development environment.
 
 ```
-/somewhere/HomeROS$ cargo xtask develop privilege --gpg-key /path/to/gpgkey --ssh-key /path/to/sshkey
+/somewhere/HomeROS$ cargo xtask develop privilege --claude-token /path/to/claude/token --gpg-key /path/to/gpg/key --ssh-key /path/to/ssh/key
 ```
 
 ### Lint

@@ -18,7 +18,11 @@ use {
 pub enum Command {
     Build,
     Delete,
-    Privilege { gpg_key: PathBuf, ssh_key: PathBuf },
+    Privilege {
+        claude_token: PathBuf,
+        gpg_key: PathBuf,
+        ssh_key: PathBuf,
+    },
     Rebuild,
 }
 
@@ -27,7 +31,11 @@ impl Command {
         match self {
             Self::Build => attach(),
             Self::Delete => remove(),
-            Self::Privilege { gpg_key, ssh_key } => privilege(&gpg_key, &ssh_key),
+            Self::Privilege {
+                claude_token,
+                gpg_key,
+                ssh_key,
+            } => privilege(&claude_token, &gpg_key, &ssh_key),
             Self::Rebuild => {
                 remove();
                 attach();
@@ -42,18 +50,25 @@ impl From<Args> for Command {
             None => Self::Build,
             Some("delete") => Self::Delete,
             Some("privilege") => {
+                let mut claude_token: Option<PathBuf> = None;
                 let mut gpg_key: Option<PathBuf> = None;
                 let mut ssh_key: Option<PathBuf> = None;
                 while let Some(arg) = args.next() {
                     match arg.as_str() {
+                        "--claude-token" => claude_token = Some(args.next().unwrap().into()),
                         "--gpg-key" => gpg_key = Some(args.next().unwrap().into()),
                         "--ssh-key" => ssh_key = Some(args.next().unwrap().into()),
                         arg => unreachable!("arg = {}", arg),
                     }
                 }
+                let claude_token: PathBuf = claude_token.unwrap();
                 let gpg_key: PathBuf = gpg_key.unwrap();
                 let ssh_key: PathBuf = ssh_key.unwrap();
-                Self::Privilege { gpg_key, ssh_key }
+                Self::Privilege {
+                    claude_token,
+                    gpg_key,
+                    ssh_key,
+                }
             }
             Some("rebuild") => Self::Rebuild,
             Some(arg) => unimplemented!("arg = {}", arg),
@@ -90,12 +105,19 @@ fn attach() {
     container.attach();
 }
 
-fn privilege(gpg_key: &Path, ssh_key: &Path) {
+fn privilege(claude_token: &Path, gpg_key: &Path, ssh_key: &Path) {
+    assert!(claude_token.exists());
+    assert!(claude_token.is_file());
     assert!(gpg_key.exists());
     assert!(gpg_key.is_dir());
     assert!(ssh_key.exists());
     assert!(ssh_key.is_file());
     let container: Container = build();
+    let claude_token: String = read_to_string(claude_token).unwrap();
+    container.append(
+        &bashrc(),
+        &format!("export CLAUDE_CODE_OAUTH_TOKEN=\"{}\"", claude_token).into_bytes(),
+    );
     container.import(gpg_key, &gpg_key_destination());
     container.import(ssh_key, &ssh_key_destination());
     container.write(
@@ -156,6 +178,12 @@ fn remove() {
         image.remove();
         remove_file(image_id_file()).unwrap();
     }
+}
+
+fn bashrc() -> PathBuf {
+    let mut bashrc: PathBuf = home_directory();
+    bashrc.push(".bashrc");
+    bashrc
 }
 
 fn build() -> Container {
