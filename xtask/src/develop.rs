@@ -165,7 +165,6 @@ fn privilege(claude_token: &Path, gpg_key: &Path, ssh_key: &Path) {
         container.execute(&command);
     });
     container.stop();
-    container.start();
 }
 
 fn remove() {
