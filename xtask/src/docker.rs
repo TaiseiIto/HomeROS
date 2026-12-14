@@ -13,6 +13,15 @@ pub struct Container {
 }
 
 impl Container {
+    pub fn add_line(&self, destination: &Path, line: &str) {
+        self.append(destination, line.as_bytes());
+        run(&format!(
+            "docker exec {} sed -i '$a\\' {}",
+            self.id,
+            destination.to_str().unwrap()
+        ));
+    }
+
     pub fn append(&self, destination: &Path, data: &[u8]) {
         if !self.runs() {
             self.start();
