@@ -116,11 +116,7 @@ fn privilege(claude_token: &Path, gpg_key: &Path, ssh_key: &Path) {
     let claude_token: String = read_to_string(claude_token).unwrap();
     container.append(
         &bashrc(),
-        &format!(
-            "export CLAUDE_CODE_OAUTH_TOKEN=\"{}\"",
-            claude_token.trim_end()
-        )
-        .into_bytes(),
+        &format!("export CLAUDE_CODE_OAUTH_TOKEN={}", claude_token.trim_end()).into_bytes(),
     );
     container.import(gpg_key, &gpg_key_destination());
     container.import(ssh_key, &ssh_key_destination());
