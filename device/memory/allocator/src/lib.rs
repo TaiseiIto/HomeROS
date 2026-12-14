@@ -163,7 +163,7 @@ impl Allocator {
             map,
         };
         for Range { start, end } in self.lightning_roots() {
-            let start: usize = max(start, page::SIZE);
+            let start: usize = max(start, page::SIZE); // Don't use the first page.
             lightning::Nodes::initialize(Range { start, end });
         }
     }
