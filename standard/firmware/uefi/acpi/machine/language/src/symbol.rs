@@ -74,6 +74,8 @@ pub enum Component {
     },
     Box(Box<Self>),
     Enum(Vec<Self>),
+    FieldList,
+    NameString,
     Option(Box<Self>),
     Part(Ident),
     PkgLength,
@@ -142,28 +144,16 @@ impl Component {
             Self::Part(_) => quote! {
                 #ident.grow_tree(tree, current);
             },
-            Self::PkgLength | Self::Terminal { .. } => quote! {},
+            Self::FieldList | Self::NameString | Self::PkgLength | Self::Terminal { .. } => {
+                quote! {}
+            }
             Self::Tuple { name, elements } => {
                 let name_string_index: Option<usize> =
                     elements
                         .iter()
-                        .all(|element| {
-                            if let Self::Part(ident) = element {
-                                &ident.to_string() != "FieldList"
-                            } else {
-                                true
-                            }
-                        })
+                        .all(|element| !matches!(element, Self::FieldList))
                         .then_some(elements.iter().enumerate().rev().find_map(
-                            |(index, element)| {
-                                if let Self::Part(ident) = element
-                                    && &ident.to_string() == "NameString"
-                                {
-                                    Some(index)
-                                } else {
-                                    None
-                                }
-                            },
+                            |(index, element)| matches!(element, Self::NameString).then_some(index),
                         ))
                         .flatten();
                 let (symbols, grow_trees): (Vec<Ident>, Vec<TokenStream>) = elements
@@ -271,6 +261,8 @@ impl Component {
                     #(#variants)else* else { None }
                 }
             }
+            Self::FieldList => quote! { FieldList::parse_overview(bytes, read_all) },
+            Self::NameString => quote! { NameString::parse_overview(bytes, read_all) },
             Self::Option(component) => {
                 let value: TokenStream = component.value();
                 quote! {
@@ -557,6 +549,8 @@ impl From<Type> for Component {
                         }
                         _ => panic!("Unknown arguments"),
                     },
+                    "FieldList" => Self::FieldList,
+                    "NameString" => Self::NameString,
                     "PkgLength" => Self::PkgLength,
                     _ => Self::Part(ident),
                 }
