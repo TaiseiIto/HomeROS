@@ -1,7 +1,7 @@
 //! [ACPI Machine Language (AML) Specification](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#acpi-machine-language-aml-specification)
 
 use {
-    super::tree::{Hop, Node, Path},
+    super::tree::{Hop, Node, Path, Type},
     alloc::{
         boxed::Box,
         string::{String, ToString},

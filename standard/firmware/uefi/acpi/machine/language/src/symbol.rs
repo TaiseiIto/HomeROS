@@ -151,10 +151,10 @@ impl Component {
                 let elements: Vec<(
                     TokenStream, /* let */
                     Vec<(
-                        Ident,       /* symbol */
-                        TokenStream, /* grow_tree */
-                        bool,        /* is_name_string */
-                        bool,        /* is_field_list */
+                        Ident,       // symbol
+                        TokenStream, // grow_tree
+                        bool,        // is_name_string
+                        bool,        // is_field_list
                     )>,
                 )> = elements
                     .iter()
@@ -162,10 +162,10 @@ impl Component {
                     .map(|(element_index, element)| {
                         if let Self::Array { unit, size } = element {
                             let elements: Vec<(
-                                Ident,       /* symbol */
-                                TokenStream, /* grow_tree */
-                                bool,        /* is_name_string */
-                                bool,        /* is_field_list */
+                                Ident,       // symbol
+                                TokenStream, // grow_tree
+                                bool,        // is_name_string
+                                bool,        // is_field_list
                             )> = (0..*size)
                                 .map(|array_index| {
                                     let symbol: Ident = Ident::new(
@@ -204,20 +204,22 @@ impl Component {
                     Vec<TokenStream>,
                     Vec<
                         Vec<(
-                            Ident,       /* symbol */
-                            TokenStream, /* grow_tree */
-                            bool,        /* is_name_string */
-                            bool,        /* is_field_list */
+                            Ident,       // symbol
+                            TokenStream, // grow_tree
+                            bool,        // is_name_string
+                            bool,        // is_field_list
                         )>,
                     >,
                 ) = elements.into_iter().unzip();
                 let (elements, is_field_list): (
                     Vec<(
-                        Ident,       /* symbol */
-                        TokenStream, /* grow_tree */
-                        bool,        /* is_name_string */
+                        Ident,       // symbol
+                        TokenStream, // grow_tree
+                        bool,        // is_name_string
                     )>,
-                    Vec<bool /* is_field_list */>,
+                    Vec<
+                        bool, // is_field_list
+                    >,
                 ) = elements
                     .into_iter()
                     .flatten()
@@ -226,18 +228,20 @@ impl Component {
                     })
                     .unzip();
                 let has_field_list: bool = is_field_list.contains(&true);
-                let name_string: Option<(usize /* index */, Ident /* symbol */)> =
-                    (!has_field_list)
-                        .then_some(
-                            elements
-                                .iter()
-                                .enumerate()
-                                .filter_map(|(index, (symbol, _, is_name_string))| {
-                                    is_name_string.then_some((index, symbol.clone()))
-                                })
-                                .max_by_key(|(index, _)| *index),
-                        )
-                        .flatten();
+                let name_string: Option<(
+                    usize, // index
+                    Ident, // symbol
+                )> = (!has_field_list)
+                    .then_some(
+                        elements
+                            .iter()
+                            .enumerate()
+                            .filter_map(|(index, (symbol, _, is_name_string))| {
+                                is_name_string.then_some((index, symbol.clone()))
+                            })
+                            .max_by_key(|(index, _)| *index),
+                    )
+                    .flatten();
                 let grow_trees: Vec<TokenStream> = elements
                     .into_iter()
                     .map(|(_, grow_tree, _)| grow_tree)
@@ -247,13 +251,17 @@ impl Component {
                 {
                     let (until_name_string, after_name_string): (&[TokenStream], &[TokenStream]) =
                         grow_trees.split_at(name_string_index + 1);
+                    let ty: String = name.as_ref().unwrap().to_string();
+                    let (prefix, ty): (&str, &str) = ty.split_at(3);
+                    assert!(prefix == "Def");
+                    let ty: Ident = Ident::new(ty, Span::call_site());
                     quote! {
                         #(#until_name_string)*
                         {
                             let #name_string: Path = #name_string.into();
                             let current: Path = current.clone() / #name_string;
                             let current: &Path = &current;
-                            tree.add(current.clone());
+                            tree.add(current.clone(), Type::#ty);
                             #(#after_name_string)*
                         }
                     }

@@ -22,24 +22,26 @@ pub enum Hop {
 #[derive(Debug, Default)]
 pub struct Node {
     name: String,
+    ty: Type,
     children: Vec<Self>,
 }
 
 impl Node {
-    pub fn add(&mut self, mut path: Path) {
+    pub fn add(&mut self, mut path: Path, ty: Type) {
         if let Some(hop) = path.0.pop_front() {
             match hop {
-                Hop::Root => self.add(path),
+                Hop::Root => self.add(path, ty),
                 Hop::Parent => panic!(),
                 Hop::Child(name) => {
                     if let Some(child) = self.children.iter_mut().find(|child| child.name == name) {
-                        child.add(path);
+                        child.add(path, ty);
                     } else {
                         let mut child: Self = Self {
                             name,
+                            ty: ty.clone(),
                             children: Vec::default(),
                         };
-                        child.add(path);
+                        child.add(path, ty);
                         self.children.push(child);
                     }
                 }
@@ -120,4 +122,30 @@ where
         let path: Vec<Hop> = path.into();
         Self(path.into())
     }
+}
+
+#[derive(Clone, Debug, Default)]
+pub enum Type {
+    Alias,
+    CreateBitField,
+    CreateByteField,
+    CreateDWordField,
+    CreateField,
+    CreateQWordField,
+    CreateWordField,
+    DataRegion,
+    Device,
+    Event,
+    External,
+    Load,
+    Method,
+    Mutex,
+    Name,
+    NamedField,
+    OpRegion,
+    PowerRes,
+    Processor,
+    #[default]
+    Scope,
+    ThermalZone,
 }
