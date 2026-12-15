@@ -440,14 +440,10 @@ struct DefAdd(AddOp, [Operand; 2], Target);
 
 /// # References
 /// * [DefAlias](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defalias)
+/// The first NameString is an old name.
+/// The second NameString is a new name.
 #[derive(Debug, Symbol)]
-struct DefAlias(
-    AliasOp,
-    /// Old name
-    NameString,
-    /// New name
-    NameString,
-);
+struct DefAlias(AliasOp, [NameString; 2]);
 
 /// # References
 /// * [DefAnd](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defand)

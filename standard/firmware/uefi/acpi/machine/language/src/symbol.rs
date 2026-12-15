@@ -70,7 +70,7 @@ impl From<Symbol> for TokenStream {
 pub enum Component {
     Array {
         unit: Box<Self>,
-        size: Expr,
+        size: usize,
     },
     Box(Box<Self>),
     Enum(Vec<Self>),
@@ -93,7 +93,7 @@ pub enum Component {
 impl Component {
     fn grow_tree(&self, ident: &Ident) -> TokenStream {
         match self {
-            Self::Array { unit, size } => {
+            Self::Array { unit, .. } => {
                 let symbol: Ident = Ident::new("symbol", Span::call_site());
                 let grow_tree: TokenStream = unit.grow_tree(&symbol);
                 quote! {
@@ -148,28 +148,105 @@ impl Component {
                 quote! {}
             }
             Self::Tuple { name, elements } => {
-                let name_string_index: Option<usize> =
-                    elements
-                        .iter()
-                        .all(|element| !matches!(element, Self::FieldList))
-                        .then_some(elements.iter().enumerate().rev().find_map(
-                            |(index, element)| matches!(element, Self::NameString).then_some(index),
-                        ))
-                        .flatten();
-                let (symbols, grow_trees): (Vec<Ident>, Vec<TokenStream>) = elements
+                let elements: Vec<(
+                    TokenStream, /* let */
+                    Vec<(
+                        Ident,       /* symbol */
+                        TokenStream, /* grow_tree */
+                        bool,        /* is_name_string */
+                        bool,        /* is_field_list */
+                    )>,
+                )> = elements
                     .iter()
                     .enumerate()
-                    .map(|(index, element)| {
-                        let symbol: Ident =
-                            Ident::new(&format!("symbol{}", index), Span::call_site());
-                        let grow_tree: TokenStream = element.grow_tree(&symbol);
-                        (symbol, grow_tree)
+                    .map(|(element_index, element)| {
+                        if let Self::Array { unit, size } = element {
+                            let elements: Vec<(
+                                Ident,       /* symbol */
+                                TokenStream, /* grow_tree */
+                                bool,        /* is_name_string */
+                                bool,        /* is_field_list */
+                            )> = (0..*size)
+                                .map(|array_index| {
+                                    let symbol: Ident = Ident::new(
+                                        &format!("symbol{}_{}", element_index, array_index),
+                                        Span::call_site(),
+                                    );
+                                    let grow_tree: TokenStream = unit.grow_tree(&symbol);
+                                    (
+                                        symbol,
+                                        grow_tree,
+                                        matches!(&**unit, Self::NameString),
+                                        matches!(&**unit, Self::FieldList),
+                                    )
+                                })
+                                .collect();
+                            let symbols: Vec<&Ident> =
+                                elements.iter().map(|(symbol, ..)| symbol).collect();
+                            (quote! { [#(#symbols),*] }, elements)
+                        } else {
+                            let symbol: Ident =
+                                Ident::new(&format!("symbol{}", element_index), Span::call_site());
+                            let grow_tree: TokenStream = element.grow_tree(&symbol);
+                            (
+                                quote! { #symbol },
+                                vec![(
+                                    symbol,
+                                    grow_tree,
+                                    matches!(element, Self::NameString),
+                                    matches!(element, Self::FieldList),
+                                )],
+                            )
+                        }
+                    })
+                    .collect();
+                let (lets, elements): (
+                    Vec<TokenStream>,
+                    Vec<
+                        Vec<(
+                            Ident,       /* symbol */
+                            TokenStream, /* grow_tree */
+                            bool,        /* is_name_string */
+                            bool,        /* is_field_list */
+                        )>,
+                    >,
+                ) = elements.into_iter().unzip();
+                let (elements, is_field_list): (
+                    Vec<(
+                        Ident,       /* symbol */
+                        TokenStream, /* grow_tree */
+                        bool,        /* is_name_string */
+                    )>,
+                    Vec<bool /* is_field_list */>,
+                ) = elements
+                    .into_iter()
+                    .flatten()
+                    .map(|(symbol, grow_tree, is_name_string, is_field_list)| {
+                        ((symbol, grow_tree, is_name_string), is_field_list)
                     })
                     .unzip();
-                let grow_trees: TokenStream = if let Some(name_string_index) = name_string_index {
+                let has_field_list: bool = is_field_list.contains(&true);
+                let name_string: Option<(usize /* index */, Ident /* symbol */)> =
+                    (!has_field_list)
+                        .then_some(
+                            elements
+                                .iter()
+                                .enumerate()
+                                .filter_map(|(index, (symbol, _, is_name_string))| {
+                                    is_name_string.then_some((index, symbol.clone()))
+                                })
+                                .max_by_key(|(index, _)| *index),
+                        )
+                        .flatten();
+                let grow_trees: Vec<TokenStream> = elements
+                    .into_iter()
+                    .map(|(_, grow_tree, _)| grow_tree)
+                    .collect();
+                let grow_trees: TokenStream = if let Some((name_string_index, name_string)) =
+                    name_string
+                {
                     let (until_name_string, after_name_string): (&[TokenStream], &[TokenStream]) =
                         grow_trees.split_at(name_string_index + 1);
-                    let name_string: &Ident = &symbols[name_string_index];
                     quote! {
                         #(#until_name_string)*
                         {
@@ -186,7 +263,7 @@ impl Component {
                     }
                 };
                 quote! {
-                    let #name(#(#symbols),*) = #ident;
+                    let #name(#(#lets),*) = #ident;
                     #grow_trees
                 }
             }
@@ -510,10 +587,14 @@ impl From<Type> for Component {
                 bracket_token: _,
                 elem,
                 semi_token: _,
-                len,
+                len:
+                    Expr::Lit(ExprLit {
+                        attrs: _,
+                        lit: Lit::Int(lit_int),
+                    }),
             }) => Self::Array {
                 unit: Box::map(elem, Into::into),
-                size: len,
+                size: lit_int.base10_parse().unwrap(),
             },
             Type::Path(TypePath {
                 attrs: _,
