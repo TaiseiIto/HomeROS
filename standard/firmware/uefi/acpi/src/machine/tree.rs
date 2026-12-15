@@ -22,26 +22,26 @@ pub enum Hop {
 #[derive(Debug, Default)]
 pub struct Node {
     name: String,
-    ty: Type,
+    object: Object,
     children: Vec<Self>,
 }
 
 impl Node {
-    pub fn add(&mut self, mut path: Path, ty: Type) {
+    pub fn add(&mut self, mut path: Path, object: Object) {
         if let Some(hop) = path.0.pop_front() {
             match hop {
-                Hop::Root => self.add(path, ty),
+                Hop::Root => self.add(path, object),
                 Hop::Parent => panic!(),
                 Hop::Child(name) => {
                     if let Some(child) = self.children.iter_mut().find(|child| child.name == name) {
-                        child.add(path, ty);
+                        child.add(path, object);
                     } else {
                         let mut child: Self = Self {
                             name,
-                            ty: ty.clone(),
+                            object: object.clone(),
                             children: Vec::default(),
                         };
-                        child.add(path, ty);
+                        child.add(path, object);
                         self.children.push(child);
                     }
                 }
@@ -125,7 +125,7 @@ where
 }
 
 #[derive(Clone, Debug, Default)]
-pub enum Type {
+pub enum Object {
     Alias,
     CreateBitField,
     CreateByteField,

@@ -21,7 +21,7 @@ impl Symbol {
             .definition
             .grow_tree(&Ident::new("self", Span::call_site()));
         quote! {
-            fn grow_tree(&self, tree: &mut Node, current: &Path) {
+            fn grow_tree(&self, tree: &mut tree::Node, current: &tree::Path) {
                 #grow_tree
             }
         }
@@ -251,17 +251,17 @@ impl Component {
                 {
                     let (until_name_string, after_name_string): (&[TokenStream], &[TokenStream]) =
                         grow_trees.split_at(name_string_index + 1);
-                    let ty: String = name.as_ref().unwrap().to_string();
-                    let (prefix, ty): (&str, &str) = ty.split_at(3);
+                    let object: String = name.as_ref().unwrap().to_string();
+                    let (prefix, object): (&str, &str) = object.split_at(3);
                     assert!(prefix == "Def");
-                    let ty: Ident = Ident::new(ty, Span::call_site());
+                    let object: Ident = Ident::new(object, Span::call_site());
                     quote! {
                         #(#until_name_string)*
                         {
-                            let #name_string: Path = #name_string.into();
-                            let current: Path = current.clone() / #name_string;
-                            let current: &Path = &current;
-                            tree.add(current.clone(), Type::#ty);
+                            let #name_string: tree::Path = #name_string.into();
+                            let current: tree::Path = current.clone() / #name_string;
+                            let current: &tree::Path = &current;
+                            tree.add(current.clone(), tree::Object::#object);
                             #(#after_name_string)*
                         }
                     }

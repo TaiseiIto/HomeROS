@@ -1,7 +1,7 @@
 //! [ACPI Machine Language (AML) Specification](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#acpi-machine-language-aml-specification)
 
 use {
-    super::tree::{Hop, Node, Path, Type},
+    super::tree,
     alloc::{
         boxed::Box,
         string::{String, ToString},
@@ -1122,7 +1122,7 @@ struct FieldFlags {
 }
 
 impl FieldFlags {
-    fn grow_tree(&self, _: &mut Node, _: &Path) {}
+    fn grow_tree(&self, _: &mut tree::Node, _: &tree::Path) {}
 
     fn parse_overview(bytes: &[u8], _: bool) -> Option<(Self, &[u8])> {
         bytes
@@ -1134,7 +1134,7 @@ impl FieldFlags {
 struct FieldLength(PkgLeadByte, Vec<ByteData>);
 
 impl FieldLength {
-    fn grow_tree(&self, _: &mut Node, _: &Path) {}
+    fn grow_tree(&self, _: &mut tree::Node, _: &tree::Path) {}
 
     fn my_length(&self) -> usize {
         let Self(_, option_bytes) = self;
@@ -1344,7 +1344,7 @@ struct MethodFlags {
 }
 
 impl MethodFlags {
-    fn grow_tree(&self, _: &mut Node, _: &Path) {}
+    fn grow_tree(&self, _: &mut tree::Node, _: &tree::Path) {}
 
     fn parse_overview(bytes: &[u8], _: bool) -> Option<(Self, &[u8])> {
         bytes
@@ -1386,7 +1386,7 @@ struct MsecTime(TermArg);
 struct MultiNamePath(MultiNamePrefix, SegCount, Vec<NameSeg>);
 
 impl MultiNamePath {
-    fn grow_tree(&self, _: &mut Node, _: &Path) {}
+    fn grow_tree(&self, _: &mut tree::Node, _: &tree::Path) {}
 
     fn parse_overview(bytes: &[u8], _: bool) -> Option<(Self, &[u8])> {
         if let Some((multi_name_prefix, bytes)) = MultiNamePrefix::parse_overview(bytes, false)
@@ -1482,7 +1482,7 @@ enum NamePath {
     NullName(NullName),
 }
 
-impl From<&NamePath> for Vec<Hop> {
+impl From<&NamePath> for Vec<tree::Hop> {
     fn from(name_path: &NamePath) -> Self {
         match name_path {
             NamePath::NameSeg(name_seg) => vec![name_seg.into()],
@@ -1523,7 +1523,7 @@ impl Display for NameSeg {
     }
 }
 
-impl From<&NameSeg> for Hop {
+impl From<&NameSeg> for tree::Hop {
     fn from(name_seg: &NameSeg) -> Self {
         Self::Child(name_seg.to_string())
     }
@@ -1548,11 +1548,11 @@ enum NameString {
 
 impl Debug for NameString {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
-        write!(formatter, "{:#x?}", Into::<Path>::into(self))
+        write!(formatter, "{:#x?}", Into::<tree::Path>::into(self))
     }
 }
 
-impl From<&NameString> for Vec<Hop> {
+impl From<&NameString> for Vec<tree::Hop> {
     fn from(name_string: &NameString) -> Self {
         match name_string {
             NameString::Absolute(root_char, name_path) => once(root_char.into())
@@ -1732,7 +1732,7 @@ struct PackageOp;
 #[value('^')]
 struct ParentPrefixChar;
 
-impl From<&ParentPrefixChar> for Hop {
+impl From<&ParentPrefixChar> for tree::Hop {
     fn from(_: &ParentPrefixChar) -> Self {
         Self::Parent
     }
@@ -1833,7 +1833,7 @@ struct Predicate(TermArg);
 #[derive(Symbol)]
 struct PrefixPath(Vec<ParentPrefixChar>);
 
-impl From<&PrefixPath> for Vec<Hop> {
+impl From<&PrefixPath> for Vec<tree::Hop> {
     fn from(PrefixPath(parent_prefix_chars): &PrefixPath) -> Self {
         parent_prefix_chars.iter().map(Into::into).collect()
     }
@@ -1991,7 +1991,7 @@ struct RevisionOpSuffix;
 #[value('\\')]
 struct RootChar;
 
-impl From<&RootChar> for Hop {
+impl From<&RootChar> for tree::Hop {
     fn from(_: &RootChar) -> Self {
         Self::Root
     }
@@ -2157,7 +2157,7 @@ struct SyncFlags {
 }
 
 impl SyncFlags {
-    fn grow_tree(&self, _: &mut Node, _: &Path) {}
+    fn grow_tree(&self, _: &mut tree::Node, _: &tree::Path) {}
 
     fn parse_overview(bytes: &[u8], _: bool) -> Option<(Self, &[u8])> {
         bytes
@@ -2194,10 +2194,10 @@ enum TermArg {
 #[derive(Debug, Symbol)]
 pub struct TermList(Vec<TermObj>);
 
-impl From<&TermList> for Node {
+impl From<&TermList> for tree::Node {
     fn from(term_list: &TermList) -> Self {
         let mut node: Self = Self::default();
-        let path: Path = Path::default();
+        let path: tree::Path = tree::Path::default();
         term_list.grow_tree(&mut node, &path);
         node
     }
