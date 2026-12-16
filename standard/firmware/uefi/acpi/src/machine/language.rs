@@ -1346,6 +1346,10 @@ struct MethodFlags {
 impl MethodFlags {
     fn grow_tree(&self, _: &mut tree::Node, _: &tree::Path) {}
 
+    fn number_of_arguments(&self) -> usize {
+        self.read_arg_count_shift() as usize
+    }
+
     fn parse_overview(bytes: &[u8], _: bool) -> Option<(Self, &[u8])> {
         bytes
             .split_first()
