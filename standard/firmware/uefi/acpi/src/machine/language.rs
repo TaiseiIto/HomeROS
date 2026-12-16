@@ -580,6 +580,7 @@ struct DefEvent(EventOp, NameString);
 /// # References
 /// * [DefExternal](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defexternal)
 #[derive(Debug, Symbol)]
+#[has_arguments]
 struct DefExternal(ExternalOp, NameString, ObjectType, ArgumentCount);
 
 impl DefExternal {
@@ -694,6 +695,7 @@ struct DefMatch(MatchOp, SearchPkg, [(MatchOpcode, Operand); 2], StartIndex);
 /// # References
 /// * [DefMethod](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defmethod)
 #[derive(Debug, Symbol)]
+#[has_arguments]
 struct DefMethod(MethodOp, PkgLength, NameString, MethodFlags, Vec<ByteData>);
 
 impl DefMethod {

@@ -12,6 +12,7 @@ use {
 
 pub struct Symbol {
     name: Ident,
+    has_arguments: bool,
     definition: Component,
 }
 
@@ -51,8 +52,21 @@ impl Symbol {
 
 impl From<DeriveInput> for Symbol {
     fn from(derive_input: DeriveInput) -> Self {
+        let DeriveInput {
+            ref attrs,
+            vis: _,
+            ref ident,
+            generics: _,
+            data: _,
+        } = derive_input;
         Self {
-            name: derive_input.ident.clone(),
+            name: ident.clone(),
+            has_arguments: attrs.iter().any(|attribute| match attribute.meta {
+                Meta::Path(ref path) => path
+                    .get_ident()
+                    .is_some_and(|ident| ident.to_string() == "has_arguments"),
+                _ => false,
+            }),
             definition: derive_input.into(),
         }
     }
