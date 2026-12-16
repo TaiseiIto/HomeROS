@@ -526,7 +526,7 @@ impl From<DeriveInput> for Component {
                         limits,
                         end,
                     }) => Some(
-                        (0x00..=0xff)
+                        (u8::MIN..=u8::MAX)
                             .filter(|value| {
                                 start.as_ref().is_none_or(|start| {
                                     let start: u8 = match **start {
