@@ -82,6 +82,13 @@ struct ArgObject(TermArg);
 #[derive(Debug, Symbol)]
 struct ArgumentCount(ByteData);
 
+impl From<&ArgumentCount> for usize {
+    fn from(ArgumentCount(byte_data): &ArgumentCount) -> Self {
+        let argument_count: u8 = byte_data.into();
+        argument_count as Self
+    }
+}
+
 /// # References
 /// * [AsciiChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#asciichar)
 #[derive(Symbol)]
@@ -575,6 +582,13 @@ struct DefEvent(EventOp, NameString);
 #[derive(Debug, Symbol)]
 struct DefExternal(ExternalOp, NameString, ObjectType, ArgumentCount);
 
+impl DefExternal {
+    fn number_of_arguments(&self) -> usize {
+        let Self(.., argument_count) = self;
+        argument_count.into()
+    }
+}
+
 /// # References
 /// * [DefFatal](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#deffatal)
 #[derive(Debug, Symbol)]
@@ -681,6 +695,13 @@ struct DefMatch(MatchOp, SearchPkg, [(MatchOpcode, Operand); 2], StartIndex);
 /// * [DefMethod](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defmethod)
 #[derive(Debug, Symbol)]
 struct DefMethod(MethodOp, PkgLength, NameString, MethodFlags, Vec<ByteData>);
+
+impl DefMethod {
+    fn number_of_arguments(&self) -> usize {
+        let Self(.., method_flags, _) = self;
+        method_flags.number_of_arguments()
+    }
+}
 
 /// # References
 /// * [DefMid](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defmid)
