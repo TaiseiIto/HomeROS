@@ -136,9 +136,13 @@ pub enum Object {
     DataRegion,
     Device,
     Event,
-    External,
+    External {
+        number_of_arguments: usize,
+    },
     Load,
-    Method,
+    Method {
+        number_of_arguments: usize,
+    },
     Mutex,
     Name,
     NamedField,
