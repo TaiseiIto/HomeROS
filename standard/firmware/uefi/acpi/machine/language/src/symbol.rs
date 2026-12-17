@@ -13,6 +13,7 @@ use {
 pub struct Symbol {
     name: Ident,
     has_arguments: bool,
+    has_original_path: bool,
     definition: Component,
 }
 
@@ -59,14 +60,26 @@ impl From<DeriveInput> for Symbol {
             generics: _,
             data: _,
         } = derive_input;
+        let (has_arguments, has_original_path): (Vec<bool>, Vec<bool>) = attrs
+            .iter()
+            .map(|attribute| {
+                if let Meta::Path(ref path) = attribute.meta
+                    && let Some(ident) = path.get_ident()
+                {
+                    match ident.to_string().as_str() {
+                        "has_arguments" => (true, false),
+                        "has_original_path" => (false, true),
+                        _ => (false, false),
+                    }
+                } else {
+                    (false, false)
+                }
+            })
+            .unzip();
         Self {
             name: ident.clone(),
-            has_arguments: attrs.iter().any(|attribute| match attribute.meta {
-                Meta::Path(ref path) => path
-                    .get_ident()
-                    .is_some_and(|ident| ident.to_string() == "has_arguments"),
-                _ => false,
-            }),
+            has_arguments: has_arguments.contains(&true),
+            has_original_path: has_original_path.contains(&true),
             definition: derive_input.into(),
         }
     }

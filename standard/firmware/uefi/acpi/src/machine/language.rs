@@ -450,6 +450,7 @@ struct DefAdd(AddOp, [Operand; 2], Target);
 /// The first NameString is an old name.
 /// The second NameString is a new name.
 #[derive(Debug, Symbol)]
+#[has_original_path]
 struct DefAlias(AliasOp, [NameString; 2]);
 
 impl DefAlias {
