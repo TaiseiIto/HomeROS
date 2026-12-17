@@ -126,7 +126,9 @@ where
 
 #[derive(Clone, Debug, Default)]
 pub enum Object {
-    Alias,
+    Alias {
+        original_path: Path,
+    },
     CreateBitField,
     CreateByteField,
     CreateDWordField,

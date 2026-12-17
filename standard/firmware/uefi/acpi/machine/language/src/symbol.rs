@@ -19,9 +19,11 @@ pub struct Symbol {
 
 impl Symbol {
     fn grow_tree(&self) -> TokenStream {
-        let grow_tree: TokenStream = self
-            .definition
-            .grow_tree(&Ident::new("self", Span::call_site()), self.has_arguments);
+        let grow_tree: TokenStream = self.definition.grow_tree(
+            &Ident::new("self", Span::call_site()),
+            self.has_arguments,
+            self.has_original_path,
+        );
         quote! {
             fn grow_tree(&self, tree: &mut tree::Node, current: &tree::Path) {
                 #grow_tree
@@ -118,18 +120,24 @@ pub enum Component {
 }
 
 impl Component {
-    fn grow_tree(&self, ident: &Ident, has_arguments: bool) -> TokenStream {
+    fn grow_tree(
+        &self,
+        ident: &Ident,
+        has_arguments: bool,
+        has_original_path: bool,
+    ) -> TokenStream {
         match self {
             Self::Array { unit, .. } => {
                 let symbol: Ident = Ident::new("symbol", Span::call_site());
-                let grow_tree: TokenStream = unit.grow_tree(&symbol, has_arguments);
+                let grow_tree: TokenStream =
+                    unit.grow_tree(&symbol, has_arguments, has_original_path);
                 quote! {
                     for #symbol in #ident {
                         #grow_tree
                     }
                 }
             }
-            Self::Box(component) => component.grow_tree(ident, has_arguments),
+            Self::Box(component) => component.grow_tree(ident, has_arguments, has_original_path),
             Self::Enum(variants) => {
                 let grow_trees: Vec<TokenStream> = variants
                     .iter()
@@ -141,8 +149,11 @@ impl Component {
                                 .map(|(index, element)| {
                                     let symbol: Ident =
                                         Ident::new(&format!("symbol{}", index), Span::call_site());
-                                    let grow_tree: TokenStream =
-                                        element.grow_tree(&symbol, has_arguments);
+                                    let grow_tree: TokenStream = element.grow_tree(
+                                        &symbol,
+                                        has_arguments,
+                                        has_original_path,
+                                    );
                                     (symbol, grow_tree)
                                 })
                                 .unzip();
@@ -162,7 +173,8 @@ impl Component {
             }
             Self::Option(component) => {
                 let symbol: Ident = Ident::new("symbol", Span::call_site());
-                let grow_tree: TokenStream = component.grow_tree(&symbol, has_arguments);
+                let grow_tree: TokenStream =
+                    component.grow_tree(&symbol, has_arguments, has_original_path);
                 quote! {
                     if let Some(#symbol) = #ident {
                         #grow_tree
@@ -201,7 +213,7 @@ impl Component {
                                         Span::call_site(),
                                     );
                                     let grow_tree: TokenStream =
-                                        unit.grow_tree(&symbol, has_arguments);
+                                        unit.grow_tree(&symbol, has_arguments, has_original_path);
                                     (
                                         symbol,
                                         grow_tree,
@@ -216,7 +228,8 @@ impl Component {
                         } else {
                             let symbol: Ident =
                                 Ident::new(&format!("symbol{}", element_index), Span::call_site());
-                            let grow_tree: TokenStream = element.grow_tree(&symbol, has_arguments);
+                            let grow_tree: TokenStream =
+                                element.grow_tree(&symbol, has_arguments, has_original_path);
                             (
                                 quote! { #symbol },
                                 vec![(
@@ -288,6 +301,10 @@ impl Component {
                         quote! {
                             #object{ number_of_arguments: self.number_of_arguments() }
                         }
+                    } else if has_original_path {
+                        quote! {
+                            #object{ original_path: self.original_path() }
+                        }
                     } else {
                         quote! {
                             #object
@@ -315,7 +332,8 @@ impl Component {
             }
             Self::Vec(component) => {
                 let symbol: Ident = Ident::new("symbol", Span::call_site());
-                let grow_tree: TokenStream = component.grow_tree(&symbol, has_arguments);
+                let grow_tree: TokenStream =
+                    component.grow_tree(&symbol, has_arguments, has_original_path);
                 quote! {
                     for #symbol in #ident {
                         #grow_tree
