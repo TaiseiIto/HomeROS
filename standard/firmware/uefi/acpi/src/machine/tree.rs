@@ -48,6 +48,46 @@ impl Node {
             }
         }
     }
+
+    fn try_number_of_arguments(&self, mut absolute: Path) -> SearchResult {
+        if let Some(hop) = absolute.0.pop_front() {
+            match hop {
+                Hop::Root => self.try_number_of_arguments(absolute),
+                Hop::Parent => panic!(),
+                Hop::Child(hop) => self
+                    .children
+                    .iter()
+                    .find(|child| child.name == hop)
+                    .map(|child| {
+                        let mut search_result: SearchResult =
+                            child.try_number_of_arguments(absolute);
+                        if let SearchResult::OriginalPath {
+                            ref mut current,
+                            relative: _,
+                        } = search_result
+                        {
+                            current.0.push_front(Hop::Child(hop));
+                        }
+                        search_result
+                    })
+                    .unwrap_or_default(),
+            }
+        } else {
+            match self.object {
+                Object::Alias { ref original_path } => SearchResult::OriginalPath {
+                    current: Path::default(),
+                    relative: original_path.clone(),
+                },
+                Object::External {
+                    number_of_arguments,
+                } => SearchResult::NumberOfArguments(number_of_arguments),
+                Object::Method {
+                    number_of_arguments,
+                } => SearchResult::NumberOfArguments(number_of_arguments),
+                _ => SearchResult::NumberOfArguments(0),
+            }
+        }
+    }
 }
 
 #[derive(Clone, Default)]
@@ -154,4 +194,15 @@ pub enum Object {
     #[default]
     Scope,
     ThermalZone,
+}
+
+#[derive(Default)]
+enum SearchResult {
+    #[default]
+    Err,
+    NumberOfArguments(usize),
+    OriginalPath {
+        current: Path,
+        relative: Path,
+    },
 }
