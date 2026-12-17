@@ -452,6 +452,13 @@ struct DefAdd(AddOp, [Operand; 2], Target);
 #[derive(Debug, Symbol)]
 struct DefAlias(AliasOp, [NameString; 2]);
 
+impl DefAlias {
+    fn original_path(&self) -> &NameString {
+        let Self(_, [original_path, _]) = self;
+        original_path
+    }
+}
+
 /// # References
 /// * [DefAnd](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defand)
 #[derive(Debug, Symbol)]
