@@ -453,9 +453,9 @@ struct DefAdd(AddOp, [Operand; 2], Target);
 struct DefAlias(AliasOp, [NameString; 2]);
 
 impl DefAlias {
-    fn original_path(&self) -> &NameString {
+    fn original_path(&self) -> tree::Path {
         let Self(_, [original_path, _]) = self;
-        original_path
+        original_path.into()
     }
 }
 
