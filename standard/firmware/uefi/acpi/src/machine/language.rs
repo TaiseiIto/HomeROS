@@ -1162,6 +1162,15 @@ impl FieldFlags {
             .split_first()
             .map(|(byte, remaining_bytes)| (FieldFlagsRaw(*byte).into(), remaining_bytes))
     }
+
+    fn parse_procedure<'a>(
+        bytes: &'a [u8],
+        read_all: bool,
+        _: &tree::Node,
+        _: &tree::Path,
+    ) -> Option<(Self, &'a [u8])> {
+        Self::parse_overview(bytes, read_all)
+    }
 }
 
 struct FieldLength(PkgLeadByte, Vec<ByteData>);
@@ -1197,6 +1206,15 @@ impl FieldLength {
             remaining_bytes = bytes;
         }
         Some((Self(pkg_lead_byte, lengths), remaining_bytes))
+    }
+
+    fn parse_procedure<'a>(
+        bytes: &'a [u8],
+        read_all: bool,
+        _: &tree::Node,
+        _: &tree::Path,
+    ) -> Option<(Self, &'a [u8])> {
+        Self::parse_overview(bytes, read_all)
     }
 }
 
@@ -1392,6 +1410,15 @@ impl MethodFlags {
             .split_first()
             .map(|(byte, remaining_bytes)| (MethodFlagsRaw(*byte).into(), remaining_bytes))
     }
+
+    fn parse_procedure<'a>(
+        bytes: &'a [u8],
+        read_all: bool,
+        _: &tree::Node,
+        _: &tree::Path,
+    ) -> Option<(Self, &'a [u8])> {
+        Self::parse_overview(bytes, read_all)
+    }
 }
 
 /// # References
@@ -1452,6 +1479,15 @@ impl MultiNamePath {
         } else {
             None
         }
+    }
+
+    fn parse_procedure<'a>(
+        bytes: &'a [u8],
+        read_all: bool,
+        _: &tree::Node,
+        _: &tree::Path,
+    ) -> Option<(Self, &'a [u8])> {
+        Self::parse_overview(bytes, read_all)
     }
 }
 
@@ -1810,6 +1846,15 @@ impl PkgLeadByte {
             .split_first()
             .map(|(byte, remaining_bytes)| (PkgLeadByteRaw(*byte).into(), remaining_bytes))
     }
+
+    fn parse_procedure<'a>(
+        bytes: &'a [u8],
+        read_all: bool,
+        _: &tree::Node,
+        _: &tree::Path,
+    ) -> Option<(Self, &'a [u8])> {
+        Self::parse_overview(bytes, read_all)
+    }
 }
 
 /// # References
@@ -1846,6 +1891,15 @@ impl PkgLength {
         let (pkg_bytes, remaining_bytes): (&[u8], &[u8]) =
             remaining_bytes.split_at(pkg_length.pkg_length() - pkg_length.my_length());
         Some((pkg_length, pkg_bytes, remaining_bytes))
+    }
+
+    fn parse_procedure<'a>(
+        bytes: &'a [u8],
+        read_all: bool,
+        _: &tree::Node,
+        _: &tree::Path,
+    ) -> Option<(Self, &'a [u8], &'a [u8])> {
+        Self::parse_overview(bytes, read_all)
     }
 }
 
@@ -2215,6 +2269,15 @@ impl SyncFlags {
         bytes
             .split_first()
             .map(|(byte, remaining_bytes)| (SyncFlagsRaw(*byte).into(), remaining_bytes))
+    }
+
+    fn parse_procedure<'a>(
+        bytes: &'a [u8],
+        read_all: bool,
+        _: &tree::Node,
+        _: &tree::Path,
+    ) -> Option<(Self, &'a [u8])> {
+        Self::parse_overview(bytes, read_all)
     }
 }
 

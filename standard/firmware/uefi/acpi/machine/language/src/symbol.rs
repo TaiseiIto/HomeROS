@@ -36,11 +36,13 @@ impl Symbol {
         let grow_tree: TokenStream = self.grow_tree();
         let parse_detail: TokenStream = self.parse_detail();
         let parse_overview: TokenStream = self.parse_overview();
+        let parse_procedure: TokenStream = self.parse_procedure();
         quote! {
             impl #name {
                 #grow_tree
                 #parse_detail
                 #parse_overview
+                #parse_procedure
             }
         }
     }
@@ -61,6 +63,15 @@ impl Symbol {
         quote! {
             fn parse_overview(bytes: &[u8], read_all: bool) -> Option<(Self, &[u8])> {
                 #parse_overview
+            }
+        }
+    }
+
+    fn parse_procedure(&self) -> TokenStream {
+        let parse_procedure: TokenStream = self.definition.parse_procedure();
+        quote! {
+            fn parse_procedure<'a>(bytes: &'a [u8], read_all: bool, tree: &tree::Node, current: &tree::Path) -> Option<(Self, &'a [u8])> {
+                #parse_procedure
             }
         }
     }
@@ -700,6 +711,183 @@ impl Component {
             }
             Self::Vec(component) => {
                 let value: TokenStream = component.parse_overview();
+                quote! {
+                    {
+                        let mut symbols = Vec::new();
+                        let mut bytes: &[u8] = bytes;
+                        while let Some((symbol, remaining_bytes)) = {
+                            let read_all: bool = false;
+                            #value
+                        } {
+                            symbols.push(symbol);
+                            bytes = remaining_bytes;
+                        }
+                        assert!(!read_all || bytes.is_empty(), "bytes = {:#x?}", bytes);
+                        Some((symbols, bytes))
+                    }
+                }
+            }
+        }
+    }
+
+    fn parse_procedure(&self) -> TokenStream {
+        match self {
+            Self::Array { unit, size } => {
+                let value: TokenStream = unit.parse_procedure();
+                quote! {
+                    {
+                        let mut symbols = Vec::new();
+                        let mut bytes: &[u8] = bytes;
+                        for _ in 0..#size {
+                            if let Some((symbol, remaining_bytes)) = #value {
+                                symbols.push(symbol);
+                                bytes = remaining_bytes;
+                            }
+                        }
+                        symbols
+                            .try_into()
+                            .ok()
+                            .map(|symbols| (symbols, bytes))
+                    }
+                }
+            }
+            Self::Box(component) => {
+                let value: TokenStream = component.parse_procedure();
+                quote! {
+                    #value.map(|(symbol, bytes)| (Box::new(symbol), bytes))
+                }
+            }
+            Self::Enum(variants) => {
+                let variants: Vec<TokenStream> = variants
+                    .iter()
+                    .map(|variant| {
+                        if let Self::Tuple { name, elements } = variant {
+                            let (lets, symbols): (Vec<TokenStream>, Vec<Ident>) = elements
+                                .iter()
+                                .enumerate()
+                                .map(|(index, element)| {
+                                    let symbol: Ident =
+                                        Ident::new(&format!("symbol{}", index), Span::call_site());
+                                    let element_value: TokenStream = element.parse_procedure();
+                                    let let_statement: TokenStream = quote! {
+                                        let Some((#symbol, bytes)) = #element_value
+                                    };
+                                    (let_statement, symbol)
+                                })
+                                .unzip();
+                            quote! {
+                                if #(#lets)&&* {
+                                    Some((Self::#name(#(#symbols),*), bytes))
+                                }
+                            }
+                        } else {
+                            panic!();
+                        }
+                    })
+                    .collect();
+                quote! {
+                    #(#variants)else* else { None }
+                }
+            }
+            Self::FieldList => {
+                quote! { FieldList::parse_procedure(bytes, read_all, tree, current) }
+            }
+            Self::NameString => {
+                quote! { NameString::parse_procedure(bytes, read_all, tree, current) }
+            }
+            Self::Option(component) => {
+                let value: TokenStream = component.parse_procedure();
+                quote! {
+                    Some(if let Some((symbol, bytes)) = #value {
+                        (Some(symbol), bytes)
+                    } else {
+                        (None, bytes)
+                    })
+                }
+            }
+            Self::Part(ident) => quote! { #ident::parse_procedure(bytes, read_all, tree, current) },
+            Self::PkgLength => {
+                quote! { PkgLength::parse_procedure(bytes, read_all, tree, current) }
+            }
+            Self::Terminal { inner, values } => {
+                let inner: Option<String> = inner.as_ref().map(ToString::to_string);
+                let result: TokenStream = match inner.as_deref() {
+                    None => quote! { Self },
+                    Some("u8") => quote! { Self(*byte) },
+                    Some("char") => quote! { Self(*byte as char) },
+                    _ => panic!(),
+                };
+                let values: Vec<u8> = values.iter().copied().collect();
+                quote! {
+                    bytes
+                        .split_first()
+                        .and_then(|(byte, remaining_bytes)| matches!(byte, #(#values)|*).then_some((#result, remaining_bytes)))
+                }
+            }
+            Self::Tuple { name, elements } => {
+                let (last_element, elements): (&Self, &[Self]) = elements.split_last().unwrap();
+                let (mut lets, (mut symbols, element_is_pkg_length)): (
+                    Vec<TokenStream>,
+                    (Vec<Ident>, Vec<bool>),
+                ) = elements
+                    .iter()
+                    .enumerate()
+                    .map(|(index, element)| {
+                        let symbol: Ident =
+                            Ident::new(&format!("symbol{}", index), Span::call_site());
+                        let element_value: TokenStream = element.parse_procedure();
+                        let (let_statement, element_is_pkg_length): (TokenStream, bool) =
+                            match element {
+                                Self::PkgLength => (
+                                    quote! {
+                                        let Some((#symbol, bytes, remaining_bytes)) = #element_value
+                                    },
+                                    true,
+                                ),
+                                _ => (
+                                    quote! {
+                                        let Some((#symbol, bytes)) = #element_value
+                                    },
+                                    false,
+                                ),
+                            };
+                        (let_statement, (symbol, element_is_pkg_length))
+                    })
+                    .unzip();
+                let contains_pkg_length: bool = element_is_pkg_length
+                    .into_iter()
+                    .any(|element_is_pkg_length| element_is_pkg_length);
+                let last_symbol: Ident =
+                    Ident::new(&format!("symbol{}", elements.len()), Span::call_site());
+                let last_value: TokenStream = last_element.parse_procedure();
+                let read_all: TokenStream = if contains_pkg_length {
+                    quote! { true }
+                } else {
+                    quote! { read_all }
+                };
+                let last_let: TokenStream = quote! {
+                    let read_all = #read_all && let Some((#last_symbol, bytes)) = #last_value
+                };
+                lets.push(last_let);
+                symbols.push(last_symbol);
+                let bytes: Ident = Ident::new(
+                    if contains_pkg_length {
+                        "remaining_bytes"
+                    } else {
+                        "bytes"
+                    },
+                    Span::call_site(),
+                );
+                quote! {
+                    if #(#lets)&&* {
+                        Some((#name(#(#symbols),*), #bytes))
+                    } else {
+                        None
+                    }
+                }
+            }
+            Self::Vec(component) => {
+                let value: TokenStream = component.parse_procedure();
                 quote! {
                     {
                         let mut symbols = Vec::new();
