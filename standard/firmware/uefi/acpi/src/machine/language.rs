@@ -704,7 +704,7 @@ struct DefMatch(MatchOp, SearchPkg, [(MatchOpcode, Operand); 2], StartIndex);
 /// * [DefMethod](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defmethod)
 #[derive(Debug, Symbol)]
 #[has_arguments]
-struct DefMethod(MethodOp, PkgLength, NameString, MethodFlags, Vec<ByteData>);
+struct DefMethod(MethodOp, PkgLength, NameString, MethodFlags, Procedure);
 
 impl DefMethod {
     fn number_of_arguments(&self) -> usize {
@@ -1878,6 +1878,12 @@ impl From<&PrefixPath> for Vec<tree::Hop> {
 /// * [Advanced Configuration and Power Interface Specification](https://uefi.org/sites/default/files/resources/ACPI_5_1release.pdf) 20.2.5.2 Named Objects Encoding
 #[derive(Debug, Symbol)]
 struct ProcId(ByteData);
+
+#[derive(Debug, Symbol)]
+enum Procedure {
+    Raw(ByteList),
+    Analyzed(Vec<TermList>),
+}
 
 /// # References
 /// * [Advanced Configuration and Power Interface Specification](https://uefi.org/sites/default/files/resources/ACPI_5_1release.pdf) 20.2.5.2 Named Objects Encoding
