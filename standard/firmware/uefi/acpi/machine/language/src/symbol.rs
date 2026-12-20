@@ -57,7 +57,7 @@ impl Symbol {
                 .definition
                 .parse_detail(&Ident::new("self", Span::call_site()));
             quote! {
-                fn parse_detail(&mut self, tree: &tree::Node, current: &tree::Path) {
+                fn parse_detail(&mut self, tree: &mut tree::Node, current: &tree::Path) {
                     #parse_detail
                 }
             }
@@ -76,7 +76,7 @@ impl Symbol {
     fn parse_procedure(&self) -> TokenStream {
         let parse_procedure: TokenStream = self.definition.parse_procedure();
         quote! {
-            fn parse_procedure<'a>(bytes: &'a [u8], read_all: bool, tree: &tree::Node, current: &tree::Path) -> Option<(Self, &'a [u8])> {
+            fn parse_procedure<'a>(bytes: &'a [u8], read_all: bool, tree: &mut tree::Node, current: &tree::Path) -> Option<(Self, &'a [u8])> {
                 #parse_procedure
             }
         }

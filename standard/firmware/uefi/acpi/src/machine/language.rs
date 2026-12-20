@@ -1161,7 +1161,7 @@ struct FieldFlags {
 impl FieldFlags {
     fn grow_tree(&self, _: &mut tree::Node, _: &tree::Path) {}
 
-    fn parse_detail(&mut self, _: &tree::Node, _: &tree::Path) {}
+    fn parse_detail(&mut self, _: &mut tree::Node, _: &tree::Path) {}
 
     fn parse_overview(bytes: &[u8], _: bool) -> Option<(Self, &[u8])> {
         bytes
@@ -1172,7 +1172,7 @@ impl FieldFlags {
     fn parse_procedure<'a>(
         bytes: &'a [u8],
         _: bool,
-        _: &tree::Node,
+        _: &mut tree::Node,
         _: &tree::Path,
     ) -> Option<(Self, &'a [u8])> {
         Self::parse_overview(bytes, false)
@@ -1200,7 +1200,7 @@ impl FieldLength {
             + pkg_lead_byte.read_length_shift() as usize
     }
 
-    fn parse_detail(&mut self, _: &tree::Node, _: &tree::Path) {}
+    fn parse_detail(&mut self, _: &mut tree::Node, _: &tree::Path) {}
 
     fn parse_overview(bytes: &[u8], _: bool) -> Option<(Self, &[u8])> {
         let (pkg_lead_byte, mut remaining_bytes): (PkgLeadByte, &[u8]) =
@@ -1217,7 +1217,7 @@ impl FieldLength {
     fn parse_procedure<'a>(
         bytes: &'a [u8],
         _: bool,
-        _: &tree::Node,
+        _: &mut tree::Node,
         _: &tree::Path,
     ) -> Option<(Self, &'a [u8])> {
         Self::parse_overview(bytes, false)
@@ -1409,7 +1409,7 @@ impl MethodFlags {
         self.read_arg_count_shift() as usize
     }
 
-    fn parse_detail(&mut self, _: &tree::Node, _: &tree::Path) {}
+    fn parse_detail(&mut self, _: &mut tree::Node, _: &tree::Path) {}
 
     fn parse_overview(bytes: &[u8], _: bool) -> Option<(Self, &[u8])> {
         bytes
@@ -1420,7 +1420,7 @@ impl MethodFlags {
     fn parse_procedure<'a>(
         bytes: &'a [u8],
         _: bool,
-        _: &tree::Node,
+        _: &mut tree::Node,
         _: &tree::Path,
     ) -> Option<(Self, &'a [u8])> {
         Self::parse_overview(bytes, false)
@@ -1435,7 +1435,7 @@ struct MethodInvocation(NameString, TermArgList);
 impl MethodInvocation {
     fn grow_tree(&self, _: &mut tree::Node, _: &tree::Path) {}
 
-    fn parse_detail(&mut self, _: &tree::Node, _: &tree::Path) {}
+    fn parse_detail(&mut self, _: &mut tree::Node, _: &tree::Path) {}
 
     fn parse_overview(bytes: &[u8], _: bool) -> Option<(Self, &[u8])> {
         NameString::parse_overview(bytes, false)
@@ -1445,7 +1445,7 @@ impl MethodInvocation {
     fn parse_procedure<'a>(
         bytes: &'a [u8],
         _: bool,
-        tree: &tree::Node,
+        tree: &mut tree::Node,
         current: &tree::Path,
     ) -> Option<(Self, &'a [u8])> {
         NameString::parse_procedure(bytes, false, tree, current).and_then(|(name_string, bytes)| {
@@ -1498,7 +1498,7 @@ struct MultiNamePath(MultiNamePrefix, SegCount, Vec<NameSeg>);
 impl MultiNamePath {
     fn grow_tree(&self, _: &mut tree::Node, _: &tree::Path) {}
 
-    fn parse_detail(&mut self, _: &tree::Node, _: &tree::Path) {}
+    fn parse_detail(&mut self, _: &mut tree::Node, _: &tree::Path) {}
 
     fn parse_overview(bytes: &[u8], _: bool) -> Option<(Self, &[u8])> {
         if let Some((multi_name_prefix, bytes)) = MultiNamePrefix::parse_overview(bytes, false)
@@ -1525,7 +1525,7 @@ impl MultiNamePath {
     fn parse_procedure<'a>(
         bytes: &'a [u8],
         _: bool,
-        _: &tree::Node,
+        _: &mut tree::Node,
         _: &tree::Path,
     ) -> Option<(Self, &'a [u8])> {
         Self::parse_overview(bytes, false)
@@ -1906,7 +1906,7 @@ impl PkgLeadByte {
     fn parse_procedure<'a>(
         bytes: &'a [u8],
         _: bool,
-        _: &tree::Node,
+        _: &mut tree::Node,
         _: &tree::Path,
     ) -> Option<(Self, &'a [u8])> {
         Self::parse_overview(bytes, false)
@@ -1952,7 +1952,7 @@ impl PkgLength {
     fn parse_procedure<'a>(
         bytes: &'a [u8],
         _: bool,
-        _: &tree::Node,
+        _: &mut tree::Node,
         _: &tree::Path,
     ) -> Option<(Self, &'a [u8], &'a [u8])> {
         Self::parse_overview(bytes, false)
@@ -2006,7 +2006,7 @@ enum Procedure {
 }
 
 impl Procedure {
-    fn parse_detail(&mut self, tree: &tree::Node, current: &tree::Path) {
+    fn parse_detail(&mut self, tree: &mut tree::Node, current: &tree::Path) {
         if let Self::Raw(byte_list) = self {
             let byte_list: Vec<u8> = (&byte_list.clone()).into();
             let (term_list, bytes): (TermList, &[u8]) =
@@ -2334,7 +2334,7 @@ struct SyncFlags {
 impl SyncFlags {
     fn grow_tree(&self, _: &mut tree::Node, _: &tree::Path) {}
 
-    fn parse_detail(&mut self, _: &tree::Node, _: &tree::Path) {}
+    fn parse_detail(&mut self, _: &mut tree::Node, _: &tree::Path) {}
 
     fn parse_overview(bytes: &[u8], _: bool) -> Option<(Self, &[u8])> {
         bytes
@@ -2345,7 +2345,7 @@ impl SyncFlags {
     fn parse_procedure<'a>(
         bytes: &'a [u8],
         _: bool,
-        _: &tree::Node,
+        _: &mut tree::Node,
         _: &tree::Path,
     ) -> Option<(Self, &'a [u8])> {
         Self::parse_overview(bytes, false)
@@ -2383,11 +2383,11 @@ struct TermArgList(Vec<TermArg>);
 impl TermArgList {
     fn grow_tree(&self, _: &mut tree::Node, _: &tree::Path) {}
 
-    fn parse_detail(&mut self, _: &tree::Node, _: &tree::Path) {}
+    fn parse_detail(&mut self, _: &mut tree::Node, _: &tree::Path) {}
 
     fn parse_procedure<'a>(
         mut bytes: &'a [u8],
-        tree: &tree::Node,
+        tree: &mut tree::Node,
         current: &tree::Path,
         number_of_arguments: usize,
     ) -> Option<(Self, &'a [u8])> {
@@ -2420,9 +2420,9 @@ impl From<&[u8]> for TermList {
     fn from(term_list: &[u8]) -> Self {
         let (mut term_list, bytes): (Self, &[u8]) = Self::parse_overview(term_list, true).unwrap();
         assert!(bytes.is_empty());
-        let tree: tree::Node = (&term_list).into();
+        let mut tree: tree::Node = (&term_list).into();
         let current: tree::Path = tree::Path::default();
-        term_list.parse_detail(&tree, &current);
+        term_list.parse_detail(&mut tree, &current);
         term_list
     }
 }

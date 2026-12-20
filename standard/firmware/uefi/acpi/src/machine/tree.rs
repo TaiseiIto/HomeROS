@@ -59,7 +59,7 @@ impl Node {
                 if let Some(_) = current.0.pop_back() {
                     self.number_of_arguments_from_relative_path(current, relative)
                 } else {
-                    panic!()
+                    panic!("relative = {}", relative)
                 }
             }
             SearchResult::NumberOfArguments(number_of_arguments) => number_of_arguments,
