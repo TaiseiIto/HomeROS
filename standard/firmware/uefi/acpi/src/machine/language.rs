@@ -1069,7 +1069,7 @@ enum ExpressionOpcode {
     ToString(DefToString),
     Wait(DefWait),
     XOr(DefXOr),
-    // MethodInvocation(MethodInvocation),
+    MethodInvocation(MethodInvocation),
 }
 
 /// # References
@@ -1165,11 +1165,11 @@ impl FieldFlags {
 
     fn parse_procedure<'a>(
         bytes: &'a [u8],
-        read_all: bool,
+        _: bool,
         _: &tree::Node,
         _: &tree::Path,
     ) -> Option<(Self, &'a [u8])> {
-        Self::parse_overview(bytes, read_all)
+        Self::parse_overview(bytes, false)
     }
 }
 
@@ -1210,11 +1210,11 @@ impl FieldLength {
 
     fn parse_procedure<'a>(
         bytes: &'a [u8],
-        read_all: bool,
+        _: bool,
         _: &tree::Node,
         _: &tree::Path,
     ) -> Option<(Self, &'a [u8])> {
-        Self::parse_overview(bytes, read_all)
+        Self::parse_overview(bytes, false)
     }
 }
 
@@ -1413,11 +1413,43 @@ impl MethodFlags {
 
     fn parse_procedure<'a>(
         bytes: &'a [u8],
-        read_all: bool,
+        _: bool,
         _: &tree::Node,
         _: &tree::Path,
     ) -> Option<(Self, &'a [u8])> {
-        Self::parse_overview(bytes, read_all)
+        Self::parse_overview(bytes, false)
+    }
+}
+
+/// # References
+/// * [MethodInvocation](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#methodinvocation)
+#[derive(Debug)]
+struct MethodInvocation(NameString, TermArgList);
+
+impl MethodInvocation {
+    fn grow_tree(&self, _: &mut tree::Node, _: &tree::Path) {}
+
+    fn parse_detail(&mut self, _: &tree::Node, _: &tree::Path) {}
+
+    fn parse_overview(bytes: &[u8], _: bool) -> Option<(Self, &[u8])> {
+        NameString::parse_overview(bytes, false)
+            .map(|(name_string, bytes)| (Self(name_string, TermArgList::default()), bytes))
+    }
+
+    fn parse_procedure<'a>(
+        bytes: &'a [u8],
+        _: bool,
+        tree: &tree::Node,
+        current: &tree::Path,
+    ) -> Option<(Self, &'a [u8])> {
+        NameString::parse_procedure(bytes, false, tree, current).map(|(name_string, bytes)| {
+            let relative: tree::Path = (&name_string).into();
+            let number_of_arguments: usize =
+                tree.number_of_arguments_from_relative_path(current.clone(), relative);
+            let (term_arg_list, bytes): (TermArgList, &[u8]) =
+                TermArgList::parse_procedure(bytes, tree, current, number_of_arguments).unwrap();
+            (Self(name_string, term_arg_list), bytes)
+        })
     }
 }
 
@@ -1483,11 +1515,11 @@ impl MultiNamePath {
 
     fn parse_procedure<'a>(
         bytes: &'a [u8],
-        read_all: bool,
+        _: bool,
         _: &tree::Node,
         _: &tree::Path,
     ) -> Option<(Self, &'a [u8])> {
-        Self::parse_overview(bytes, read_all)
+        Self::parse_overview(bytes, false)
     }
 }
 
@@ -1849,11 +1881,11 @@ impl PkgLeadByte {
 
     fn parse_procedure<'a>(
         bytes: &'a [u8],
-        read_all: bool,
+        _: bool,
         _: &tree::Node,
         _: &tree::Path,
     ) -> Option<(Self, &'a [u8])> {
-        Self::parse_overview(bytes, read_all)
+        Self::parse_overview(bytes, false)
     }
 }
 
@@ -1895,11 +1927,11 @@ impl PkgLength {
 
     fn parse_procedure<'a>(
         bytes: &'a [u8],
-        read_all: bool,
+        _: bool,
         _: &tree::Node,
         _: &tree::Path,
     ) -> Option<(Self, &'a [u8], &'a [u8])> {
-        Self::parse_overview(bytes, read_all)
+        Self::parse_overview(bytes, false)
     }
 }
 
@@ -2273,11 +2305,11 @@ impl SyncFlags {
 
     fn parse_procedure<'a>(
         bytes: &'a [u8],
-        read_all: bool,
+        _: bool,
         _: &tree::Node,
         _: &tree::Path,
     ) -> Option<(Self, &'a [u8])> {
-        Self::parse_overview(bytes, read_all)
+        Self::parse_overview(bytes, false)
     }
 }
 
@@ -2302,6 +2334,33 @@ enum TermArg {
     DataObject(Box<DataObject>),
     ArgObj(ArgObj),
     LocalObj(LocalObj),
+}
+
+/// # References
+/// * [TermArgList](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#termarglist)
+#[derive(Debug, Default)]
+struct TermArgList(Vec<TermArg>);
+
+impl TermArgList {
+    fn grow_tree(&self, _: &mut tree::Node, _: &tree::Path) {}
+
+    fn parse_detail(&mut self, _: &tree::Node, _: &tree::Path) {}
+
+    fn parse_procedure<'a>(
+        mut bytes: &'a [u8],
+        tree: &tree::Node,
+        current: &tree::Path,
+        number_of_arguments: usize,
+    ) -> Option<(Self, &'a [u8])> {
+        let mut term_args: Vec<TermArg> = Vec::default();
+        for _ in 0..number_of_arguments {
+            let (term_arg, remaining_bytes) =
+                TermArg::parse_procedure(bytes, false, tree, current).unwrap();
+            term_args.push(term_arg);
+            bytes = remaining_bytes;
+        }
+        Some((Self(term_args), bytes))
+    }
 }
 
 /// # References

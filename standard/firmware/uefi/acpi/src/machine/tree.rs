@@ -49,6 +49,26 @@ impl Node {
         }
     }
 
+    pub fn number_of_arguments_from_relative_path(
+        &self,
+        mut current: Path,
+        relative: Path,
+    ) -> usize {
+        match self.number_of_arguments_from_absolute_path(current.clone() / relative.clone()) {
+            SearchResult::Err => {
+                if let Some(_) = current.0.pop_back() {
+                    self.number_of_arguments_from_relative_path(current, relative)
+                } else {
+                    panic!()
+                }
+            }
+            SearchResult::NumberOfArguments(number_of_arguments) => number_of_arguments,
+            SearchResult::OriginalPath { current, relative } => {
+                self.number_of_arguments_from_relative_path(current, relative)
+            }
+        }
+    }
+
     fn number_of_arguments_from_absolute_path(&self, mut absolute: Path) -> SearchResult {
         if let Some(hop) = absolute.0.pop_front() {
             match hop {
@@ -85,22 +105,6 @@ impl Node {
                     number_of_arguments,
                 } => SearchResult::NumberOfArguments(number_of_arguments),
                 _ => SearchResult::NumberOfArguments(0),
-            }
-        }
-    }
-
-    fn number_of_arguments_from_relative_path(&self, mut current: Path, relative: Path) -> usize {
-        match self.number_of_arguments_from_absolute_path(current.clone() / relative.clone()) {
-            SearchResult::Err => {
-                if let Some(_) = current.0.pop_back() {
-                    self.number_of_arguments_from_relative_path(current, relative)
-                } else {
-                    panic!()
-                }
-            }
-            SearchResult::NumberOfArguments(number_of_arguments) => number_of_arguments,
-            SearchResult::OriginalPath { current, relative } => {
-                self.number_of_arguments_from_relative_path(current, relative)
             }
         }
     }
