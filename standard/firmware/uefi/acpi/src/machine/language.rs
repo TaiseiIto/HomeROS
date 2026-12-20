@@ -2400,7 +2400,12 @@ impl From<&TermList> for tree::Node {
 
 impl From<&[u8]> for TermList {
     fn from(term_list: &[u8]) -> Self {
-        Self::parse_overview(term_list, true).unwrap().0
+        let (mut term_list, bytes): (Self, &[u8]) = Self::parse_overview(term_list, true).unwrap();
+        assert!(bytes.is_empty());
+        let tree: tree::Node = (&term_list).into();
+        let current: tree::Path = tree::Path::default();
+        term_list.parse_detail(&tree, &current);
+        term_list
     }
 }
 
