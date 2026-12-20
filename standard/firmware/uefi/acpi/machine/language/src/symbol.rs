@@ -77,7 +77,11 @@ impl Symbol {
         let parse_procedure: TokenStream = self.definition.parse_procedure();
         quote! {
             fn parse_procedure<'a>(bytes: &'a [u8], read_all: bool, tree: &mut tree::Node, current: &tree::Path) -> Option<(Self, &'a [u8])> {
-                #parse_procedure
+                let procedure = { #parse_procedure };
+                if let Some((ref procedure, _)) = procedure {
+                    procedure.grow_tree(tree, current);
+                }
+                procedure
             }
         }
     }
