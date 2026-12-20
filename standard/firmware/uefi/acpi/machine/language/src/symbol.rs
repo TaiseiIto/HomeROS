@@ -92,34 +92,25 @@ impl From<DeriveInput> for Symbol {
             generics: _,
             data: _,
         } = derive_input;
-        let (((has_arguments, has_original_path), manual_grow_tree), manual_parse_detail): (
-            ((Vec<bool>, Vec<bool>), Vec<bool>),
-            Vec<bool>,
-        ) = attrs
+        let attrs: Vec<String> = attrs
             .iter()
             .map(|attribute| {
                 if let Meta::Path(ref path) = attribute.meta
                     && let Some(ident) = path.get_ident()
                 {
-                    match ident.to_string().as_str() {
-                        "has_arguments" => (((true, false), false), false),
-                        "has_original_path" => (((false, true), false), false),
-                        "manual_grow_tree" => (((false, false), true), false),
-                        "manual_parse_detail" => (((false, false), false), true),
-                        _ => (((false, false), false), false),
-                    }
+                    ident.to_string()
                 } else {
-                    (((false, false), false), false)
+                    String::default()
                 }
             })
-            .unzip();
+            .collect();
         Self {
             name: ident.clone(),
             definition: derive_input.into(),
-            has_arguments: has_arguments.contains(&true),
-            has_original_path: has_original_path.contains(&true),
-            manual_grow_tree: manual_grow_tree.contains(&true),
-            manual_parse_detail: manual_parse_detail.contains(&true),
+            has_arguments: attrs.contains(&"has_arguments".to_string()),
+            has_original_path: attrs.contains(&"has_original_path".to_string()),
+            manual_grow_tree: attrs.contains(&"manual_grow_tree".to_string()),
+            manual_parse_detail: attrs.contains(&"manual_parse_detail".to_string()),
         }
     }
 }
