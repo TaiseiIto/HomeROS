@@ -203,7 +203,10 @@ impl Component {
                     }
                 }
             }
-            Self::FieldList | Self::NameString | Self::PkgLength | Self::Terminal { .. } => {
+            Self::FieldList => quote! {
+                #ident.grow_tree(tree, current);
+            },
+            Self::NameString | Self::PkgLength | Self::Terminal { .. } => {
                 quote! {}
             }
             Self::Option(component) => {
