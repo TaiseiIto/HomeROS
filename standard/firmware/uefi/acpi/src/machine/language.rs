@@ -193,7 +193,7 @@ impl From<&ByteConst> for u8 {
 
 /// # References
 /// * [ByteData](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#bytedata)
-#[derive(Symbol)]
+#[derive(Clone, Symbol)]
 #[value(..)]
 struct ByteData(u8);
 
@@ -959,7 +959,7 @@ struct DeviceOpSuffix;
 
 /// # References
 /// * [DigitChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#digitchar)
-#[derive(Debug, Symbol)]
+#[derive(Clone, Debug, Symbol)]
 #[value('0'..='9')]
 struct DigitChar(char);
 
@@ -987,12 +987,12 @@ struct Divisor(TermArg);
 
 /// # References
 /// * [DualNamePath](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#dualnamepath)
-#[derive(Symbol)]
+#[derive(Clone, Symbol)]
 struct DualNamePath(DualNamePrefix, [NameSeg; 2]);
 
 /// # References
 /// * [DualNamePrefix](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#dualnameprefix)
-#[derive(Debug, Symbol)]
+#[derive(Clone, Debug, Symbol)]
 #[value(0x2e)]
 struct DualNamePrefix;
 
@@ -1155,6 +1155,8 @@ struct FieldFlags {
 impl FieldFlags {
     fn grow_tree(&self, _: &mut tree::Node, _: &tree::Path) {}
 
+    fn parse_detail(&mut self, _: &tree::Node, _: &tree::Path) {}
+
     fn parse_overview(bytes: &[u8], _: bool) -> Option<(Self, &[u8])> {
         bytes
             .split_first()
@@ -1182,6 +1184,8 @@ impl FieldLength {
             << 4)
             + pkg_lead_byte.read_length_shift() as usize
     }
+
+    fn parse_detail(&mut self, _: &tree::Node, _: &tree::Path) {}
 
     fn parse_overview(bytes: &[u8], _: bool) -> Option<(Self, &[u8])> {
         let (pkg_lead_byte, mut remaining_bytes): (PkgLeadByte, &[u8]) =
@@ -1310,7 +1314,7 @@ struct LOrOp;
 
 /// # References
 /// * [LeadNameChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#leadnamechar)
-#[derive(Debug, Symbol)]
+#[derive(Clone, Debug, Symbol)]
 enum LeadNameChar {
     Uppercase(Uppercase),
     Underscore(Underscore),
@@ -1381,6 +1385,8 @@ impl MethodFlags {
         self.read_arg_count_shift() as usize
     }
 
+    fn parse_detail(&mut self, _: &tree::Node, _: &tree::Path) {}
+
     fn parse_overview(bytes: &[u8], _: bool) -> Option<(Self, &[u8])> {
         bytes
             .split_first()
@@ -1418,10 +1424,13 @@ struct MsecTime(TermArg);
 
 /// # References
 /// * [MultiNamePath](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#multinamepath)
+#[derive(Clone)]
 struct MultiNamePath(MultiNamePrefix, SegCount, Vec<NameSeg>);
 
 impl MultiNamePath {
     fn grow_tree(&self, _: &mut tree::Node, _: &tree::Path) {}
+
+    fn parse_detail(&mut self, _: &tree::Node, _: &tree::Path) {}
 
     fn parse_overview(bytes: &[u8], _: bool) -> Option<(Self, &[u8])> {
         if let Some((multi_name_prefix, bytes)) = MultiNamePrefix::parse_overview(bytes, false)
@@ -1448,7 +1457,7 @@ impl MultiNamePath {
 
 /// # References
 /// * [MultiNamePrefix](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#multinameprefix)
-#[derive(Debug, Symbol)]
+#[derive(Clone, Debug, Symbol)]
 #[value(0x2f)]
 struct MultiNamePrefix;
 
@@ -1486,7 +1495,7 @@ struct NOrOp;
 
 /// # References
 /// * [NameChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#namechar)
-#[derive(Debug, Symbol)]
+#[derive(Clone, Debug, Symbol)]
 enum NameChar {
     DigitChar(DigitChar),
     LeadNameChar(LeadNameChar),
@@ -1509,7 +1518,7 @@ struct NameOp;
 
 /// # References
 /// * [NamePath](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#namepath)
-#[derive(Symbol)]
+#[derive(Clone, Symbol)]
 enum NamePath {
     NameSeg(NameSeg),
     DualNamePath(DualNamePath),
@@ -1534,7 +1543,7 @@ impl From<&NamePath> for Vec<tree::Hop> {
 
 /// # References
 /// * [NameSeg](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#nameseg)
-#[derive(Symbol)]
+#[derive(Clone, Symbol)]
 struct NameSeg(LeadNameChar, [NameChar; 3]);
 
 impl Debug for NameSeg {
@@ -1575,7 +1584,7 @@ enum NameSpaceModifierObj {
 
 /// # References
 /// * [NameString](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#namestring)
-#[derive(Symbol)]
+#[derive(Clone, Symbol)]
 enum NameString {
     Absolute(RootChar, NamePath),
     Relative(PrefixPath, NamePath),
@@ -1667,7 +1676,7 @@ struct NullChar;
 
 /// # References
 /// * [NullName](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#nullname)
-#[derive(Debug, Symbol)]
+#[derive(Clone, Debug, Symbol)]
 #[value(0x00)]
 struct NullName;
 
@@ -1763,7 +1772,7 @@ struct PackageOp;
 
 /// # References
 /// * [ParentPrefixChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#parentprefixchar)
-#[derive(Symbol)]
+#[derive(Clone, Symbol)]
 #[value('^')]
 struct ParentPrefixChar;
 
@@ -1865,7 +1874,7 @@ struct Predicate(TermArg);
 
 /// # References
 /// * [PrefixPath](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#prefixpath)
-#[derive(Symbol)]
+#[derive(Clone, Symbol)]
 struct PrefixPath(Vec<ParentPrefixChar>);
 
 impl From<&PrefixPath> for Vec<tree::Hop> {
@@ -2028,7 +2037,7 @@ struct RevisionOpSuffix;
 
 /// # References
 /// * [RootChar](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#rootchar)
-#[derive(Debug, Symbol)]
+#[derive(Clone, Debug, Symbol)]
 #[value('\\')]
 struct RootChar;
 
@@ -2051,7 +2060,7 @@ struct SearchPkg(TermArg);
 
 /// # References
 /// * [SegCount](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#segcount)
-#[derive(Debug, Symbol)]
+#[derive(Clone, Debug, Symbol)]
 struct SegCount(ByteData);
 
 /// # References
@@ -2200,6 +2209,8 @@ struct SyncFlags {
 impl SyncFlags {
     fn grow_tree(&self, _: &mut tree::Node, _: &tree::Path) {}
 
+    fn parse_detail(&mut self, _: &tree::Node, _: &tree::Path) {}
+
     fn parse_overview(bytes: &[u8], _: bool) -> Option<(Self, &[u8])> {
         bytes
             .split_first()
@@ -2321,7 +2332,7 @@ struct ToIntegerOp;
 #[value(0x9c)]
 struct ToStringOp;
 
-#[derive(Debug, Symbol)]
+#[derive(Clone, Debug, Symbol)]
 #[value('_')]
 struct Underscore;
 
@@ -2331,7 +2342,7 @@ impl From<&Underscore> for char {
     }
 }
 
-#[derive(Debug, Symbol)]
+#[derive(Clone, Debug, Symbol)]
 #[value('A'..='Z')]
 struct Uppercase(char);
 

@@ -46,8 +46,12 @@ impl Symbol {
     }
 
     fn parse_detail(&self) -> TokenStream {
+        let parse_detail: TokenStream = self
+            .definition
+            .parse_detail(&Ident::new("self", Span::call_site()));
         quote! {
             fn parse_detail(&mut self, tree: &tree::Node, current: &tree::Path) {
+                #parse_detail
             }
         }
     }
@@ -180,6 +184,9 @@ impl Component {
                     }
                 }
             }
+            Self::FieldList | Self::NameString | Self::PkgLength | Self::Terminal { .. } => {
+                quote! {}
+            }
             Self::Option(component) => {
                 let symbol: Ident = Ident::new("symbol", Span::call_site());
                 let grow_tree: TokenStream =
@@ -193,9 +200,6 @@ impl Component {
             Self::Part(_) => quote! {
                 #ident.grow_tree(tree, current);
             },
-            Self::FieldList | Self::NameString | Self::PkgLength | Self::Terminal { .. } => {
-                quote! {}
-            }
             Self::Tuple { name, elements } => {
                 let elements: Vec<(
                     TokenStream, // let
@@ -346,6 +350,198 @@ impl Component {
                 quote! {
                     for #symbol in #ident {
                         #grow_tree
+                    }
+                }
+            }
+        }
+    }
+
+    fn parse_detail(&self, ident: &Ident) -> TokenStream {
+        match self {
+            Self::Array { unit, .. } => {
+                let symbol: Ident = Ident::new("symbol", Span::call_site());
+                let parse_detail: TokenStream = unit.parse_detail(&symbol);
+                quote! {
+                    for #symbol in #ident {
+                        #parse_detail
+                    }
+                }
+            }
+            Self::Box(component) => component.parse_detail(&ident),
+            Self::Enum(variants) => {
+                let parse_details: Vec<TokenStream> = variants
+                    .iter()
+                    .map(|variant| {
+                        if let Self::Tuple { name, elements } = variant {
+                            let (symbols, parse_details): (Vec<Ident>, Vec<TokenStream>) = elements
+                                .iter()
+                                .enumerate()
+                                .map(|(index, element)| {
+                                    let symbol: Ident =
+                                        Ident::new(&format!("symbol{}", index), Span::call_site());
+                                    let parse_detail: TokenStream = element.parse_detail(&symbol);
+                                    (symbol, parse_detail)
+                                })
+                                .unzip();
+                            quote! {
+                                Self::#name(#(#symbols),*) => { #(#parse_details)* }
+                            }
+                        } else {
+                            panic!();
+                        }
+                    })
+                    .collect();
+                quote! {
+                    match #ident {
+                        #(#parse_details)*
+                    }
+                }
+            }
+            Self::FieldList | Self::NameString | Self::PkgLength | Self::Terminal { .. } => {
+                quote! {}
+            }
+            Self::Option(component) => {
+                let symbol: Ident = Ident::new("symbol", Span::call_site());
+                let parse_detail: TokenStream = component.parse_detail(&symbol);
+                quote! {
+                    if let Some(#symbol) = #ident {
+                        #parse_detail
+                    }
+                }
+            }
+            Self::Part(_) => quote! {
+                #ident.parse_detail(tree, current);
+            },
+            Self::Tuple { name, elements } => {
+                let elements: Vec<(
+                    TokenStream, // let
+                    Vec<(
+                        Ident,       // symbol
+                        TokenStream, // parse_detail
+                        bool,        // is_name_string
+                        bool,        // is_field_list
+                    )>,
+                )> = elements
+                    .iter()
+                    .enumerate()
+                    .map(|(element_index, element)| {
+                        if let Self::Array { unit, size } = element {
+                            let elements: Vec<(
+                                Ident,       // symbol
+                                TokenStream, // parse_detail
+                                bool,        // is_name_string
+                                bool,        // is_field_list
+                            )> = (0..*size)
+                                .map(|array_index| {
+                                    let symbol: Ident = Ident::new(
+                                        &format!("symbol{}_{}", element_index, array_index),
+                                        Span::call_site(),
+                                    );
+                                    let parse_detail: TokenStream = unit.parse_detail(&symbol);
+                                    (
+                                        symbol,
+                                        parse_detail,
+                                        matches!(&**unit, Self::NameString),
+                                        matches!(&**unit, Self::FieldList),
+                                    )
+                                })
+                                .collect();
+                            let symbols: Vec<&Ident> =
+                                elements.iter().map(|(symbol, ..)| symbol).collect();
+                            (quote! { [#(#symbols),*] }, elements)
+                        } else {
+                            let symbol: Ident =
+                                Ident::new(&format!("symbol{}", element_index), Span::call_site());
+                            let parse_detail: TokenStream = element.parse_detail(&symbol);
+                            (
+                                quote! { #symbol },
+                                vec![(
+                                    symbol,
+                                    parse_detail,
+                                    matches!(element, Self::NameString),
+                                    matches!(element, Self::FieldList),
+                                )],
+                            )
+                        }
+                    })
+                    .collect();
+                let (lets, elements): (
+                    Vec<TokenStream>,
+                    Vec<
+                        Vec<(
+                            Ident,       // symbol
+                            TokenStream, // parse_detail
+                            bool,        // is_name_string
+                            bool,        // is_field_list
+                        )>,
+                    >,
+                ) = elements.into_iter().unzip();
+                let (elements, is_field_list): (
+                    Vec<(
+                        Ident,       // symbol
+                        TokenStream, // parase_detail
+                        bool,        // is_name_string
+                    )>,
+                    Vec<
+                        bool, // is_field_list
+                    >,
+                ) = elements
+                    .into_iter()
+                    .flatten()
+                    .map(|(symbol, parse_detail, is_name_string, is_field_list)| {
+                        ((symbol, parse_detail, is_name_string), is_field_list)
+                    })
+                    .unzip();
+                let has_field_list: bool = is_field_list.contains(&true);
+                let name_string: Option<(
+                    usize, // index
+                    Ident, // symbol
+                )> = (!has_field_list)
+                    .then_some(
+                        elements
+                            .iter()
+                            .enumerate()
+                            .filter_map(|(index, (symbol, _, is_name_string))| {
+                                is_name_string.then_some((index, symbol.clone()))
+                            })
+                            .max_by_key(|(index, _)| *index),
+                    )
+                    .flatten();
+                let parse_details: Vec<TokenStream> = elements
+                    .into_iter()
+                    .map(|(_, parse_detail, _)| parse_detail)
+                    .collect();
+                let parse_details: TokenStream = if let Some((name_string_index, name_string)) =
+                    name_string
+                {
+                    let (until_name_string, after_name_string): (&[TokenStream], &[TokenStream]) =
+                        parse_details.split_at(name_string_index + 1);
+                    quote! {
+                        #(#until_name_string)*
+                        {
+                            let #name_string: NameString = #name_string.clone();
+                            let #name_string: tree::Path = (&#name_string).into();
+                            let current: tree::Path = current.clone() / #name_string;
+                            let current: &tree::Path = &current;
+                            #(#after_name_string)*
+                        }
+                    }
+                } else {
+                    quote! {
+                        #(#parse_details)*
+                    }
+                };
+                quote! {
+                    let #name(#(#lets),*) = #ident;
+                    #parse_details
+                }
+            }
+            Self::Vec(component) => {
+                let symbol: Ident = Ident::new("symbol", Span::call_site());
+                let parse_detail: TokenStream = component.parse_detail(&symbol);
+                quote! {
+                    for #symbol in #ident {
+                        #parse_detail
                     }
                 }
             }
