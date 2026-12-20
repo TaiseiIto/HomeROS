@@ -113,6 +113,34 @@ impl Node {
 #[derive(Clone, Default)]
 pub struct Path(VecDeque<Hop>);
 
+impl Path {
+    pub fn is_empty(&self) -> bool {
+        let Self(hops) = self;
+        hops.is_empty()
+    }
+
+    fn normalize(self) -> Self {
+        let mut hops: VecDeque<Hop> = VecDeque::default();
+        for hop in self.0 {
+            match hop {
+                Hop::Root => {
+                    hops.clear();
+                    hops.push_back(hop)
+                }
+                Hop::Parent => match hops.back() {
+                    None | Some(Hop::Parent) => hops.push_back(hop),
+                    Some(Hop::Root) => panic!(),
+                    Some(Hop::Child(_)) => {
+                        hops.pop_back();
+                    }
+                },
+                Hop::Child(_) => hops.push_back(hop),
+            }
+        }
+        Self(hops)
+    }
+}
+
 impl Debug for Path {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
         write!(formatter, "{:#x?}", self.to_string())
@@ -140,29 +168,6 @@ impl Display for Path {
                 .concat()
                 .as_str(),
         )
-    }
-}
-
-impl Path {
-    fn normalize(self) -> Self {
-        let mut hops: VecDeque<Hop> = VecDeque::default();
-        for hop in self.0 {
-            match hop {
-                Hop::Root => {
-                    hops.clear();
-                    hops.push_back(hop)
-                }
-                Hop::Parent => match hops.back() {
-                    None | Some(Hop::Parent) => hops.push_back(hop),
-                    Some(Hop::Root) => panic!(),
-                    Some(Hop::Child(_)) => {
-                        hops.pop_back();
-                    }
-                },
-                Hop::Child(_) => hops.push_back(hop),
-            }
-        }
-        Self(hops)
     }
 }
 

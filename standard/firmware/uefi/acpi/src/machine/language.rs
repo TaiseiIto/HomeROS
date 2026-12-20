@@ -1448,13 +1448,16 @@ impl MethodInvocation {
         tree: &tree::Node,
         current: &tree::Path,
     ) -> Option<(Self, &'a [u8])> {
-        NameString::parse_procedure(bytes, false, tree, current).map(|(name_string, bytes)| {
+        NameString::parse_procedure(bytes, false, tree, current).and_then(|(name_string, bytes)| {
             let relative: tree::Path = (&name_string).into();
-            let number_of_arguments: usize =
-                tree.number_of_arguments_from_relative_path(current.clone(), relative);
-            let (term_arg_list, bytes): (TermArgList, &[u8]) =
-                TermArgList::parse_procedure(bytes, tree, current, number_of_arguments).unwrap();
-            (Self(name_string, term_arg_list), bytes)
+            (!relative.is_empty()).then(|| {
+                let number_of_arguments: usize =
+                    tree.number_of_arguments_from_relative_path(current.clone(), relative);
+                let (term_arg_list, bytes): (TermArgList, &[u8]) =
+                    TermArgList::parse_procedure(bytes, tree, current, number_of_arguments)
+                        .unwrap();
+                (Self(name_string, term_arg_list), bytes)
+            })
         })
     }
 }
