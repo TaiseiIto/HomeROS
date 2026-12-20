@@ -57,10 +57,10 @@ impl Symbol {
     }
 
     fn parse_overview(&self) -> TokenStream {
-        let value: TokenStream = self.definition.value();
+        let parse_overview: TokenStream = self.definition.parse_overview();
         quote! {
             fn parse_overview(bytes: &[u8], read_all: bool) -> Option<(Self, &[u8])> {
-                #value
+                #parse_overview
             }
         }
     }
@@ -548,10 +548,10 @@ impl Component {
         }
     }
 
-    fn value(&self) -> TokenStream {
+    fn parse_overview(&self) -> TokenStream {
         match self {
             Self::Array { unit, size } => {
-                let value: TokenStream = unit.value();
+                let value: TokenStream = unit.parse_overview();
                 quote! {
                     {
                         let mut symbols = Vec::new();
@@ -570,7 +570,7 @@ impl Component {
                 }
             }
             Self::Box(component) => {
-                let value: TokenStream = component.value();
+                let value: TokenStream = component.parse_overview();
                 quote! {
                     #value.map(|(symbol, bytes)| (Box::new(symbol), bytes))
                 }
@@ -586,7 +586,7 @@ impl Component {
                                 .map(|(index, element)| {
                                     let symbol: Ident =
                                         Ident::new(&format!("symbol{}", index), Span::call_site());
-                                    let element_value: TokenStream = element.value();
+                                    let element_value: TokenStream = element.parse_overview();
                                     let let_statement: TokenStream = quote! {
                                         let Some((#symbol, bytes)) = #element_value
                                     };
@@ -610,7 +610,7 @@ impl Component {
             Self::FieldList => quote! { FieldList::parse_overview(bytes, read_all) },
             Self::NameString => quote! { NameString::parse_overview(bytes, read_all) },
             Self::Option(component) => {
-                let value: TokenStream = component.value();
+                let value: TokenStream = component.parse_overview();
                 quote! {
                     Some(if let Some((symbol, bytes)) = #value {
                         (Some(symbol), bytes)
@@ -647,7 +647,7 @@ impl Component {
                     .map(|(index, element)| {
                         let symbol: Ident =
                             Ident::new(&format!("symbol{}", index), Span::call_site());
-                        let element_value: TokenStream = element.value();
+                        let element_value: TokenStream = element.parse_overview();
                         let (let_statement, element_is_pkg_length): (TokenStream, bool) =
                             match element {
                                 Self::PkgLength => (
@@ -671,7 +671,7 @@ impl Component {
                     .any(|element_is_pkg_length| element_is_pkg_length);
                 let last_symbol: Ident =
                     Ident::new(&format!("symbol{}", elements.len()), Span::call_site());
-                let last_value: TokenStream = last_element.value();
+                let last_value: TokenStream = last_element.parse_overview();
                 let read_all: TokenStream = if contains_pkg_length {
                     quote! { true }
                 } else {
@@ -699,7 +699,7 @@ impl Component {
                 }
             }
             Self::Vec(component) => {
-                let value: TokenStream = component.value();
+                let value: TokenStream = component.parse_overview();
                 quote! {
                     {
                         let mut symbols = Vec::new();
