@@ -216,8 +216,14 @@ struct ByteIndex(TermArg);
 
 /// # References
 /// * [ByteList](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#bytelist)
-#[derive(Debug, Symbol)]
+#[derive(Clone, Debug, Symbol)]
 struct ByteList(Vec<ByteData>);
+
+impl From<&ByteList> for Vec<u8> {
+    fn from(ByteList(byte_list): &ByteList) -> Self {
+        byte_list.iter().map(Into::into).collect()
+    }
+}
 
 /// # References
 /// * [BytePrefix](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#byteprefix)
@@ -1975,9 +1981,24 @@ impl From<&PrefixPath> for Vec<tree::Hop> {
 struct ProcId(ByteData);
 
 #[derive(Debug, Symbol)]
+#[manual_parse_detail]
 enum Procedure {
     Raw(ByteList),
-    Analyzed(Vec<TermList>),
+    Analyzed(TermList),
+}
+
+impl Procedure {
+    fn parse_detail(&mut self, tree: &tree::Node, current: &tree::Path) {
+        if let Self::Raw(byte_list) = self {
+            let byte_list: Vec<u8> = (&byte_list.clone()).into();
+            let (term_list, bytes): (TermList, &[u8]) =
+                TermList::parse_procedure(&byte_list, true, tree, current).unwrap();
+            assert!(bytes.is_empty());
+            *self = Self::Analyzed(term_list);
+        } else {
+            panic!();
+        }
+    }
 }
 
 /// # References

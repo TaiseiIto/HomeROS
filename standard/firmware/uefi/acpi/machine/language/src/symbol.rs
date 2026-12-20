@@ -12,9 +12,10 @@ use {
 
 pub struct Symbol {
     name: Ident,
+    definition: Component,
     has_arguments: bool,
     has_original_path: bool,
-    definition: Component,
+    manual_parse_detail: bool,
 }
 
 impl Symbol {
@@ -34,7 +35,7 @@ impl Symbol {
     fn implement(&self) -> TokenStream {
         let name: &Ident = &self.name;
         let grow_tree: TokenStream = self.grow_tree();
-        let parse_detail: TokenStream = self.parse_detail();
+        let parse_detail: Option<TokenStream> = self.parse_detail();
         let parse_overview: TokenStream = self.parse_overview();
         let parse_procedure: TokenStream = self.parse_procedure();
         quote! {
@@ -47,15 +48,17 @@ impl Symbol {
         }
     }
 
-    fn parse_detail(&self) -> TokenStream {
-        let parse_detail: TokenStream = self
-            .definition
-            .parse_detail(&Ident::new("self", Span::call_site()));
-        quote! {
-            fn parse_detail(&mut self, tree: &tree::Node, current: &tree::Path) {
-                #parse_detail
+    fn parse_detail(&self) -> Option<TokenStream> {
+        (!self.manual_parse_detail).then_some({
+            let parse_detail: TokenStream = self
+                .definition
+                .parse_detail(&Ident::new("self", Span::call_site()));
+            quote! {
+                fn parse_detail(&mut self, tree: &tree::Node, current: &tree::Path) {
+                    #parse_detail
+                }
             }
-        }
+        })
     }
 
     fn parse_overview(&self) -> TokenStream {
@@ -86,27 +89,32 @@ impl From<DeriveInput> for Symbol {
             generics: _,
             data: _,
         } = derive_input;
-        let (has_arguments, has_original_path): (Vec<bool>, Vec<bool>) = attrs
+        let ((has_arguments, has_original_path), manual_parse_detail): (
+            (Vec<bool>, Vec<bool>),
+            Vec<bool>,
+        ) = attrs
             .iter()
             .map(|attribute| {
                 if let Meta::Path(ref path) = attribute.meta
                     && let Some(ident) = path.get_ident()
                 {
                     match ident.to_string().as_str() {
-                        "has_arguments" => (true, false),
-                        "has_original_path" => (false, true),
-                        _ => (false, false),
+                        "has_arguments" => ((true, false), false),
+                        "has_original_path" => ((false, true), false),
+                        "manual_parse_detail" => ((false, false), true),
+                        _ => ((false, false), false),
                     }
                 } else {
-                    (false, false)
+                    ((false, false), false)
                 }
             })
             .unzip();
         Self {
             name: ident.clone(),
+            definition: derive_input.into(),
             has_arguments: has_arguments.contains(&true),
             has_original_path: has_original_path.contains(&true),
-            definition: derive_input.into(),
+            manual_parse_detail: manual_parse_detail.contains(&true),
         }
     }
 }
