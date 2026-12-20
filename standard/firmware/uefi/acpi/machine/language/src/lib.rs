@@ -7,7 +7,13 @@ use {
 
 #[proc_macro_derive(
     Symbol,
-    attributes(has_arguments, has_original_path, value, manual_parse_detail)
+    attributes(
+        has_arguments,
+        has_original_path,
+        value,
+        manual_grow_tree,
+        manual_parse_detail
+    )
 )]
 pub fn symbol(input: proc_macro::TokenStream) -> proc_macro::TokenStream {
     let input: DeriveInput = parse_macro_input!(input as DeriveInput);

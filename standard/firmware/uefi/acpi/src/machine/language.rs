@@ -1644,6 +1644,12 @@ impl Display for NameSeg {
     }
 }
 
+impl From<&NameSeg> for Vec<tree::Hop> {
+    fn from(name_seg: &NameSeg) -> Self {
+        vec![name_seg.into()]
+    }
+}
+
 impl From<&NameSeg> for tree::Hop {
     fn from(name_seg: &NameSeg) -> Self {
         Self::Child(name_seg.to_string())
@@ -1690,7 +1696,16 @@ impl From<&NameString> for Vec<tree::Hop> {
 /// # References
 /// * [NamedField](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#namedfield)
 #[derive(Debug, Symbol)]
+#[manual_grow_tree]
 struct NamedField(NameSeg, FieldLength);
+
+impl NamedField {
+    fn grow_tree(&self, tree: &mut tree::Node, current: &tree::Path) {
+        let Self(name_seg, _) = self;
+        let name: tree::Path = name_seg.into();
+        tree.add(current.clone() / name, tree::Object::NamedField);
+    }
+}
 
 /// # References
 /// * [NamedObj](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#namedobj)

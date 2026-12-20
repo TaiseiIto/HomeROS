@@ -15,26 +15,29 @@ pub struct Symbol {
     definition: Component,
     has_arguments: bool,
     has_original_path: bool,
+    manual_grow_tree: bool,
     manual_parse_detail: bool,
 }
 
 impl Symbol {
-    fn grow_tree(&self) -> TokenStream {
-        let grow_tree: TokenStream = self.definition.grow_tree(
-            &Ident::new("self", Span::call_site()),
-            self.has_arguments,
-            self.has_original_path,
-        );
-        quote! {
-            fn grow_tree(&self, tree: &mut tree::Node, current: &tree::Path) {
-                #grow_tree
+    fn grow_tree(&self) -> Option<TokenStream> {
+        (!self.manual_grow_tree).then_some({
+            let grow_tree: TokenStream = self.definition.grow_tree(
+                &Ident::new("self", Span::call_site()),
+                self.has_arguments,
+                self.has_original_path,
+            );
+            quote! {
+                fn grow_tree(&self, tree: &mut tree::Node, current: &tree::Path) {
+                    #grow_tree
+                }
             }
-        }
+        })
     }
 
     fn implement(&self) -> TokenStream {
         let name: &Ident = &self.name;
-        let grow_tree: TokenStream = self.grow_tree();
+        let grow_tree: Option<TokenStream> = self.grow_tree();
         let parse_detail: Option<TokenStream> = self.parse_detail();
         let parse_overview: TokenStream = self.parse_overview();
         let parse_procedure: TokenStream = self.parse_procedure();
@@ -89,8 +92,8 @@ impl From<DeriveInput> for Symbol {
             generics: _,
             data: _,
         } = derive_input;
-        let ((has_arguments, has_original_path), manual_parse_detail): (
-            (Vec<bool>, Vec<bool>),
+        let (((has_arguments, has_original_path), manual_grow_tree), manual_parse_detail): (
+            ((Vec<bool>, Vec<bool>), Vec<bool>),
             Vec<bool>,
         ) = attrs
             .iter()
@@ -99,13 +102,14 @@ impl From<DeriveInput> for Symbol {
                     && let Some(ident) = path.get_ident()
                 {
                     match ident.to_string().as_str() {
-                        "has_arguments" => ((true, false), false),
-                        "has_original_path" => ((false, true), false),
-                        "manual_parse_detail" => ((false, false), true),
-                        _ => ((false, false), false),
+                        "has_arguments" => (((true, false), false), false),
+                        "has_original_path" => (((false, true), false), false),
+                        "manual_grow_tree" => (((false, false), true), false),
+                        "manual_parse_detail" => (((false, false), false), true),
+                        _ => (((false, false), false), false),
                     }
                 } else {
-                    ((false, false), false)
+                    (((false, false), false), false)
                 }
             })
             .unzip();
@@ -114,6 +118,7 @@ impl From<DeriveInput> for Symbol {
             definition: derive_input.into(),
             has_arguments: has_arguments.contains(&true),
             has_original_path: has_original_path.contains(&true),
+            manual_grow_tree: manual_grow_tree.contains(&true),
             manual_parse_detail: manual_parse_detail.contains(&true),
         }
     }
@@ -349,8 +354,7 @@ impl Component {
                         #(#until_name_string)*
                         {
                             let #name_string: tree::Path = #name_string.into();
-                            let current: tree::Path = current.clone() / #name_string;
-                            let current: &tree::Path = &current;
+                            let current: &tree::Path = &(current.clone() / #name_string);
                             tree.add(current.clone(), tree::Object::#object);
                             #(#after_name_string)*
                         }
