@@ -34,11 +34,20 @@ impl Symbol {
     fn implement(&self) -> TokenStream {
         let name: &Ident = &self.name;
         let grow_tree: TokenStream = self.grow_tree();
+        let parse_detail: TokenStream = self.parse_detail();
         let parse_overview: TokenStream = self.parse_overview();
         quote! {
             impl #name {
                 #grow_tree
+                #parse_detail
                 #parse_overview
+            }
+        }
+    }
+
+    fn parse_detail(&self) -> TokenStream {
+        quote! {
+            fn parse_detail(&mut self, tree: &tree::Node, current: &tree::Path) {
             }
         }
     }
