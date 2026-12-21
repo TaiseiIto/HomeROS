@@ -91,6 +91,7 @@ pub enum Type {
     PhysicalMemoryArray,
     /// # References
     /// * [SMBIOS Specification](https://www.dmtf.org/sites/default/files/standards/documents/DSP0134_3.10.0.pdf) 7.49 End-of-Table (Type 127)
+    Inactive,
     EndOfTable,
 }
 
@@ -103,6 +104,7 @@ impl From<u8> for Type {
             3 => Self::SystemEnclosure,
             4 => Self::ProcessorInformation,
             16 => Self::PhysicalMemoryArray,
+            126 => Self::Inactive,
             127 => Self::EndOfTable,
             typ => panic!("Unknown typ {}", typ),
         }
@@ -121,6 +123,9 @@ impl<'a> Iterator for List<'a> {
     type Item = &'a Header;
 
     fn next(&mut self) -> Option<Self::Item> {
-        self.0.filter().inspect(|_| self.0 = self.0.next_header())
+        match self.0.filter().inspect(|_| self.0 = self.0.next_header()) {
+            Some(Header { typ, .. }) if matches!((*typ).into(), Type::Inactive) => self.next(),
+            next => next,
+        }
     }
 }
