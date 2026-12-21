@@ -10,7 +10,7 @@ use {
 };
 
 /// # References
-/// * [Differentiated System Description Table (DSDT)](https://uefi.org/htmlspecs/ACPI_Spec_6_4_html/05_ACPI_Software_Programming_Model/ACPI_Software_Programming_Model.html#differentiated-system-description-table-dsdt)
+/// * [Differentiated System Description Table (DSDT)](https://uefi.org/specs/ACPI/6.6/05_ACPI_Software_Programming_Model.html#differentiated-system-description-table-dsdt)
 #[derive(packed::Accessor)]
 #[repr(C, packed)]
 pub struct Table {

@@ -5,7 +5,7 @@ use {
 };
 
 /// # References
-/// * [Extended System Description TAble (XSDT)](https://uefi.org/htmlspecs/ACPI_Spec_6_4_html/05_ACPI_Software_Programming_Model/ACPI_Software_Programming_Model.html#extended-system-description-table-xsdt)
+/// * [Extended System Description TAble (XSDT)](https://uefi.org/specs/ACPI/6.6/05_ACPI_Software_Programming_Model.html#extended-system-description-table-xsdt)
 #[repr(C, packed)]
 pub struct Table {
     header: Header,

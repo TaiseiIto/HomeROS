@@ -1,7 +1,7 @@
 use core::fmt::{Debug, Formatter, Result};
 
 /// # References
-/// * [Firmware ACPI Control Structure (FACS)](https://uefi.org/htmlspecs/ACPI_Spec_6_4_html/05_ACPI_Software_Programming_Model/ACPI_Software_Programming_Model.html#firmware-acpi-control-structure-facs)
+/// * [Firmware ACPI Control Structure (FACS)](https://uefi.org/specs/ACPI/6.6/05_ACPI_Software_Programming_Model.html#firmware-acpi-control-structure-facs)
 #[derive(packed::Accessor)]
 #[repr(C, packed)]
 pub struct Structure {
@@ -9,7 +9,7 @@ pub struct Structure {
     length: u32,
     hardware_signature: u32,
     firmware_waking_vector: u32,
-    global_lock: u32,
+    global: LockRaw,
     flags: FlagsRaw,
     x_firmware_waking_vector: u64,
     version: u8,
@@ -40,7 +40,7 @@ impl Debug for Structure {
             .field("length", &self.length())
             .field("hardware_signature", &self.hardware_signature())
             .field("firmware_waking_vector", &self.firmware_waking_vector())
-            .field("global_lock", &self.global_lock())
+            .field("global", &self.global())
             .field("flags", &self.get_flags())
             .field("x_firmware_waking_vector", &self.x_firmware_waking_vector())
             .field("version", &self.version())
@@ -50,7 +50,7 @@ impl Debug for Structure {
 }
 
 /// # References
-/// * [Firmware Control Structure Feature Flags](https://uefi.org/htmlspecs/ACPI_Spec_6_4_html/05_ACPI_Software_Programming_Model/ACPI_Software_Programming_Model.html?highlight=hardware_reduced_acpi#firmware-control-structure-feature-flags)
+/// * [Firmware Control Structure Feature Flags](https://uefi.org/specs/ACPI/6.6/05_ACPI_Software_Programming_Model.html#firmware-control-structure-feature-flags)
 #[io::register]
 struct Flags {
     s4bios_f: bool,
@@ -59,9 +59,18 @@ struct Flags {
 }
 
 /// # References
-/// * [OSPM Enabled Firmware Control Structure Feature Flags](https://uefi.org/htmlspecs/ACPI_Spec_6_4_html/05_ACPI_Software_Programming_Model/ACPI_Software_Programming_Model.html?highlight=hardware_reduced_acpi#ospm-enabled-firmware-control-structure-feature-flags)
+/// * [OSPM Enabled Firmware Control Structure Feature Flags](https://uefi.org/specs/ACPI/6.6/05_ACPI_Software_Programming_Model.html#ospm-enabled-firmware-control-structure-feature-flags)
 #[io::register]
 struct OspmFlags {
     bit64_wake_f: bool,
     __: [bool; 31],
+}
+
+/// # References
+/// * [Global Lock Structure within the FACS](https://uefi.org/specs/ACPI/6.6/05_ACPI_Software_Programming_Model.html#global-lock-structure-within-the-facs)
+#[io::register]
+struct Lock {
+    pending: bool,
+    owned: bool,
+    __: [bool; 30],
 }

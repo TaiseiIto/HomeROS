@@ -7,7 +7,7 @@ use {
 };
 
 /// # References
-/// * [Local APIC NMI Structure](https://uefi.org/htmlspecs/ACPI_Spec_6_4_html/05_ACPI_Software_Programming_Model/ACPI_Software_Programming_Model.html#local-apic-nmi-structure)
+/// * [Local APIC NMI Structure](https://uefi.org/specs/ACPI/6.6/05_ACPI_Software_Programming_Model.html#local-apic-nmi-structure)
 #[derive(packed::Accessor)]
 #[repr(C, packed)]
 pub struct Structure {

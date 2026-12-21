@@ -13,7 +13,7 @@ use {
 };
 
 /// # References
-/// * [Multiple APIC Description Table (MADT)](https://uefi.org/htmlspecs/ACPI_Spec_6_4_html/05_ACPI_Software_Programming_Model/ACPI_Software_Programming_Model.html#multiple-apic-description-table-madt)
+/// * [Multiple APIC Description Table (MADT)](https://uefi.org/specs/ACPI/6.6/05_ACPI_Software_Programming_Model.html#multiple-apic-description-table-madt)
 #[derive(packed::Accessor)]
 #[repr(C, packed)]
 pub struct Table {
@@ -77,6 +77,8 @@ impl super::Table for Table {
     }
 }
 
+/// # References
+/// * [Multiple APIC Flags](https://uefi.org/specs/ACPI/6.6/05_ACPI_Software_Programming_Model.html#multiple-apic-flags)
 #[io::register]
 struct Flags {
     pcat_compat: bool,
@@ -143,7 +145,7 @@ impl Debug for Header {
 }
 
 /// # References
-/// * [Interrupt Controller Structure Types](https://uefi.org/htmlspecs/ACPI_Spec_6_4_html/05_ACPI_Software_Programming_Model/ACPI_Software_Programming_Model.html#interrupt-controller-structure-types)
+/// * [Interrupt Controller Structure Types](https://uefi.org/specs/ACPI/6.6/05_ACPI_Software_Programming_Model.html#interrupt-controller-structure-types)
 #[derive(Debug)]
 enum Type {
     ProcessorLocalApic,
@@ -163,6 +165,17 @@ enum Type {
     GicRedistributor,
     GicInterruptTranslationService,
     MultiprocessorWakeup,
+    CoreProgrammableInterruptController,
+    LegacyIoProgrammableInterruptController,
+    HyperTransportProgrammableInterruptController,
+    ExtendIoProgrammableInterruptController,
+    MsiProgrammableInterruptController,
+    BridgeIoProgrammableInterruptController,
+    LowPinCountProgrammableInterruptController,
+    RiscvHartLocalInterruptController,
+    RiscvIncomingMsiController,
+    RiscvAdvancedPlatformLevelInterruptController,
+    RiscvPlatformLevelInterruptController,
     Reserved(u8),
 }
 
@@ -186,6 +199,17 @@ impl From<u8> for Type {
             0x0e => Self::GicRedistributor,
             0x0f => Self::GicInterruptTranslationService,
             0x10 => Self::MultiprocessorWakeup,
+            0x11 => Self::CoreProgrammableInterruptController,
+            0x12 => Self::LegacyIoProgrammableInterruptController,
+            0x13 => Self::HyperTransportProgrammableInterruptController,
+            0x14 => Self::ExtendIoProgrammableInterruptController,
+            0x15 => Self::MsiProgrammableInterruptController,
+            0x16 => Self::BridgeIoProgrammableInterruptController,
+            0x17 => Self::LowPinCountProgrammableInterruptController,
+            0x18 => Self::RiscvHartLocalInterruptController,
+            0x19 => Self::RiscvIncomingMsiController,
+            0x1a => Self::RiscvAdvancedPlatformLevelInterruptController,
+            0x1b => Self::RiscvPlatformLevelInterruptController,
             typ => Self::Reserved(typ),
         }
     }

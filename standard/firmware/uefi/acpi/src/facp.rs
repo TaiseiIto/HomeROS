@@ -4,7 +4,7 @@ use {
 };
 
 /// # References
-/// * [Fixed ACPI Description Table (FADT)](https://uefi.org/htmlspecs/ACPI_Spec_6_4_html/05_ACPI_Software_Programming_Model/ACPI_Software_Programming_Model.html#fixed-acpi-description-table-fadt)
+/// * [Fixed ACPI Description Table (FADT)](https://uefi.org/specs/ACPI/6.6/05_ACPI_Software_Programming_Model.html#fixed-acpi-description-table-fadt)
 #[derive(packed::Accessor)]
 #[repr(C, packed)]
 pub struct Table {
@@ -162,7 +162,7 @@ impl super::Table for Table {
 }
 
 /// References
-/// * [Fixed ACPI Description Table Fixed Feature Flags](https://uefi.org/htmlspecs/ACPI_Spec_6_4_html/05_ACPI_Software_Programming_Model/ACPI_Software_Programming_Model.html?highlight=hardware_reduced_acpi#fixed-acpi-description-table-fixed-feature-flags)
+/// * [Fixed ACPI Description Table Fixed Feature Flags](https://uefi.org/specs/ACPI/6.6/05_ACPI_Software_Programming_Model.html#fixed-acpi-description-table-fixed-feature-flags)
 #[io::register]
 struct Flags {
     wbinvd: bool,
@@ -187,5 +187,6 @@ struct Flags {
     force_acpi_physical_destination_mode: bool,
     hw_reduced_acpi: bool,
     low_power_s0_idle_capable: bool,
-    __: [bool; 10],
+    persistent_cpu_caches: [bool; 2],
+    __: u8,
 }
