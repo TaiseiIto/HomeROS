@@ -104,7 +104,7 @@ impl From<u8> for Type {
             4 => Self::ProcessorInformation,
             16 => Self::PhysicalMemoryArray,
             127 => Self::EndOfTable,
-            _ => panic!(),
+            typ => panic!("Unknown typ {}", typ),
         }
     }
 }
