@@ -1,4 +1,7 @@
-use alloc::{string::String, vec::Vec};
+use {
+    alloc::{string::String, vec::Vec},
+    core::cmp::max,
+};
 
 /// # References
 /// * [SMBIOS Specification](https://www.dmtf.org/sites/default/files/standards/documents/DSP0134_3.10.0.pdf) 6.1.3 Text strings
@@ -7,7 +10,7 @@ pub struct Strings<'a>(Bytes<'a>);
 impl Strings<'_> {
     pub fn size(mut self) -> usize {
         while self.next().is_some() {}
-        self.0.size
+        max(self.0.size, 2)
     }
 }
 
