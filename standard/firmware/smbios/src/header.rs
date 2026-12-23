@@ -65,6 +65,9 @@ impl Header {
             Type::MemoryArrayMappedAddress => unsafe {
                 &*(self as *const Self as *const memory::array_mapped_address::Table)
             },
+            Type::SystemBootInformation => unsafe {
+                &*(self as *const Self as *const system::boot_information::Table)
+            },
             typ => panic!("Unknown type {:#x?}", typ),
         }
     }
@@ -97,6 +100,7 @@ pub enum Type {
     PhysicalMemoryArray,
     MemoryDevice,
     MemoryArrayMappedAddress,
+    SystemBootInformation,
     /// # References
     /// * [SMBIOS Specification](https://www.dmtf.org/sites/default/files/standards/documents/DSP0134_3.10.0.pdf) 7.49 End-of-Table (Type 127)
     Inactive,
@@ -114,6 +118,7 @@ impl From<u8> for Type {
             16 => Self::PhysicalMemoryArray,
             17 => Self::MemoryDevice,
             19 => Self::MemoryArrayMappedAddress,
+            32 => Self::SystemBootInformation,
             126 => Self::Inactive,
             127 => Self::EndOfTable,
             typ => panic!("Unknown typ {}", typ),

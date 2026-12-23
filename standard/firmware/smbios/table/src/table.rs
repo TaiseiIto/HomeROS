@@ -25,9 +25,7 @@ impl Structure {
             .iter()
             .map(|print| {
                 quote! {
-                    if let Some(#print) = self.#print() {
-                        debug_struct.field(stringify!(#print), &#print);
-                    }
+                    debug_struct.field(stringify!(#print), &self.#print());
                 }
             })
             .collect();
