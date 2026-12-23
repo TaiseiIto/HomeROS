@@ -2,8 +2,8 @@ use {
     crate::{
         Strings, Table,
         table::{
-            baseboard_information, physical_memory_array, platform_firmware_information,
-            processor_information, system,
+            baseboard_information, memory_device, physical_memory_array,
+            platform_firmware_information, processor_information, system,
         },
     },
     alloc::{string::String, vec::Vec},
@@ -59,6 +59,7 @@ impl Header {
             Type::PhysicalMemoryArray => unsafe {
                 &*(self as *const Self as *const physical_memory_array::Table)
             },
+            Type::MemoryDevice => unsafe { &*(self as *const Self as *const memory_device::Table) },
             typ => panic!("Unknown type {:#x?}", typ),
         }
     }
@@ -89,6 +90,7 @@ pub enum Type {
     SystemEnclosure,
     ProcessorInformation,
     PhysicalMemoryArray,
+    MemoryDevice,
     /// # References
     /// * [SMBIOS Specification](https://www.dmtf.org/sites/default/files/standards/documents/DSP0134_3.10.0.pdf) 7.49 End-of-Table (Type 127)
     Inactive,
@@ -104,6 +106,7 @@ impl From<u8> for Type {
             3 => Self::SystemEnclosure,
             4 => Self::ProcessorInformation,
             16 => Self::PhysicalMemoryArray,
+            17 => Self::MemoryDevice,
             126 => Self::Inactive,
             127 => Self::EndOfTable,
             typ => panic!("Unknown typ {}", typ),
