@@ -1,5 +1,5 @@
 pub mod baseboard_information;
-pub mod memory_device;
+pub mod memory;
 pub mod physical_memory_array;
 pub mod platform_firmware_information;
 pub mod processor_information;
