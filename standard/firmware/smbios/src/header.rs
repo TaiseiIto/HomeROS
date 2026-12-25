@@ -2,8 +2,8 @@ use {
     crate::{
         Strings, Table,
         table::{
-            baseboard_information, memory, physical_memory_array, platform_firmware_information,
-            processor_information, system,
+            baseboard_information, memory, oem_strings, physical_memory_array,
+            platform_firmware_information, processor_information, system,
         },
     },
     alloc::{string::String, vec::Vec},
@@ -56,6 +56,7 @@ impl Header {
             Type::ProcessorInformation => unsafe {
                 &*(self as *const Self as *const processor_information::Table)
             },
+            Type::OemStrings => unsafe { &*(self as *const Self as *const oem_strings::Table) },
             Type::PhysicalMemoryArray => unsafe {
                 &*(self as *const Self as *const physical_memory_array::Table)
             },
@@ -97,6 +98,7 @@ pub enum Type {
     BaseboardInformation,
     SystemEnclosure,
     ProcessorInformation,
+    OemStrings,
     PhysicalMemoryArray,
     MemoryDevice,
     MemoryArrayMappedAddress,
@@ -115,6 +117,7 @@ impl From<u8> for Type {
             2 => Self::BaseboardInformation,
             3 => Self::SystemEnclosure,
             4 => Self::ProcessorInformation,
+            11 => Self::OemStrings,
             16 => Self::PhysicalMemoryArray,
             17 => Self::MemoryDevice,
             19 => Self::MemoryArrayMappedAddress,
