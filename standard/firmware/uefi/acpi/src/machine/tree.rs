@@ -117,15 +117,15 @@ impl Default for Node {
             name: "".to_string(),
             object: Object::Scope,
             children: vec![
-                /// # References
-                /// * [\_GL (Global Lock Mutex)](https://uefi.org/specs/ACPI/6.6/05_ACPI_Software_Programming_Model.html#gl-global-lock-mutex)
+                // # References
+                // * [\_GL (Global Lock Mutex)](https://uefi.org/specs/ACPI/6.6/05_ACPI_Software_Programming_Model.html#gl-global-lock-mutex)
                 Self {
                     name: "_GL".to_string(),
                     object: Object::Mutex,
                     children: Vec::default(),
                 },
-                /// # References
-                /// * [\_OSI (Operating System Interfaces)](https://uefi.org/specs/ACPI/6.6/05_ACPI_Software_Programming_Model.html#osi-operating-system-interfaces)
+                // # References
+                // * [\_OSI (Operating System Interfaces)](https://uefi.org/specs/ACPI/6.6/05_ACPI_Software_Programming_Model.html#osi-operating-system-interfaces)
                 Self {
                     name: "_OSI".to_string(),
                     object: Object::Method {
@@ -133,8 +133,8 @@ impl Default for Node {
                     },
                     children: Vec::default(),
                 },
-                /// # References
-                /// * [\_OS (OS Name Object)](https://uefi.org/specs/ACPI/6.6/05_ACPI_Software_Programming_Model.html#os-os-name-object)
+                // # References
+                // * [\_OS (OS Name Object)](https://uefi.org/specs/ACPI/6.6/05_ACPI_Software_Programming_Model.html#os-os-name-object)
                 Self {
                     name: "_OS".to_string(),
                     object: Object::Method {
@@ -142,8 +142,8 @@ impl Default for Node {
                     },
                     children: Vec::default(),
                 },
-                /// # References
-                /// * [\_REV (Revision Data Object)](https://uefi.org/specs/ACPI/6.6/05_ACPI_Software_Programming_Model.html#rev-revision-data-object)
+                // # References
+                // * [\_REV (Revision Data Object)](https://uefi.org/specs/ACPI/6.6/05_ACPI_Software_Programming_Model.html#rev-revision-data-object)
                 Self {
                     name: "_REV".to_string(),
                     object: Object::Method {
@@ -151,15 +151,15 @@ impl Default for Node {
                     },
                     children: Vec::default(),
                 },
-                /// # References
-                /// * [\_DLM (DeviceLock Mutex)](https://uefi.org/specs/ACPI/6.6/05_ACPI_Software_Programming_Model.html#dlm-devicelock-mutex)
+                // # References
+                // * [\_DLM (DeviceLock Mutex)](https://uefi.org/specs/ACPI/6.6/05_ACPI_Software_Programming_Model.html#dlm-devicelock-mutex)
                 Self {
                     name: "_DLM".to_string(),
                     object: Object::Mutex,
                     children: Vec::default(),
                 },
-                /// # References
-                /// * [\_PIC Method](https://uefi.org/specs/ACPI/6.6/05_ACPI_Software_Programming_Model.html#pic-method)
+                // # References
+                // * [\_PIC Method](https://uefi.org/specs/ACPI/6.6/05_ACPI_Software_Programming_Model.html#pic-method)
                 Self {
                     name: "_PIC".to_string(),
                     object: Object::Method {

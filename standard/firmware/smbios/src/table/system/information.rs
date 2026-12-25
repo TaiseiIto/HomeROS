@@ -36,7 +36,6 @@ enum WakeUp {
     PowerSwitch,
     PciPme,
     AcPowerRestored,
-    Unimplemented(u8),
 }
 
 impl From<u8> for WakeUp {

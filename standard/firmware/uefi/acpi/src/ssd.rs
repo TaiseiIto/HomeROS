@@ -1,6 +1,6 @@
 use {
     super::Header,
-    crate::machine::{language::TermList, tree::Node},
+    crate::machine::language::TermList,
     core::{
         fmt::{Debug, Formatter, Result},
         marker::PhantomData,
@@ -29,7 +29,6 @@ impl Table {
 
 impl Debug for Table {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
-        let definition_block: TermList = self.get_definition_block();
         formatter
             .debug_struct("Table")
             .field("header", &self.header())

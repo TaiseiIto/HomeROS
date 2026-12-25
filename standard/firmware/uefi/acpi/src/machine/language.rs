@@ -1182,13 +1182,6 @@ impl FieldFlags {
 struct FieldLength(PkgLeadByte, Vec<ByteData>);
 
 impl FieldLength {
-    fn grow_tree(&self, _: &mut tree::Node, _: &tree::Path) {}
-
-    fn my_length(&self) -> usize {
-        let Self(_, option_bytes) = self;
-        1 + option_bytes.len()
-    }
-
     fn field_length(&self) -> usize {
         let Self(pkg_lead_byte, lengths) = self;
         (lengths
@@ -1198,6 +1191,13 @@ impl FieldLength {
             .fold(0, |length, byte| (length << u8::BITS) + byte)
             << 4)
             + pkg_lead_byte.read_length_shift() as usize
+    }
+
+    fn grow_tree(&self, _: &mut tree::Node, _: &tree::Path) {}
+
+    fn my_length(&self) -> usize {
+        let Self(_, option_bytes) = self;
+        1 + option_bytes.len()
     }
 
     fn parse_detail(&mut self, _: &mut tree::Node, _: &tree::Path) {}
@@ -1902,15 +1902,6 @@ impl PkgLeadByte {
             .split_first()
             .map(|(byte, remaining_bytes)| (PkgLeadByteRaw(*byte).into(), remaining_bytes))
     }
-
-    fn parse_procedure<'a>(
-        bytes: &'a [u8],
-        _: bool,
-        _: &mut tree::Node,
-        _: &tree::Path,
-    ) -> Option<(Self, &'a [u8])> {
-        Self::parse_overview(bytes, false)
-    }
 }
 
 /// # References
@@ -2381,10 +2372,6 @@ enum TermArg {
 struct TermArgList(Vec<TermArg>);
 
 impl TermArgList {
-    fn grow_tree(&self, _: &mut tree::Node, _: &tree::Path) {}
-
-    fn parse_detail(&mut self, _: &mut tree::Node, _: &tree::Path) {}
-
     fn parse_procedure<'a>(
         mut bytes: &'a [u8],
         tree: &mut tree::Node,

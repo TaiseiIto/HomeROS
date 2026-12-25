@@ -1,5 +1,3 @@
-#![feature(string_into_chars)]
-
 use {
     quote::quote,
     regex::{Automaton, Capture, Match},
