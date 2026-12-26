@@ -2,7 +2,7 @@ use {
     crate::{
         Strings, Table,
         table::{
-            baseboard_information, memory, oem_strings, physical_memory_array,
+            baseboard_information, memory, oem, physical_memory_array,
             platform_firmware_information, processor_information, system,
         },
     },
@@ -56,7 +56,7 @@ impl Header {
             Type::ProcessorInformation => unsafe {
                 &*(self as *const Self as *const processor_information::Table)
             },
-            Type::OemStrings => unsafe { &*(self as *const Self as *const oem_strings::Table) },
+            Type::OemStrings => unsafe { &*(self as *const Self as *const oem::strings::Table) },
             Type::PhysicalMemoryArray => unsafe {
                 &*(self as *const Self as *const physical_memory_array::Table)
             },
@@ -68,6 +68,9 @@ impl Header {
             },
             Type::SystemBootInformation => unsafe {
                 &*(self as *const Self as *const system::boot_information::Table)
+            },
+            Type::OemSpecific(_) => unsafe {
+                &*(self as *const Self as *const oem::specific::Table)
             },
             typ => panic!("Unknown type {:#x?}", typ),
         }
@@ -107,6 +110,7 @@ pub enum Type {
     /// * [SMBIOS Specification](https://www.dmtf.org/sites/default/files/standards/documents/DSP0134_3.10.0.pdf) 7.49 End-of-Table (Type 127)
     Inactive,
     EndOfTable,
+    OemSpecific(u8),
 }
 
 impl From<u8> for Type {
@@ -124,6 +128,7 @@ impl From<u8> for Type {
             32 => Self::SystemBootInformation,
             126 => Self::Inactive,
             127 => Self::EndOfTable,
+            128..=255 => Self::OemSpecific(typ),
             typ => panic!("Unknown typ {}", typ),
         }
     }

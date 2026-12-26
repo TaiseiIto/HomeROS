@@ -1,6 +1,6 @@
 pub mod baseboard_information;
 pub mod memory;
-pub mod oem_strings;
+pub mod oem;
 pub mod physical_memory_array;
 pub mod platform_firmware_information;
 pub mod processor_information;
