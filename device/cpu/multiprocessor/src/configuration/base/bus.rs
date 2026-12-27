@@ -9,13 +9,13 @@ use {
 #[repr(C, packed)]
 struct Entry {
     entry_type: Type,
-    bus_id: u8,
-    bus_type_string: [u8; 6],
+    id: u8,
+    type_string: [u8; 6],
 }
 
 impl Entry {
-    fn get_bus_type_string(&self) -> &str {
-        str::from_utf8(&self.bus_type_string[..]).unwrap()
+    fn get_type_string(&self) -> &str {
+        str::from_utf8(&self.type_string[..]).unwrap()
     }
 }
 
@@ -24,8 +24,8 @@ impl Debug for Entry {
         formatter
             .debug_struct("Entry")
             .field("entry_type", &self.entry_type())
-            .field("bus_id", &self.bus_id())
-            .field("bus_type_string", &self.get_bus_type_string())
+            .field("id", &self.id())
+            .field("type_string", &self.get_type_string())
             .finish()
     }
 }
