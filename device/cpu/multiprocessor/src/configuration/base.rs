@@ -13,3 +13,24 @@ enum Type {
     IoInterruptAssignment = 3,
     LocalInterruptAssignment = 4,
 }
+
+#[derive(Debug)]
+enum InterruptType {
+    Int,
+    Nmi,
+    Smi,
+    ExtInt,
+    Unknown(u8),
+}
+
+impl From<u8> for InterruptType {
+    fn from(interrupt_type: u8) -> Self {
+        match interrupt_type {
+            0 => Self::Int,
+            1 => Self::Nmi,
+            2 => Self::Smi,
+            3 => Self::ExtInt,
+            _ => Self::Unknown(interrupt_type),
+        }
+    }
+}

@@ -1,5 +1,5 @@
 use {
-    super::Type,
+    super::{InterruptType, Type},
     core::fmt::{Debug, Formatter, Result},
 };
 
@@ -21,6 +21,10 @@ impl Entry {
     fn get_flags(&self) -> Flags {
         self.flags().into()
     }
+
+    fn get_interrupt_type(&self) -> InterruptType {
+        self.interrupt_type().into()
+    }
 }
 
 impl Debug for Entry {
@@ -28,7 +32,7 @@ impl Debug for Entry {
         formatter
             .debug_struct("Entry")
             .field("entry", &self.entry())
-            .field("interrupt_type", &self.interrupt_type())
+            .field("interrupt_type", &self.get_interrupt_type())
             .field("flags", &self.get_flags())
             .field("source_bus_id", &self.source_bus_id())
             .field("source_bus_irq", &self.source_bus_irq())
