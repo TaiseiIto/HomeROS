@@ -3,6 +3,9 @@ name = "multiprocessor"
 version = "0.1.0"
 edition = "2024"
 
+[target.'cfg(target_arch = "x86_64")'.dependencies.interrupt]
+path = "../interrupt"
+
 [target.'cfg(target_arch = "x86_64")'.dependencies.io]
 path = "../../../tool/macro/io"
 

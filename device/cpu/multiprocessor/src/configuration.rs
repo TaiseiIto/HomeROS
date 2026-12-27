@@ -1,8 +1,11 @@
-use core::{
-    fmt::{Debug, Formatter, Result},
-    marker::PhantomData,
-    mem::offset_of,
-    slice::from_raw_parts,
+use {
+    core::{
+        fmt::{Debug, Formatter, Result},
+        marker::PhantomData,
+        mem::offset_of,
+        slice::from_raw_parts,
+    },
+    interrupt::apic,
 };
 
 /// # References
@@ -51,6 +54,10 @@ impl Header {
     fn get_signature(&self) -> &str {
         str::from_utf8(&self.signature[..]).unwrap()
     }
+
+    fn local_apic(&self) -> &apic::local::Registers {
+        unsafe { &*(self.address_of_local_apic() as usize as *const apic::local::Registers) }
+    }
 }
 
 impl Debug for Header {
@@ -66,7 +73,7 @@ impl Debug for Header {
             .field("oem_table_pointer", &self.oem_table_pointer())
             .field("oem_table_size", &self.oem_table_size())
             .field("entry_count", &self.entry_count())
-            .field("address_of_local_apic", &self.address_of_local_apic())
+            .field("local_apic", &self.local_apic())
             .field("extended_table_length", &self.extended_table_length())
             .field("extended_table_checksum", &self.extended_table_checksum())
             .field("base_table", &self.base_table_bytes())
