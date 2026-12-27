@@ -1,0 +1,51 @@
+use {
+    super::Type,
+    core::fmt::{Debug, Formatter, Result},
+};
+
+/// # References
+/// * [MultiProcessor Specification](https://pdos.csail.mit.edu/6.828/2010/readings/ia32/MPspec.pdf) 4.3.4 I/O Interrupt Assignment Entries
+#[derive(packed::Accessor)]
+#[repr(C, packed)]
+struct Entry {
+    entry: Type,
+    interrupt_type: u8,
+    flags: FlagsRaw,
+    source_bus_id: u8,
+    source_bus_irq: u8,
+    destination_io_apic_id: u8,
+    destination_io_apic_intin: u8,
+}
+
+impl Entry {
+    fn get_flags(&self) -> Flags {
+        self.flags().into()
+    }
+}
+
+impl Debug for Entry {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        formatter
+            .debug_struct("Entry")
+            .field("entry", &self.entry())
+            .field("interrupt_type", &self.interrupt_type())
+            .field("flags", &self.get_flags())
+            .field("source_bus_id", &self.source_bus_id())
+            .field("source_bus_irq", &self.source_bus_irq())
+            .field("destination_io_apic_id", &self.destination_io_apic_id())
+            .field(
+                "destination_io_apic_intin",
+                &self.destination_io_apic_intin(),
+            )
+            .finish()
+    }
+}
+
+/// # References
+/// * [MultiProcessor Specification](https://pdos.csail.mit.edu/6.828/2010/readings/ia32/MPspec.pdf) 4.3.4 I/O Interrupt Assignment Entries, Talbe 4-10. I/O Interrupt Entry Fields
+#[io::register]
+struct Flags {
+    po: [bool; 2],
+    el: [bool; 2],
+    __: [bool; 4],
+}

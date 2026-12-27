@@ -8,7 +8,7 @@ use {
 #[derive(packed::Accessor)]
 #[repr(C, packed)]
 struct Entry {
-    entry_type: Type,
+    entry: Type,
     id: u8,
     type_string: [u8; 6],
 }
@@ -23,7 +23,7 @@ impl Debug for Entry {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
         formatter
             .debug_struct("Entry")
-            .field("entry_type", &self.entry_type())
+            .field("entry", &self.entry())
             .field("id", &self.id())
             .field("type_string", &self.get_type_string())
             .finish()

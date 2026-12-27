@@ -8,7 +8,7 @@ use {
 #[derive(packed::Accessor)]
 #[repr(C, packed)]
 struct Entry {
-    entry_type: Type,
+    entry: Type,
     local_apic_id: u8,
     local_apic_version: u8,
     cpu_flags: CpuFlagsRaw,
@@ -35,7 +35,7 @@ impl Debug for Entry {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
         formatter
             .debug_struct("Entry")
-            .field("entry_type", &self.entry_type())
+            .field("entry", &self.entry())
             .field("local_apic_id", &self.local_apic_id())
             .field("local_apic_version", &self.local_apic_version())
             .field("cpu_flags", &self.get_cpu_flags())
