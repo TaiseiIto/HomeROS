@@ -6,8 +6,8 @@ edition = "2024"
 [dependencies.acpi]
 path = "acpi"
 
-[dependencies.cpu]
-path = "../../../device/cpu"
+[dependencies.multiprocessor]
+path = "../../../device/cpu/multiprocessor"
 
 [dependencies.io]
 path = "../../../tool/macro/io"

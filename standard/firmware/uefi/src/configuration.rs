@@ -58,7 +58,7 @@ impl Pointer {
             },
             memory::typ::Table::GUID => unsafe { &*(self.table as *const memory::typ::Table) },
             Self::MPS_TABLE => unsafe {
-                &*(self.table as *const cpu::multiprocessor::floating_pointer::Structure)
+                &*(self.table as *const multiprocessor::floating_pointer::Structure)
             },
             Self::SMBIOS32 => unsafe { &*(self.table as *const smbios::EntryPoint32) },
             Self::SMBIOS64 => unsafe { &*(self.table as *const smbios::EntryPoint64) },
@@ -76,6 +76,6 @@ impl Debug for Pointer {
 pub trait Table: Debug {}
 
 impl Table for acpi::rsd::Pointer {}
-impl Table for cpu::multiprocessor::floating_pointer::Structure {}
+impl Table for multiprocessor::floating_pointer::Structure {}
 impl Table for smbios::EntryPoint32 {}
 impl Table for smbios::EntryPoint64 {}

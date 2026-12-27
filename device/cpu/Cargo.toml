@@ -2,9 +2,3 @@
 name = "cpu"
 version = "0.1.0"
 edition = "2024"
-
-[target.'cfg(target_arch = "x86_64")'.dependencies.io]
-path = "../../tool/macro/io"
-
-[target.'cfg(target_arch = "x86_64")'.dependencies.packed]
-path = "../../tool/macro/packed"

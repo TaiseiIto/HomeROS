@@ -1,7 +1,5 @@
 #![no_std]
 
-pub mod multiprocessor;
-
 use core::arch::asm;
 
 /// # References
