@@ -1,4 +1,4 @@
-// mod bus;
+mod bus;
 // mod io_apic;
 // mod io_interrupt_assignment;
 // mod local_interrupt_assignment;
