@@ -105,6 +105,7 @@ dependencies = [
 name = "multiprocessor"
 version = "0.1.0"
 dependencies = [
+ "interrupt",
  "io",
  "packed",
 ]
