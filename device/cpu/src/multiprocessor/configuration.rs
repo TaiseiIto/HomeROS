@@ -1,4 +1,9 @@
-use core::fmt::{Debug, Formatter, Result};
+use core::{
+    fmt::{Debug, Formatter, Result},
+    marker::PhantomData,
+    mem::offset_of,
+    slice::from_raw_parts,
+};
 
 /// # References
 /// * [MultiProcessor Specification](https://pdos.csail.mit.edu/6.828/2010/readings/ia32/MPspec.pdf) 4.2 MP Configuration Table Header
@@ -17,9 +22,24 @@ pub struct Header {
     address_of_local_apic: u32,
     extended_table_length: u16,
     extended_table_checksum: u8,
+    reserved: u8,
+    base_table: PhantomData<u8>,
 }
 
 impl Header {
+    fn base_table_bytes(&self) -> &[u8] {
+        unsafe {
+            from_raw_parts(
+                &self.base_table as *const PhantomData<u8> as *const u8,
+                self.base_table_size(),
+            )
+        }
+    }
+
+    fn base_table_size(&self) -> usize {
+        self.base_table_length() as usize - offset_of!(Self, base_table)
+    }
+
     fn get_oem_id(&self) -> &str {
         str::from_utf8(&self.oem_id[..]).unwrap()
     }
@@ -49,6 +69,7 @@ impl Debug for Header {
             .field("address_of_local_apic", &self.address_of_local_apic())
             .field("extended_table_length", &self.extended_table_length())
             .field("extended_table_checksum", &self.extended_table_checksum())
+            .field("base_table", &self.base_table_bytes())
             .finish()
     }
 }
