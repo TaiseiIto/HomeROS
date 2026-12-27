@@ -21,6 +21,9 @@ pub struct Pointer {
 }
 
 impl Pointer {
+    /// * [](https://github.com/mazzoo/efiguid/blob/4cba1a4a2ba3c7ed184bda308ffd1792cc2e9134/efi_guid_list.h#L577)
+    const MPS_TABLE: Guid = guid!("eb9d2d2f-2d88-11d3-9a16-0090273fc14d");
+
     /// # References
     /// * [SMBIOS Specification](https://www.dmtf.org/sites/default/files/standards/documents/DSP0134_3.10.0.pdf) 5.2.1 SMBIOS 2.1 (32-bit) Entry Point
     const SMBIOS32: Guid = guid!("eb9d2d31-2d88-11d3-9a16-0090273fc14d");
@@ -54,6 +57,9 @@ impl Pointer {
                 &*(self.table as *const memory::status_code::Record)
             },
             memory::typ::Table::GUID => unsafe { &*(self.table as *const memory::typ::Table) },
+            Self::MPS_TABLE => unsafe {
+                &*(self.table as *const cpu::multiprocessor::floating_pointer::Structure)
+            },
             Self::SMBIOS32 => unsafe { &*(self.table as *const smbios::EntryPoint32) },
             Self::SMBIOS64 => unsafe { &*(self.table as *const smbios::EntryPoint64) },
             guid => panic!("Unknown GUID {:#x?}", guid),
@@ -70,5 +76,6 @@ impl Debug for Pointer {
 pub trait Table: Debug {}
 
 impl Table for acpi::rsd::Pointer {}
+impl Table for cpu::multiprocessor::floating_pointer::Structure {}
 impl Table for smbios::EntryPoint32 {}
 impl Table for smbios::EntryPoint64 {}

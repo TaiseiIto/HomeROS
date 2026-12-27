@@ -39,6 +39,9 @@ dependencies = [
 [[package]]
 name = "cpu"
 version = "0.1.0"
+dependencies = [
+ "packed",
+]
 
 [[package]]
 name = "endian"
@@ -222,6 +225,7 @@ name = "uefi"
 version = "0.1.0"
 dependencies = [
  "acpi",
+ "cpu",
  "io",
  "packed",
  "smbios",
