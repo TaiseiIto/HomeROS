@@ -6,9 +6,20 @@ use core::fmt::{Debug, Formatter, Result};
 #[repr(C, packed)]
 pub struct Structure {
     signature: [u8; 4],
+    physical_address_pointer: u32,
+    length: u8,
+    spec_rev: u8,
+    checksum: u8,
+    mp_feature_information_byte1: u8,
+    mp_feature_information_byte2: MpFeatureInformationByte2Raw,
+    mp_feature_information_bytes: [u8; 3],
 }
 
 impl Structure {
+    fn get_mp_feature_information_byte2(&self) -> MpFeatureInformationByte2 {
+        self.mp_feature_information_byte2().into()
+    }
+
     fn get_signature(&self) -> &str {
         str::from_utf8(&self.signature[..]).unwrap()
     }
@@ -19,6 +30,28 @@ impl Debug for Structure {
         formatter
             .debug_struct("Structure")
             .field("signature", &self.get_signature())
+            .field("physical_address_pointer", &self.physical_address_pointer())
+            .field("length", &self.length())
+            .field("spec_rev", &self.spec_rev())
+            .field("checksum", &self.checksum())
+            .field(
+                "mp_feature_information_byte1",
+                &self.mp_feature_information_byte1(),
+            )
+            .field(
+                "mp_feature_information_byte2",
+                &self.get_mp_feature_information_byte2(),
+            )
+            .field(
+                "mp_feature_information_bytes",
+                &self.mp_feature_information_bytes(),
+            )
             .finish()
     }
+}
+
+#[io::register]
+struct MpFeatureInformationByte2 {
+    __: [bool; 7],
+    imcrp: bool,
 }
