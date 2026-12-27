@@ -1,0 +1,54 @@
+use core::fmt::{Debug, Formatter, Result};
+
+/// # References
+/// * [MultiProcessor Specification](https://pdos.csail.mit.edu/6.828/2010/readings/ia32/MPspec.pdf) 4.2 MP Configuration Table Header
+#[derive(packed::Accessor)]
+#[repr(C, packed)]
+pub struct Header {
+    signature: [u8; 4],
+    base_table_length: u16,
+    spec_rev: u8,
+    checksum: u8,
+    oem_id: [u8; 8],
+    product_id: [u8; 12],
+    oem_table_pointer: u32,
+    oem_table_size: u16,
+    entry_count: u16,
+    address_of_local_apic: u32,
+    extended_table_length: u16,
+    extended_table_checksum: u8,
+}
+
+impl Header {
+    fn get_oem_id(&self) -> &str {
+        str::from_utf8(&self.oem_id[..]).unwrap()
+    }
+
+    fn get_product_id(&self) -> &str {
+        str::from_utf8(&self.product_id[..]).unwrap()
+    }
+
+    fn get_signature(&self) -> &str {
+        str::from_utf8(&self.signature[..]).unwrap()
+    }
+}
+
+impl Debug for Header {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        formatter
+            .debug_struct("Header")
+            .field("signature", &self.get_signature())
+            .field("base_table_length", &self.base_table_length())
+            .field("spec_rev", &self.spec_rev())
+            .field("checksum", &self.checksum())
+            .field("oem_id", &self.get_oem_id())
+            .field("product_id", &self.get_product_id())
+            .field("oem_table_pointer", &self.oem_table_pointer())
+            .field("oem_table_size", &self.oem_table_size())
+            .field("entry_count", &self.entry_count())
+            .field("address_of_local_apic", &self.address_of_local_apic())
+            .field("extended_table_length", &self.extended_table_length())
+            .field("extended_table_checksum", &self.extended_table_checksum())
+            .finish()
+    }
+}

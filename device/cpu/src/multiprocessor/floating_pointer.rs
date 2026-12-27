@@ -1,4 +1,7 @@
-use core::fmt::{Debug, Formatter, Result};
+use {
+    super::configuration::Header,
+    core::fmt::{Debug, Formatter, Result},
+};
 
 /// # References
 /// * [MultiProcessor Specification](https://pdos.csail.mit.edu/6.828/2010/readings/ia32/MPspec.pdf) 4.1 MP Floating Point Structure
@@ -16,6 +19,10 @@ pub struct Structure {
 }
 
 impl Structure {
+    fn configuration_table(&self) -> &Header {
+        unsafe { &*(self.physical_address_pointer() as usize as *const Header) }
+    }
+
     fn get_mp_feature_information_byte2(&self) -> MpFeatureInformationByte2 {
         self.mp_feature_information_byte2().into()
     }
@@ -30,7 +37,7 @@ impl Debug for Structure {
         formatter
             .debug_struct("Structure")
             .field("signature", &self.get_signature())
-            .field("physical_address_pointer", &self.physical_address_pointer())
+            .field("configuration_table", &self.configuration_table())
             .field("length", &self.length())
             .field("spec_rev", &self.spec_rev())
             .field("checksum", &self.checksum())
