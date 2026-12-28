@@ -1,5 +1,5 @@
 use {
-    super::Type,
+    super::{Table, Type},
     core::fmt::{Debug, Formatter, Result},
     interrupt::apic,
 };
@@ -35,6 +35,10 @@ impl Debug for Entry {
             .field("memory_mapped_address", &self.memory_mapped_address())
             .finish()
     }
+}
+
+impl Table for Entry {
+    const TYPE: Type = Type::IoApic;
 }
 
 #[io::register]

@@ -1,5 +1,5 @@
 use {
-    super::Type,
+    super::{Table, Type},
     core::fmt::{Debug, Formatter, Result},
 };
 
@@ -28,4 +28,8 @@ impl Debug for Entry {
             .field("type_string", &self.get_type_string())
             .finish()
     }
+}
+
+impl Table for Entry {
+    const TYPE: Type = Type::Bus;
 }

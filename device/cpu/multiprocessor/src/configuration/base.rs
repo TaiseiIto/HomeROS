@@ -34,3 +34,7 @@ impl From<u8> for InterruptType {
         }
     }
 }
+
+trait Table {
+    const TYPE: Type;
+}

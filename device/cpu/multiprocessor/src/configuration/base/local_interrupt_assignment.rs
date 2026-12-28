@@ -1,5 +1,5 @@
 use {
-    super::{InterruptType, Type},
+    super::{InterruptType, Table, Type},
     core::fmt::{Debug, Formatter, Result},
 };
 
@@ -46,6 +46,10 @@ impl Debug for Entry {
             )
             .finish()
     }
+}
+
+impl Table for Entry {
+    const TYPE: Type = Type::LocalInterruptAssignment;
 }
 
 /// # References

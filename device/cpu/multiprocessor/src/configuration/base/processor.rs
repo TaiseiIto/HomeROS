@@ -1,5 +1,5 @@
 use {
-    super::Type,
+    super::{Table, Type},
     core::fmt::{Debug, Formatter, Result},
 };
 
@@ -43,6 +43,10 @@ impl Debug for Entry {
             .field("feature_flags", &self.get_feature_flags())
             .finish()
     }
+}
+
+impl Table for Entry {
+    const TYPE: Type = Type::Processor;
 }
 
 /// # References
