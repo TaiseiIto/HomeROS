@@ -1,6 +1,7 @@
 mod base;
 
 use {
+    alloc::vec::Vec,
     core::{
         fmt::{Debug, Formatter, Result},
         marker::PhantomData,
@@ -35,17 +36,19 @@ pub struct Header {
 }
 
 impl Header {
-    fn base_table_bytes(&self) -> &[u8] {
-        unsafe {
+    fn base_table_size(&self) -> usize {
+        self.base_table_length() as usize - offset_of!(Self, base_table)
+    }
+
+    fn get_base_table<'a>(&'a self) -> Vec<base::EntryRef<'a>> {
+        let mut base_table: base::Table = unsafe {
             from_raw_parts(
                 &self.base_table as *const PhantomData<u8> as *const u8,
                 self.base_table_size(),
             )
         }
-    }
-
-    fn base_table_size(&self) -> usize {
-        self.base_table_length() as usize - offset_of!(Self, base_table)
+        .into();
+        base_table.collect()
     }
 
     fn get_oem_id(&self) -> &str {
@@ -81,7 +84,7 @@ impl Debug for Header {
             .field("local_apic", &self.local_apic())
             .field("extended_table_length", &self.extended_table_length())
             .field("extended_table_checksum", &self.extended_table_checksum())
-            .field("base_table", &self.base_table_bytes())
+            .field("base_table", &self.get_base_table())
             .finish()
     }
 }
