@@ -4,7 +4,9 @@ mod io_interrupt_assignment;
 mod local_interrupt_assignment;
 mod processor;
 
-#[derive(Debug)]
+use core::mem::size_of;
+
+#[derive(Debug, Eq, PartialEq)]
 #[repr(u8)]
 enum Type {
     Processor = 0,
@@ -35,8 +37,14 @@ impl From<u8> for InterruptType {
     }
 }
 
-trait Table {
+trait Table: Sized {
     const TYPE: Type;
 
     fn get_type(&self) -> Type;
+
+    fn read(bytes: &[u8]) -> Option<(&Self, &[u8])> {
+        let (table, remaining_bytes): (&[u8], &[u8]) = bytes.split_at_checked(size_of::<Self>())?;
+        let table: &Self = unsafe { &*(table.as_ptr() as *const Self) };
+        (table.get_type() == Self::TYPE).then_some((table, remaining_bytes))
+    }
 }

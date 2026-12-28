@@ -62,5 +62,5 @@ impl Table for Entry {
 struct Flags {
     po: [bool; 2],
     el: [bool; 2],
-    __: [bool; 4],
+    __: [bool; 12],
 }
