@@ -37,4 +37,6 @@ impl From<u8> for InterruptType {
 
 trait Table {
     const TYPE: Type;
+
+    fn get_type(&self) -> Type;
 }

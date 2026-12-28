@@ -50,6 +50,10 @@ impl Debug for Entry {
 
 impl Table for Entry {
     const TYPE: Type = Type::LocalInterruptAssignment;
+
+    fn get_type(&self) -> Type {
+        self.entry()
+    }
 }
 
 /// # References
