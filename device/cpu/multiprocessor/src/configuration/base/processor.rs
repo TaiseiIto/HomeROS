@@ -7,7 +7,7 @@ use {
 /// * [MultiProcessor Specification](https://pdos.csail.mit.edu/6.828/2010/readings/ia32/MPspec.pdf) 4.3.1 Processor Entries
 #[derive(packed::Accessor)]
 #[repr(C, packed)]
-struct Entry {
+pub struct Entry {
     entry: Type,
     local_apic_id: u8,
     local_apic_version: u8,

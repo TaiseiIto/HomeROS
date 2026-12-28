@@ -7,7 +7,7 @@ use {
 /// * [MultiProcessor Specification](https://pdos.csail.mit.edu/6.828/2010/readings/ia32/MPspec.pdf) 4.3.2 Bus Entryes
 #[derive(packed::Accessor)]
 #[repr(C, packed)]
-struct Entry {
+pub struct Entry {
     entry: Type,
     id: u8,
     type_string: [u8; 6],

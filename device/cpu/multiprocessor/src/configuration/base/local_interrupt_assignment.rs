@@ -7,7 +7,7 @@ use {
 /// * [MultiProcessor Specification](https://pdos.csail.mit.edu/6.828/2010/readings/ia32/MPspec.pdf) 4.3.5 Local Interrupt Assignment Entries
 #[derive(packed::Accessor)]
 #[repr(C, packed)]
-struct Entry {
+pub struct Entry {
     entry: Type,
     interrupt_type: u8,
     flags: FlagsRaw,
