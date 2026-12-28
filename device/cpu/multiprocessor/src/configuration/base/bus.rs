@@ -1,5 +1,5 @@
 use {
-    super::{Table, Type},
+    super::Type,
     core::fmt::{Debug, Formatter, Result},
 };
 
@@ -30,7 +30,7 @@ impl Debug for Entry {
     }
 }
 
-impl Table for Entry {
+impl super::Entry for Entry {
     const TYPE: Type = Type::Bus;
 
     fn get_type(&self) -> Type {

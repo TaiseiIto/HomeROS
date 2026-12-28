@@ -4,7 +4,7 @@ mod io_interrupt_assignment;
 mod local_interrupt_assignment;
 mod processor;
 
-use core::mem::size_of;
+use core::{fmt::Debug, mem::size_of};
 
 #[derive(Debug, Eq, PartialEq)]
 #[repr(u8)]
@@ -37,7 +37,7 @@ impl From<u8> for InterruptType {
     }
 }
 
-trait Table: Sized {
+trait Entry: Debug + Sized {
     const TYPE: Type;
 
     fn get_type(&self) -> Type;
