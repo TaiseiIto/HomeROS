@@ -28,12 +28,35 @@ impl<'a> Iterator for Table<'a> {
 
     fn next(&mut self) -> Option<Self::Item> {
         let Self(bytes) = self;
-        if let Some((entry, remaining_bytes)) = processor::Entry::read(bytes) {
-            *bytes = remaining_bytes;
-            Some(EntryRef::Processor(entry))
-        } else {
-            None
-        }
+        processor::Entry::read(bytes)
+            .map(|(entry, remaining_bytes)| {
+                *bytes = remaining_bytes;
+                EntryRef::Processor(entry)
+            })
+            .or_else(|| {
+                bus::Entry::read(bytes).map(|(entry, remaining_bytes)| {
+                    *bytes = remaining_bytes;
+                    EntryRef::Bus(entry)
+                })
+            })
+            .or_else(|| {
+                io_apic::Entry::read(bytes).map(|(entry, remaining_bytes)| {
+                    *bytes = remaining_bytes;
+                    EntryRef::IoApic(entry)
+                })
+            })
+            .or_else(|| {
+                io_interrupt_assignment::Entry::read(bytes).map(|(entry, remaining_bytes)| {
+                    *bytes = remaining_bytes;
+                    EntryRef::IoInterruptAssignment(entry)
+                })
+            })
+            .or_else(|| {
+                local_interrupt_assignment::Entry::read(bytes).map(|(entry, remaining_bytes)| {
+                    *bytes = remaining_bytes;
+                    EntryRef::LocalInterruptAssignment(entry)
+                })
+            })
     }
 }
 
