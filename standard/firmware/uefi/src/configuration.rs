@@ -6,6 +6,7 @@ use {
     crate::{
         Guid, Void, guid,
         pi::{dxe, hob},
+        security,
     },
     core::fmt::{self, Debug, Formatter},
 };
@@ -61,6 +62,9 @@ impl Pointer {
                 &*(self.table as *const memory::status_code::Record)
             },
             memory::typ::Table::GUID => unsafe { &*(self.table as *const memory::typ::Table) },
+            security::ImageExecutionInfo::GUID => unsafe {
+                &*(self.table as *const security::ImageExecutionInfo)
+            },
             Self::MPS_TABLE => unsafe {
                 &*(self.table as *const multiprocessor::floating_pointer::Structure)
             },
