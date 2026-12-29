@@ -25,12 +25,6 @@ impl Table {
             })
             .collect()
     }
-
-    fn initialize(&self) {
-        for table in self.entries() {
-            table.initialize();
-        }
-    }
 }
 
 impl Debug for Table {
@@ -44,5 +38,9 @@ impl Debug for Table {
 }
 
 impl super::Table for Table {
-    fn initialize(&self) {}
+    fn initialize(&self) {
+        for table in self.entries() {
+            table.initialize();
+        }
+    }
 }
