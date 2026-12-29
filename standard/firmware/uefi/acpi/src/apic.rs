@@ -8,7 +8,7 @@ use {
     core::{
         fmt::{Debug, Formatter, Result},
         marker::PhantomData,
-        mem::{offset_of, size_of, take},
+        mem::{offset_of, size_of},
     },
 };
 
