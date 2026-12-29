@@ -225,23 +225,13 @@ impl Component {
             Self::Tuple { name, elements } => {
                 let elements: Vec<(
                     TokenStream, // let
-                    Vec<(
-                        Ident,       // symbol
-                        TokenStream, // grow_tree
-                        bool,        // is_name_string
-                        bool,        // is_field_list
-                    )>,
+                    Vec<TupleElement>,
                 )> = elements
                     .iter()
                     .enumerate()
                     .map(|(element_index, element)| {
                         if let Self::Array { unit, size } = element {
-                            let elements: Vec<(
-                                Ident,       // symbol
-                                TokenStream, // grow_tree
-                                bool,        // is_name_string
-                                bool,        // is_field_list
-                            )> = (0..*size)
+                            let elements: Vec<TupleElement> = (0..*size)
                                 .map(|array_index| {
                                     let symbol: Ident = Ident::new(
                                         &format!("symbol{}_{}", element_index, array_index),
@@ -249,16 +239,18 @@ impl Component {
                                     );
                                     let grow_tree: TokenStream =
                                         unit.grow_tree(&symbol, has_arguments, has_original_path);
-                                    (
+                                    TupleElement {
                                         symbol,
-                                        grow_tree,
-                                        matches!(&**unit, Self::NameString),
-                                        matches!(&**unit, Self::FieldList),
-                                    )
+                                        code: grow_tree,
+                                        is_name_string: matches!(&**unit, Self::NameString),
+                                        is_field_list: matches!(&**unit, Self::FieldList),
+                                    }
                                 })
                                 .collect();
-                            let symbols: Vec<&Ident> =
-                                elements.iter().map(|(symbol, ..)| symbol).collect();
+                            let symbols: Vec<&Ident> = elements
+                                .iter()
+                                .map(|tuple_element| &tuple_element.symbol)
+                                .collect();
                             (quote! { [#(#symbols),*] }, elements)
                         } else {
                             let symbol: Ident =
@@ -267,27 +259,18 @@ impl Component {
                                 element.grow_tree(&symbol, has_arguments, has_original_path);
                             (
                                 quote! { #symbol },
-                                vec![(
+                                vec![TupleElement {
                                     symbol,
-                                    grow_tree,
-                                    matches!(element, Self::NameString),
-                                    matches!(element, Self::FieldList),
-                                )],
+                                    code: grow_tree,
+                                    is_name_string: matches!(element, Self::NameString),
+                                    is_field_list: matches!(element, Self::FieldList),
+                                }],
                             )
                         }
                     })
                     .collect();
-                let (lets, elements): (
-                    Vec<TokenStream>,
-                    Vec<
-                        Vec<(
-                            Ident,       // symbol
-                            TokenStream, // grow_tree
-                            bool,        // is_name_string
-                            bool,        // is_field_list
-                        )>,
-                    >,
-                ) = elements.into_iter().unzip();
+                let (lets, elements): (Vec<TokenStream>, Vec<Vec<TupleElement>>) =
+                    elements.into_iter().unzip();
                 let (elements, is_field_list): (
                     Vec<(
                         Ident,       // symbol
@@ -300,9 +283,16 @@ impl Component {
                 ) = elements
                     .into_iter()
                     .flatten()
-                    .map(|(symbol, grow_tree, is_name_string, is_field_list)| {
-                        ((symbol, grow_tree, is_name_string), is_field_list)
-                    })
+                    .map(
+                        |TupleElement {
+                             symbol,
+                             code,
+                             is_name_string,
+                             is_field_list,
+                         }| {
+                            ((symbol, code, is_name_string), is_field_list)
+                        },
+                    )
                     .unzip();
                 let has_field_list: bool = is_field_list.contains(&true);
                 let name_string: Option<(
@@ -436,39 +426,31 @@ impl Component {
             Self::Tuple { name, elements } => {
                 let elements: Vec<(
                     TokenStream, // let
-                    Vec<(
-                        Ident,       // symbol
-                        TokenStream, // parse_detail
-                        bool,        // is_name_string
-                        bool,        // is_field_list
-                    )>,
+                    Vec<TupleElement>,
                 )> = elements
                     .iter()
                     .enumerate()
                     .map(|(element_index, element)| {
                         if let Self::Array { unit, size } = element {
-                            let elements: Vec<(
-                                Ident,       // symbol
-                                TokenStream, // parse_detail
-                                bool,        // is_name_string
-                                bool,        // is_field_list
-                            )> = (0..*size)
+                            let elements: Vec<TupleElement> = (0..*size)
                                 .map(|array_index| {
                                     let symbol: Ident = Ident::new(
                                         &format!("symbol{}_{}", element_index, array_index),
                                         Span::call_site(),
                                     );
                                     let parse_detail: TokenStream = unit.parse_detail(&symbol);
-                                    (
+                                    TupleElement {
                                         symbol,
-                                        parse_detail,
-                                        matches!(&**unit, Self::NameString),
-                                        matches!(&**unit, Self::FieldList),
-                                    )
+                                        code: parse_detail,
+                                        is_name_string: matches!(&**unit, Self::NameString),
+                                        is_field_list: matches!(&**unit, Self::FieldList),
+                                    }
                                 })
                                 .collect();
-                            let symbols: Vec<&Ident> =
-                                elements.iter().map(|(symbol, ..)| symbol).collect();
+                            let symbols: Vec<&Ident> = elements
+                                .iter()
+                                .map(|tuple_element| &tuple_element.symbol)
+                                .collect();
                             (quote! { [#(#symbols),*] }, elements)
                         } else {
                             let symbol: Ident =
@@ -476,27 +458,18 @@ impl Component {
                             let parse_detail: TokenStream = element.parse_detail(&symbol);
                             (
                                 quote! { #symbol },
-                                vec![(
+                                vec![TupleElement {
                                     symbol,
-                                    parse_detail,
-                                    matches!(element, Self::NameString),
-                                    matches!(element, Self::FieldList),
-                                )],
+                                    code: parse_detail,
+                                    is_name_string: matches!(element, Self::NameString),
+                                    is_field_list: matches!(element, Self::FieldList),
+                                }],
                             )
                         }
                     })
                     .collect();
-                let (lets, elements): (
-                    Vec<TokenStream>,
-                    Vec<
-                        Vec<(
-                            Ident,       // symbol
-                            TokenStream, // parse_detail
-                            bool,        // is_name_string
-                            bool,        // is_field_list
-                        )>,
-                    >,
-                ) = elements.into_iter().unzip();
+                let (lets, elements): (Vec<TokenStream>, Vec<Vec<TupleElement>>) =
+                    elements.into_iter().unzip();
                 let (elements, is_field_list): (
                     Vec<(
                         Ident,       // symbol
@@ -509,9 +482,16 @@ impl Component {
                 ) = elements
                     .into_iter()
                     .flatten()
-                    .map(|(symbol, parse_detail, is_name_string, is_field_list)| {
-                        ((symbol, parse_detail, is_name_string), is_field_list)
-                    })
+                    .map(
+                        |TupleElement {
+                             symbol,
+                             code,
+                             is_name_string,
+                             is_field_list,
+                         }| {
+                            ((symbol, code, is_name_string), is_field_list)
+                        },
+                    )
                     .unzip();
                 let has_field_list: bool = is_field_list.contains(&true);
                 let name_string: Option<(
@@ -1138,4 +1118,11 @@ impl From<Variant> for Component {
             panic!("Unknwon variant");
         }
     }
+}
+
+struct TupleElement {
+    symbol: Ident,
+    code: TokenStream,
+    is_name_string: bool,
+    is_field_list: bool,
 }
