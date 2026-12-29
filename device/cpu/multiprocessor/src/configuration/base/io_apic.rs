@@ -17,6 +17,10 @@ pub struct Entry {
 }
 
 impl Entry {
+    pub fn initialize(&self) {
+        interrupt::apic::io::initialize(self.memory_mapped_address() as usize);
+    }
+
     fn get_flags(&self) -> Flags {
         self.flags().into()
     }

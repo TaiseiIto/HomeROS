@@ -37,6 +37,10 @@ impl Pointer {
             acpi::rsd::Pointer::VERSION1 | acpi::rsd::Pointer::VERSION2 => {
                 unsafe { &mut *(self.table as *mut acpi::rsd::Pointer) }.initialize()
             }
+            Self::MPS_TABLE => {
+                unsafe { &*(self.table as *const multiprocessor::floating_pointer::Structure) }
+                    .initialize()
+            }
             _ => {}
         }
     }

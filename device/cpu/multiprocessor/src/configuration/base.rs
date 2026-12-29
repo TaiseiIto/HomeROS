@@ -18,6 +18,14 @@ pub enum EntryRef<'a> {
     LocalInterruptAssignment(&'a local_interrupt_assignment::Entry),
 }
 
+impl EntryRef<'_> {
+    pub fn initialize(&self) {
+        if let Self::IoApic(entry) = self {
+            entry.initialize();
+        }
+    }
+}
+
 pub struct Table<'a>(&'a [u8]);
 
 impl<'a> From<&'a [u8]> for Table<'a> {

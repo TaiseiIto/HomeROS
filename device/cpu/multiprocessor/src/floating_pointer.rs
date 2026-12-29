@@ -19,6 +19,10 @@ pub struct Structure {
 }
 
 impl Structure {
+    pub fn initialize(&self) {
+        self.configuration_table().initialize()
+    }
+
     fn configuration_table(&self) -> &Header {
         unsafe { &*(self.physical_address_pointer() as usize as *const Header) }
     }

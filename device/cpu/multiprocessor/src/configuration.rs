@@ -34,6 +34,12 @@ pub struct Header {
 }
 
 impl Header {
+    pub fn initialize(&self) {
+        for entry in self.get_base_table() {
+            entry.initialize();
+        }
+    }
+
     fn get_base_table<'a>(&'a self) -> Vec<base::EntryRef<'a>> {
         let base_table: base::Table = unsafe {
             from_raw_parts(
