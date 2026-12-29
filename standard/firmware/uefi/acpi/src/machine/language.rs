@@ -453,8 +453,9 @@ struct DefAdd(AddOp, [Operand; 2], Target);
 
 /// # References
 /// * [DefAlias](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defalias)
-/// The first NameString is an old name.
-/// The second NameString is a new name.
+/// # Notes
+/// * The first NameString is an old name.
+/// * The second NameString is a new name.
 #[derive(Debug, Symbol)]
 #[has_original_path]
 struct DefAlias(AliasOp, [NameString; 2]);
@@ -473,9 +474,10 @@ struct DefAnd(AndOp, [Operand; 2], Target);
 
 /// # References
 /// * [DefBankField](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defbankfield)
-/// The first NameString points at an DefOpRegion that there is the bank field on.
-/// The second NameString points the bank switch register.
-/// DefBankField doesn't have its own name and fields in the FieldList are referenced directly.
+/// # Notes
+/// * The first NameString points at an DefOpRegion that there is the bank field on.
+/// * The second NameString points the bank switch register.
+/// * DefBankField doesn't have its own name and fields in the FieldList are referenced directly.
 #[derive(Debug, Symbol)]
 struct DefBankField(
     BankFieldOp,
@@ -649,9 +651,10 @@ struct DefIndex(IndexOp, BuffPkgStrObj, IndexValue, Target);
 
 /// # References
 /// * [DefIndexField](https://uefi.org/specs/ACPI/6.6/20_AML_Specification.html#defindexfield)
-/// The first NameString points at the index register.
-/// The second NemeString points at the data register.
-/// DefIndexField doesn't have its own name and fields in the FieldList are referenced directly.
+/// # Notes
+/// * The first NameString points at the index register.
+/// * The second NemeString points at the data register.
+/// * DefIndexField doesn't have its own name and fields in the FieldList are referenced directly.
 #[derive(Debug, Symbol)]
 struct DefIndexField(
     IndexFieldOp,
@@ -1636,7 +1639,6 @@ impl Display for NameSeg {
                 .chain(name_chars.iter().map(Into::into))
                 .collect::<String>()
                 .trim_end_matches('_')
-                .to_string()
         )
     }
 }
