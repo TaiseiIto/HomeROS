@@ -1195,11 +1195,7 @@ impl FieldLength {
 
     fn grow_tree(&self, _: &mut tree::Node, _: &tree::Path) {}
 
-    fn my_length(&self) -> usize {
-        let Self(_, option_bytes) = self;
-        1 + option_bytes.len()
-    }
-
+    #[allow(dead_code)]
     fn parse_detail(&mut self, _: &mut tree::Node, _: &tree::Path) {}
 
     fn parse_overview(bytes: &[u8], _: bool) -> Option<(Self, &[u8])> {
@@ -1498,6 +1494,7 @@ struct MultiNamePath(MultiNamePrefix, SegCount, Vec<NameSeg>);
 impl MultiNamePath {
     fn grow_tree(&self, _: &mut tree::Node, _: &tree::Path) {}
 
+    #[allow(dead_code)]
     fn parse_detail(&mut self, _: &mut tree::Node, _: &tree::Path) {}
 
     fn parse_overview(bytes: &[u8], _: bool) -> Option<(Self, &[u8])> {
