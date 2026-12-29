@@ -7,7 +7,7 @@ use {
     },
     core::{
         fmt::{Debug, Formatter, Result},
-        slice::{from_raw_parts, from_raw_parts_mut},
+        slice::from_raw_parts,
     },
 };
 

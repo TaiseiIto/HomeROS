@@ -57,7 +57,7 @@ impl Node {
     ) -> usize {
         match self.number_of_arguments_from_absolute_path(current.clone() / relative.clone()) {
             SearchResult::Err => {
-                if let Some(_) = current.0.pop_back() {
+                if current.0.pop_back().is_some() {
                     self.number_of_arguments_from_relative_path(current, relative)
                 } else {
                     panic!("relative = {}", relative)
@@ -237,7 +237,7 @@ impl Div for Path {
     type Output = Self;
 
     fn div(self, Self(hops): Self) -> Self::Output {
-        Self(self.0.into_iter().chain(hops.into_iter()).collect()).normalize()
+        Self(self.0.into_iter().chain(hops).collect()).normalize()
     }
 }
 
