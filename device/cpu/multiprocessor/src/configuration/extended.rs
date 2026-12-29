@@ -8,7 +8,7 @@ mod system_address_space_mapping;
 #[derive(packed::Accessor)]
 #[repr(C, packed)]
 struct Header {
-    typ: Type,
+    typ: u8,
     length: u8,
 }
 
@@ -21,9 +21,19 @@ impl Header {
 /// # TODO
 /// * Add unknown type
 #[derive(Debug, Eq, PartialEq)]
-#[repr(u8)]
 enum Type {
     SystemAddressSpaceMapping = 128,
-    BusHierarChyDescriptor = 129,
+    BusHierarchyDescriptor = 129,
     CompatibilityBusAddressSpaceModifier = 130,
+}
+
+impl From<u8> for Type {
+    fn from(typ: u8) -> Self {
+        match typ {
+            128 => Self::SystemAddressSpaceMapping,
+            129 => Self::BusHierarchyDescriptor,
+            130 => Self::CompatibilityBusAddressSpaceModifier,
+            _ => panic!("Unknown type {:#x?}", typ),
+        }
+    }
 }

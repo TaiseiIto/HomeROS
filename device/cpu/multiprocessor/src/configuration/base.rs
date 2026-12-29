@@ -113,7 +113,7 @@ impl From<u8> for Type {
             2 => Self::IoApic,
             3 => Self::IoInterruptAssignment,
             4 => Self::LocalInterruptAssignment,
-            _ => panic!(),
+            _ => panic!("Unknown type {:#x?}", typ),
         }
     }
 }
