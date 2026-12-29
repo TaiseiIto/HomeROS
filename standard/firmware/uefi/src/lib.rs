@@ -11,7 +11,17 @@ pub mod service;
 pub mod system;
 mod table;
 
-use uuid_from_str::uuid as guid;
+use {
+    alloc::{
+        string::{String, ToString},
+        vec::Vec,
+    },
+    core::{
+        fmt::{Debug, Display, Formatter, Result},
+        ptr::read,
+    },
+    uuid_from_str::uuid as guid,
+};
 
 /// # References
 /// * [EFI_GUID](https://uefi.org/specs/UEFI/2.11/07_Services_Boot_Services.html#efi-boot-services-installprotocolinterface)
@@ -42,6 +52,43 @@ impl Status {
 /// # References
 /// * [CHAR16](https://uefi.org/specs/UEFI/2.11/02_Overview.html#data-types)
 pub type Char16 = u16;
+
+#[derive(Clone)]
+#[repr(transparent)]
+pub struct String16(*const Char16);
+
+impl String16 {
+    fn chars(&self) -> Vec<Char16> {
+        self.clone().collect()
+    }
+}
+
+impl Debug for String16 {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        write!(formatter, "{:#x?}", self.to_string())
+    }
+}
+
+impl Display for String16 {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        formatter.write_str(String::from_utf16(&self.chars()[..]).unwrap().as_str())
+    }
+}
+
+impl Iterator for String16 {
+    type Item = Char16;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        let Self(pointer) = self;
+        match unsafe { read(*pointer) } {
+            0 => None,
+            char16 => {
+                *pointer = unsafe { pointer.add(1) };
+                Some(char16)
+            }
+        }
+    }
+}
 
 /// # References
 /// * [EFI_EVENT](https://uefi.org/specs/UEFI/2.11/02_Overview.html#data-types)

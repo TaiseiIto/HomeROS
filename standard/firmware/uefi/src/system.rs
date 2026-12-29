@@ -1,6 +1,6 @@
 use {
     crate::{
-        Char16, Handle, configuration,
+        Handle, String16, configuration,
         protocol::text::{input, output},
         service::{boot, runtime},
         table::Header,
@@ -16,7 +16,7 @@ use {
 #[repr(C)]
 pub struct Table {
     hdr: Header,
-    firmware_vendor: *const Char16,
+    firmware_vendor: String16,
     firmware_revision: u32,
     console_in_handle: Handle,
     con_in: *const input::Protocol,
