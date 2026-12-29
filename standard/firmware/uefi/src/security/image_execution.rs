@@ -10,6 +10,7 @@ use {
 #[repr(C)]
 pub struct Info {
     action: u32,
+    info_size: u32,
 }
 
 impl Info {
@@ -27,6 +28,7 @@ impl Debug for Info {
         formatter
             .debug_struct("Info")
             .field("action", &self.action())
+            .field("info_size", &self.info_size)
             .finish()
     }
 }
