@@ -35,7 +35,7 @@ impl Debug for Structure {
 }
 
 impl super::Structure for Structure {
-    fn initialize(&mut self) {}
+    fn initialize(&self) {}
 }
 
 #[io::register]

@@ -33,8 +33,8 @@ impl Pointer {
     pub const VERSION1: Uuid = uuid!("eb9d2d30-2d88-11d3-9a16-0090273fc14d");
     pub const VERSION2: Uuid = uuid!("8868e871-e4f1-11d3-bc22-0080c73c8881");
 
-    pub fn initialize(&mut self) {
-        self.get_rsdt_mut().initialize();
+    pub fn initialize(&self) {
+        self.get_rsdt().initialize();
     }
 
     pub fn is_correct(&self) -> bool {
@@ -69,14 +69,6 @@ impl Pointer {
         let rsdt: usize = self.rsdt() as usize;
         let rsdt: *const Table = rsdt as *const Table;
         let rsdt: &Table = unsafe { &*rsdt };
-        assert!(rsdt.header.is_correct());
-        rsdt
-    }
-
-    fn get_rsdt_mut(&mut self) -> &mut Table {
-        let rsdt: usize = self.rsdt() as usize;
-        let rsdt: *mut Table = rsdt as *mut Table;
-        let rsdt: &mut Table = unsafe { &mut *rsdt };
         assert!(rsdt.header.is_correct());
         rsdt
     }
@@ -135,22 +127,8 @@ impl Table {
             .collect()
     }
 
-    fn entries_mut(&mut self) -> Vec<&mut dyn super::Table> {
-        self.header
-            .body()
-            .iter()
-            .copied()
-            .array_chunks()
-            .map(|entry| {
-                let header: usize = u32::from_le_bytes(entry) as usize;
-                let header: *mut Header = header as *mut Header;
-                unsafe { &mut *header }.table_mut()
-            })
-            .collect()
-    }
-
-    fn initialize(&mut self) {
-        for table in self.entries_mut() {
+    fn initialize(&self) {
+        for table in self.entries() {
             table.initialize();
         }
     }
@@ -167,5 +145,5 @@ impl Debug for Table {
 }
 
 impl super::Table for Table {
-    fn initialize(&mut self) {}
+    fn initialize(&self) {}
 }

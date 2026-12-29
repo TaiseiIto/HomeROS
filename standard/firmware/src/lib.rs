@@ -84,7 +84,7 @@ impl Global {
             .exit_boot_services(self.image_handle as Handle)
     }
 
-    pub fn initialize(&mut self) {
+    pub fn initialize(&self) {
         #[cfg(firmware = "uefi")]
         self.system_table.initialize();
     }

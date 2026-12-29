@@ -131,5 +131,5 @@ impl Debug for Header {
 }
 
 pub trait Table: Debug {
-    fn initialize(&mut self);
+    fn initialize(&self);
 }

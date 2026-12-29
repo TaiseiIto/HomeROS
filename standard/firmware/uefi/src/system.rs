@@ -35,8 +35,8 @@ impl Table {
         unsafe { &mut *self.boot_services }.exit_boot_services(image)
     }
 
-    pub fn initialize(&mut self) {
-        for configuration_table in self.configuration_tables_mut().iter_mut() {
+    pub fn initialize(&self) {
+        for configuration_table in self.configuration_tables() {
             configuration_table.initialize();
         }
     }
@@ -47,10 +47,6 @@ impl Table {
 
     fn configuration_tables(&self) -> &[configuration::Pointer] {
         unsafe { from_raw_parts(self.configuration_table, self.number_of_table_entries) }
-    }
-
-    fn configuration_tables_mut(&mut self) -> &mut [configuration::Pointer] {
-        unsafe { from_raw_parts_mut(self.configuration_table, self.number_of_table_entries) }
     }
 }
 

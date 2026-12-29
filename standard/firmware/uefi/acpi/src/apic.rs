@@ -32,18 +32,9 @@ impl Table {
         &self.header.bytes()[offset_of!(Self, interrupt_controller_structure)..]
     }
 
-    fn get_interrupt_controller_structure_bytes_mut(&mut self) -> &mut [u8] {
-        &mut self.header.bytes_mut()[offset_of!(Self, interrupt_controller_structure)..]
-    }
-
     fn get_structures(&self) -> Vec<&dyn Structure> {
         let headers: Headers = self.get_interrupt_controller_structure_bytes().into();
         headers.map(Header::as_structure).collect()
-    }
-
-    fn get_structures_mut(&mut self) -> Vec<&mut dyn Structure> {
-        let headers: HeadersMut = self.get_interrupt_controller_structure_bytes_mut().into();
-        headers.map(Header::as_structure_mut).collect()
     }
 
     fn local_interrupt_controller(&self) -> &interrupt::apic::local::Registers {
@@ -70,8 +61,8 @@ impl Debug for Table {
 }
 
 impl super::Table for Table {
-    fn initialize(&mut self) {
-        for structure in self.get_structures_mut() {
+    fn initialize(&self) {
+        for structure in self.get_structures() {
             structure.initialize()
         }
     }
@@ -104,22 +95,6 @@ impl Header {
             Type::IoApic => unsafe { &*(self as *const Self as *const io_apic::Structure) },
             Type::LocalApicNmi => unsafe {
                 &*(self as *const Self as *const local_apic_nmi::Structure)
-            },
-            typ => unimplemented!("type {:#x?}", typ),
-        }
-    }
-
-    fn as_structure_mut(&mut self) -> &mut dyn Structure {
-        match self.get_type() {
-            Type::ProcessorLocalApic => unsafe {
-                &mut *(self as *mut Self as *mut processor_local_apic::Structure)
-            },
-            Type::InterruptSourceOverride => unsafe {
-                &mut *(self as *mut Self as *mut interrupt_source_override::Structure)
-            },
-            Type::IoApic => unsafe { &mut *(self as *mut Self as *mut io_apic::Structure) },
-            Type::LocalApicNmi => unsafe {
-                &mut *(self as *mut Self as *mut local_apic_nmi::Structure)
             },
             typ => unimplemented!("type {:#x?}", typ),
         }
@@ -278,5 +253,5 @@ impl<'a> Iterator for HeadersMut<'a> {
 }
 
 trait Structure: Debug {
-    fn initialize(&mut self);
+    fn initialize(&self);
 }

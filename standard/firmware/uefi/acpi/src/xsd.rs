@@ -26,22 +26,8 @@ impl Table {
             .collect()
     }
 
-    fn entries_mut(&mut self) -> Vec<&mut dyn super::Table> {
-        self.header
-            .body()
-            .iter()
-            .copied()
-            .array_chunks()
-            .map(|entry| {
-                let header: usize = u64::from_le_bytes(entry) as usize;
-                let header: *mut Header = header as *mut Header;
-                unsafe { &mut *header }.table_mut()
-            })
-            .collect()
-    }
-
-    fn initialize(&mut self) {
-        for table in self.entries_mut() {
+    fn initialize(&self) {
+        for table in self.entries() {
             table.initialize();
         }
     }
@@ -58,5 +44,5 @@ impl Debug for Table {
 }
 
 impl super::Table for Table {
-    fn initialize(&mut self) {}
+    fn initialize(&self) {}
 }

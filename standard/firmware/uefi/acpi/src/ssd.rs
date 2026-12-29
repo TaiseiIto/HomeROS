@@ -38,5 +38,5 @@ impl Debug for Table {
 }
 
 impl super::Table for Table {
-    fn initialize(&mut self) {}
+    fn initialize(&self) {}
 }
