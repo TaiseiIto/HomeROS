@@ -1,3 +1,6 @@
+//! # References
+//! * [MultiProcessor Specification](https://pdos.csail.mit.edu/6.828/2010/readings/ia32/MPspec.pdf) 4.3 Base MP Configuration Table Entries
+
 mod bus;
 mod io_apic;
 mod io_interrupt_assignment;
@@ -93,6 +96,8 @@ impl From<u8> for InterruptType {
     }
 }
 
+/// # TODO
+/// * Add unkown type.
 #[derive(Debug, Eq, PartialEq)]
 #[repr(u8)]
 enum Type {

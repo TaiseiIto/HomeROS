@@ -1,4 +1,5 @@
 mod base;
+mod extended;
 
 use {
     alloc::vec::Vec,
