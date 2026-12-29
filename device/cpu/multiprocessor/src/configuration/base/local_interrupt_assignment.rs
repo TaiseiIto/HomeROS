@@ -8,7 +8,7 @@ use {
 #[derive(packed::Accessor)]
 #[repr(C, packed)]
 pub struct Entry {
-    entry: Type,
+    entry: u8,
     interrupt_type: u8,
     flags: FlagsRaw,
     source_bus_id: u8,
@@ -51,7 +51,7 @@ impl Debug for Entry {
 impl super::Entry for Entry {
     const TYPE: Type = Type::LocalInterruptAssignment;
 
-    fn get_type(&self) -> Type {
+    fn type_u8(&self) -> u8 {
         self.entry()
     }
 }

@@ -9,7 +9,7 @@ use {
 #[derive(packed::Accessor)]
 #[repr(C, packed)]
 pub struct Entry {
-    entry: Type,
+    entry: u8,
     id: u8,
     version: u8,
     flags: FlagsRaw,
@@ -40,7 +40,7 @@ impl Debug for Entry {
 impl super::Entry for Entry {
     const TYPE: Type = Type::IoApic;
 
-    fn get_type(&self) -> Type {
+    fn type_u8(&self) -> u8 {
         self.entry()
     }
 }

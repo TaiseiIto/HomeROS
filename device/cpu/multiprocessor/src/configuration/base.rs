@@ -66,12 +66,12 @@ impl<'a> Iterator for Table<'a> {
 trait Entry: Debug + Sized {
     const TYPE: Type;
 
-    fn get_type(&self) -> Type;
+    fn type_u8(&self) -> u8;
 
     fn read(bytes: &[u8]) -> Option<(&Self, &[u8])> {
         let (table, remaining_bytes): (&[u8], &[u8]) = bytes.split_at_checked(size_of::<Self>())?;
         let table: &Self = unsafe { &*(table.as_ptr() as *const Self) };
-        (table.get_type() == Self::TYPE).then_some((table, remaining_bytes))
+        (Self::TYPE == table.type_u8().into()).then_some((table, remaining_bytes))
     }
 }
 
@@ -96,14 +96,24 @@ impl From<u8> for InterruptType {
     }
 }
 
-/// # TODO
-/// * Add unkown type.
 #[derive(Debug, Eq, PartialEq)]
-#[repr(u8)]
 enum Type {
-    Processor = 0,
-    Bus = 1,
-    IoApic = 2,
-    IoInterruptAssignment = 3,
-    LocalInterruptAssignment = 4,
+    Processor,
+    Bus,
+    IoApic,
+    IoInterruptAssignment,
+    LocalInterruptAssignment,
+}
+
+impl From<u8> for Type {
+    fn from(typ: u8) -> Self {
+        match typ {
+            0 => Self::Processor,
+            1 => Self::Bus,
+            2 => Self::IoApic,
+            3 => Self::IoInterruptAssignment,
+            4 => Self::LocalInterruptAssignment,
+            _ => panic!(),
+        }
+    }
 }
