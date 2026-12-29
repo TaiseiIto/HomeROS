@@ -13,8 +13,6 @@ pub struct Entry {
     id: u8,
     version: u8,
     flags: FlagsRaw,
-    // # TODO
-    // * print IO APIC.
     memory_mapped_address: u32,
 }
 
@@ -33,6 +31,7 @@ impl Debug for Entry {
             .field("version", &self.version())
             .field("flags", &self.get_flags())
             .field("memory_mapped_address", &self.memory_mapped_address())
+            .field("indirect", &interrupt::apic::io::indirect::Registers::get())
             .finish()
     }
 }
