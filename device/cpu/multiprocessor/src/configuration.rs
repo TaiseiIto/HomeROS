@@ -14,8 +14,6 @@ use {
 
 /// # References
 /// * [MultiProcessor Specification](https://pdos.csail.mit.edu/6.828/2010/readings/ia32/MPspec.pdf) 4.2 MP Configuration Table Header
-/// # TODO
-/// * Print extended entries.
 #[derive(packed::Accessor)]
 #[repr(C, packed)]
 pub struct Header {

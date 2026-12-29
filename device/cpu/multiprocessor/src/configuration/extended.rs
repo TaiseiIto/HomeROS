@@ -88,8 +88,6 @@ impl Debug for Header {
     }
 }
 
-/// # TODO
-/// * Add unknown type
 #[derive(Debug, Eq, PartialEq)]
 enum Type {
     SystemAddressSpaceMapping,
