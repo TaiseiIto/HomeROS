@@ -111,10 +111,10 @@ impl From<DeriveInput> for Symbol {
         Self {
             name: ident.clone(),
             definition: derive_input.into(),
-            has_arguments: attrs.contains(&"has_arguments".to_string()),
-            has_original_path: attrs.contains(&"has_original_path".to_string()),
-            manual_grow_tree: attrs.contains(&"manual_grow_tree".to_string()),
-            manual_parse_detail: attrs.contains(&"manual_parse_detail".to_string()),
+            has_arguments: attrs.iter().any(|attr| attr == "has_arguments"),
+            has_original_path: attrs.iter().any(|attr| attr == "has_original_path"),
+            manual_grow_tree: attrs.iter().any(|attr| attr == "manual_grow_tree"),
+            manual_parse_detail: attrs.iter().any(|attr| attr == "manual_parse_detail"),
         }
     }
 }
