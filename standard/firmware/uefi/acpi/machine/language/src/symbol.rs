@@ -388,7 +388,7 @@ impl Component {
                     }
                 }
             }
-            Self::Box(component) => component.parse_detail(&ident),
+            Self::Box(component) => component.parse_detail(ident),
             Self::Enum(variants) => {
                 let parse_details: Vec<TokenStream> = variants
                     .iter()

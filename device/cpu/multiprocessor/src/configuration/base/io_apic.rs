@@ -1,7 +1,6 @@
 use {
     super::Type,
     core::fmt::{Debug, Formatter, Result},
-    interrupt::apic,
 };
 
 /// # References

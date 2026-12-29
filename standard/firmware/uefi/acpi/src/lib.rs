@@ -87,12 +87,6 @@ impl Header {
         unsafe { from_raw_parts(bytes, self.length()) }
     }
 
-    fn bytes_mut(&mut self) -> &mut [u8] {
-        let bytes: *mut Self = self as *mut Self;
-        let bytes: *mut u8 = bytes as *mut u8;
-        unsafe { from_raw_parts_mut(bytes, self.length()) }
-    }
-
     fn creator_id(&self) -> &str {
         str::from_utf8(&self.creator_id).unwrap()
     }

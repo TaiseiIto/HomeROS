@@ -220,38 +220,6 @@ impl<'a> Iterator for Headers<'a> {
     }
 }
 
-struct HeadersMut<'a>(&'a mut [u8]);
-
-impl HeadersMut<'_> {
-    fn next_header_size(&self) -> Option<usize> {
-        self.0
-            .split_at_checked(size_of::<Header>())
-            .and_then(|(header, _)| header.first())
-            .map(|header| unsafe { &*(header as *const u8 as *const Header) })
-            .map(Header::get_length)
-    }
-}
-
-impl<'a> From<&'a mut [u8]> for HeadersMut<'a> {
-    fn from(interrupt_controller_structure: &'a mut [u8]) -> Self {
-        Self(interrupt_controller_structure)
-    }
-}
-
-impl<'a> Iterator for HeadersMut<'a> {
-    type Item = &'a mut Header;
-
-    fn next(&mut self) -> Option<Self::Item> {
-        let next_header_size: usize = self.next_header_size()?;
-        let (header, tail): (&mut [u8], &mut [u8]) = take(&mut self.0)
-            .split_at_mut_checked(next_header_size)
-            .unwrap();
-        self.0 = tail;
-        let header: &mut u8 = header.first_mut().unwrap();
-        Some(unsafe { &mut *(header as *mut u8 as *mut Header) })
-    }
-}
-
 trait Structure: Debug {
     fn initialize(&self);
 }

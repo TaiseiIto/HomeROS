@@ -1,7 +1,4 @@
-use {
-    crate::Header,
-    alloc::{string::String, vec::Vec},
-};
+use crate::Header;
 
 /// # References
 /// * [SMBIOS Specification](https://www.dmtf.org/sites/default/files/standards/documents/DSP0134_3.10.0.pdf) 7.12 OEM Strings (Type 11)

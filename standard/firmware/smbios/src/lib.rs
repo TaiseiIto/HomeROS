@@ -12,7 +12,7 @@ mod table;
 use {
     alloc::{string::String, vec::Vec},
     core::fmt::{self, Debug, Formatter},
-    header::{Header, Type},
+    header::Header,
     strings::Strings,
     table::Table,
 };

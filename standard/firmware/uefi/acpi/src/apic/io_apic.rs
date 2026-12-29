@@ -15,12 +15,6 @@ pub struct Structure {
     global_system_interrupt_base: u32,
 }
 
-impl Structure {
-    fn registers(&self) -> &interrupt::apic::io::Registers {
-        unsafe { &*(self.address() as usize as *const interrupt::apic::io::Registers) }
-    }
-}
-
 impl Debug for Structure {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
         formatter
