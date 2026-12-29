@@ -1,6 +1,9 @@
 use {
-    crate::{Guid, configuration::Table, guid},
-    core::fmt::{Debug, Formatter, Result},
+    crate::{Char16, Guid, String16, configuration::Table, guid},
+    core::{
+        fmt::{Debug, Formatter, Result},
+        marker::PhantomData,
+    },
 };
 
 /// # References
@@ -11,6 +14,7 @@ use {
 pub struct Info {
     action: u32,
     info_size: u32,
+    name: PhantomData<Char16>,
 }
 
 impl Info {
@@ -21,6 +25,10 @@ impl Info {
     fn action(&self) -> Action {
         self.action.into()
     }
+
+    fn name(&self) -> String16 {
+        (&self.name as *const PhantomData<Char16> as *const Char16).into()
+    }
 }
 
 impl Debug for Info {
@@ -29,6 +37,7 @@ impl Debug for Info {
             .debug_struct("Info")
             .field("action", &self.action())
             .field("info_size", &self.info_size)
+            .field("name", &self.name())
             .finish()
     }
 }

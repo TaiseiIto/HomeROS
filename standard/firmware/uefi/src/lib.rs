@@ -75,6 +75,12 @@ impl Display for String16 {
     }
 }
 
+impl From<*const Char16> for String16 {
+    fn from(pointer: *const Char16) -> Self {
+        Self(pointer)
+    }
+}
+
 impl Iterator for String16 {
     type Item = Char16;
 
