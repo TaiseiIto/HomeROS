@@ -66,12 +66,12 @@ impl<'a> Iterator for Table<'a> {
 trait Entry: Debug + Sized {
     const TYPE: Type;
 
-    fn type_u8(&self) -> u8;
+    fn get_type(&self) -> u8;
 
     fn read(bytes: &[u8]) -> Option<(&Self, &[u8])> {
         let (table, remaining_bytes): (&[u8], &[u8]) = bytes.split_at_checked(size_of::<Self>())?;
         let table: &Self = unsafe { &*(table.as_ptr() as *const Self) };
-        (Self::TYPE == table.type_u8().into()).then_some((table, remaining_bytes))
+        (Self::TYPE == table.get_type().into()).then_some((table, remaining_bytes))
     }
 }
 

@@ -51,7 +51,7 @@ impl Debug for Entry {
 impl super::Entry for Entry {
     const TYPE: Type = Type::LocalInterruptAssignment;
 
-    fn type_u8(&self) -> u8 {
+    fn get_type(&self) -> u8 {
         self.entry()
     }
 }
