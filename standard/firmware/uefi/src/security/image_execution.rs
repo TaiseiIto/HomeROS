@@ -27,6 +27,10 @@ impl Info {
     fn name(&self) -> String16 {
         (&self.name as *const PhantomData<Char16> as *const Char16).into()
     }
+
+    fn size(&self) -> usize {
+        self.info_size as usize
+    }
 }
 
 impl Debug for Info {
