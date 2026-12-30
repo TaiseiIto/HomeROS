@@ -20,7 +20,7 @@ impl Table {
     /// * [EFI_IMAGE_SECURITY_DATABASE_GUID](https://uefi.org/specs/UEFI/2.11/32_Secure_Boot_and_Driver_Signing.html#uefi-image-variable-guid-variable-name)
     pub const GUID: Guid = guid!("d719b2cb-3d3a-4596-a3bc-dad00e67656f");
 
-    fn iter(&self) -> Infos {
+    fn iter(&self) -> Infos<'_> {
         let Self {
             number_of_images,
             info,

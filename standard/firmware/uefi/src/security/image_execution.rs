@@ -1,19 +1,17 @@
 pub mod info;
 
 use {
+    super::signature::List,
     crate::{Char16, String16, protocol::device_path::Protocol},
     core::{
         fmt::{Debug, Formatter, Result},
         marker::PhantomData,
         mem::size_of,
-        slice::from_raw_parts,
     },
 };
 
 /// # References
 /// * [EFI_IMAGE_EXECUTION_INFO](https://uefi.org/specs/UEFI/2.11/32_Secure_Boot_and_Driver_Signing.html#image-execution-information-table)
-/// # TODO
-/// * Add all fields.
 #[repr(C)]
 struct Info {
     action: u32,
@@ -37,14 +35,10 @@ impl Info {
         (&self.name as *const PhantomData<Char16> as *const Char16).into()
     }
 
-    fn signature_bytes(&self) -> &[u8] {
-        let offset_from_name: usize = self.name().size() + self.device_path().size();
-        let size: usize = self.size() - size_of::<Self>() - offset_from_name;
+    fn signature(&self) -> &List {
         unsafe {
-            from_raw_parts(
-                (&self.name as *const PhantomData<Char16> as *const u8).add(offset_from_name),
-                size,
-            )
+            &*(&self.name as *const PhantomData<Char16> as *const List)
+                .byte_add(self.name().size() + self.device_path().size())
         }
     }
 
@@ -61,7 +55,7 @@ impl Debug for Info {
             .field("info_size", &self.info_size)
             .field("name", &self.name())
             .field("device_path", self.device_path())
-            .field("signature", &self.signature_bytes())
+            .field("signature", self.signature())
             .finish()
     }
 }
