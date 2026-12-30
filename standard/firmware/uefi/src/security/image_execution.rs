@@ -1,5 +1,7 @@
+pub mod info;
+
 use {
-    crate::{Char16, Guid, String16, configuration::Table, guid},
+    crate::{Char16, String16},
     core::{
         fmt::{Debug, Formatter, Result},
         marker::PhantomData,
@@ -11,17 +13,13 @@ use {
 /// # TODO
 /// * Add all fields.
 #[repr(C)]
-pub struct Info {
+struct Info {
     action: u32,
     info_size: u32,
     name: PhantomData<Char16>,
 }
 
 impl Info {
-    /// # References
-    /// * [EFI_IMAGE_SECURITY_DATABASE_GUID](https://uefi.org/specs/UEFI/2.11/32_Secure_Boot_and_Driver_Signing.html#uefi-image-variable-guid-variable-name)
-    pub const GUID: Guid = guid!("d719b2cb-3d3a-4596-a3bc-dad00e67656f");
-
     fn action(&self) -> Action {
         self.action.into()
     }
@@ -41,8 +39,6 @@ impl Debug for Info {
             .finish()
     }
 }
-
-impl Table for Info {}
 
 /// # References
 /// * [EFI_IMAGE_EXECUTION_ACTION](https://uefi.org/specs/UEFI/2.11/32_Secure_Boot_and_Driver_Signing.html#image-execution-information-table)
