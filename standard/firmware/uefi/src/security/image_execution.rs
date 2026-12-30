@@ -6,7 +6,6 @@ use {
     core::{
         fmt::{Debug, Formatter, Result},
         marker::PhantomData,
-        mem::size_of,
     },
 };
 
