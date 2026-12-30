@@ -1,7 +1,7 @@
 pub mod info;
 
 use {
-    crate::{Char16, String16},
+    crate::{Char16, String16, protocol::device_path::Protocol},
     core::{
         fmt::{Debug, Formatter, Result},
         marker::PhantomData,
@@ -24,6 +24,13 @@ impl Info {
         self.action.into()
     }
 
+    fn device_path(&self) -> &Protocol {
+        unsafe {
+            &*((&self.name as *const PhantomData<Char16>).byte_add(self.name().size())
+                as *const Protocol)
+        }
+    }
+
     fn name(&self) -> String16 {
         (&self.name as *const PhantomData<Char16> as *const Char16).into()
     }
@@ -40,6 +47,7 @@ impl Debug for Info {
             .field("action", &self.action())
             .field("info_size", &self.info_size)
             .field("name", &self.name())
+            .field("device_path", self.device_path())
             .finish()
     }
 }

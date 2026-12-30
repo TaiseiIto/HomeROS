@@ -18,6 +18,7 @@ use {
     },
     core::{
         fmt::{Debug, Display, Formatter, Result},
+        mem::size_of,
         ptr::read,
     },
     uuid_from_str::uuid as guid,
@@ -58,8 +59,16 @@ pub type Char16 = u16;
 pub struct String16(*const Char16);
 
 impl String16 {
+    pub fn size(&self) -> usize {
+        self.length() * size_of::<Char16>()
+    }
+
     fn chars(&self) -> Vec<Char16> {
         self.clone().collect()
+    }
+
+    fn length(&self) -> usize {
+        self.chars().len()
     }
 }
 
