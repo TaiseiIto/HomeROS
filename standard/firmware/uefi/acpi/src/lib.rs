@@ -67,20 +67,6 @@ impl Header {
         }
     }
 
-    pub fn table_mut(&mut self) -> &mut dyn Table {
-        let header: *mut Self = self as *mut Self;
-        match self.signature() {
-            "APIC" => unsafe { &mut *(header as *mut apic::Table) },
-            "BGRT" => unsafe { &mut *(header as *mut bgr::Table) },
-            "FACP" => unsafe { &mut *(header as *mut facp::Table) },
-            "HPET" => unsafe { &mut *(header as *mut hpet::Table) },
-            "RSDT" => unsafe { &mut *(header as *mut rsd::Table) },
-            "WAET" => unsafe { &mut *(header as *mut wae::Table) },
-            "SSDT" => unsafe { &mut *(header as *mut ssd::Table) },
-            signature => panic!("Unknown type {:#x?}", signature),
-        }
-    }
-
     fn bytes(&self) -> &[u8] {
         let bytes: *const Self = self as *const Self;
         let bytes: *const u8 = bytes as *const u8;
