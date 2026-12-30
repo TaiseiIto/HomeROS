@@ -5,6 +5,8 @@ use {
     core::{
         fmt::{Debug, Formatter, Result},
         marker::PhantomData,
+        mem::size_of,
+        slice::from_raw_parts,
     },
 };
 
@@ -35,6 +37,17 @@ impl Info {
         (&self.name as *const PhantomData<Char16> as *const Char16).into()
     }
 
+    fn signature_bytes(&self) -> &[u8] {
+        let offset_from_name: usize = self.name().size() + self.device_path().size();
+        let size: usize = self.size() - size_of::<Self>() - offset_from_name;
+        unsafe {
+            from_raw_parts(
+                (&self.name as *const PhantomData<Char16> as *const u8).add(offset_from_name),
+                size,
+            )
+        }
+    }
+
     fn size(&self) -> usize {
         self.info_size as usize
     }
@@ -48,6 +61,7 @@ impl Debug for Info {
             .field("info_size", &self.info_size)
             .field("name", &self.name())
             .field("device_path", self.device_path())
+            .field("signature", &self.signature_bytes())
             .finish()
     }
 }

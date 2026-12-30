@@ -12,12 +12,18 @@ use core::fmt::{Debug, Formatter, Result};
 #[derive(packed::Accessor)]
 #[repr(C, packed)]
 pub struct Protocol {
-    ty: u8,
+    typ: u8,
+    sub_type: u8,
+    length: u16,
 }
 
 impl Protocol {
+    pub fn size(&self) -> usize {
+        self.length as usize
+    }
+
     fn get_type(&self) -> Type {
-        self.ty().into()
+        self.typ().into()
     }
 
     fn read(&self) -> &dyn Node {
