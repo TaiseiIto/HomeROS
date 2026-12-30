@@ -21,7 +21,7 @@ pub struct List {
 }
 
 impl List {
-    fn data(&self) -> Vec<Data> {
+    fn data(&self) -> Vec<Data<'_>> {
         let header_size: usize = self.header().len();
         unsafe {
             from_raw_parts(
