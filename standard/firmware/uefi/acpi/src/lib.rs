@@ -12,6 +12,7 @@ pub mod generic;
 mod hpet;
 pub mod machine;
 pub mod rsd;
+mod sra;
 mod ssd;
 mod wae;
 mod xsd;
@@ -62,6 +63,7 @@ impl Header {
             "HPET" => unsafe { &*(header as *const hpet::Table) },
             "RSDT" => unsafe { &*(header as *const rsd::Table) },
             "WAET" => unsafe { &*(header as *const wae::Table) },
+            "SRAT" => unsafe { &*(header as *const sra::Table) },
             "SSDT" => unsafe { &*(header as *const ssd::Table) },
             signature => panic!("Unknown type {:#x?}", signature),
         }
