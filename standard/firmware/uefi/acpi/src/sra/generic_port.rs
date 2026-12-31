@@ -1,5 +1,8 @@
 use {
-    super::Header,
+    super::{
+        Header,
+        generic_initiator::{Acpi, DeviceHandle, Pci, Type},
+    },
     core::fmt::{Debug, Formatter, Result},
 };
 
@@ -18,6 +21,21 @@ pub struct Affinity {
 }
 
 impl Affinity {
+    fn get_device_handle(&self) -> DeviceHandle {
+        match self.get_device_handle_type() {
+            Type::Acpi => DeviceHandle::Acpi(
+                unsafe { &*(&self.device_handle() as *const u128 as *const Acpi) }.clone(),
+            ),
+            Type::Pci => DeviceHandle::Pci(
+                unsafe { &*(&self.device_handle() as *const u128 as *const Pci) }.clone(),
+            ),
+        }
+    }
+
+    fn get_device_handle_type(&self) -> Type {
+        self.device_handle_type().into()
+    }
+
     fn get_flags(&self) -> Flags {
         self.flags().into()
     }
@@ -28,9 +46,8 @@ impl Debug for Affinity {
         formatter
             .debug_struct("Affinity")
             .field("header", &self.header())
-            .field("device_handle_type", &self.device_handle_type())
             .field("proximity_domain", &self.proximity_domain())
-            .field("device_handle", &self.device_handle())
+            .field("device_handle", &self.get_device_handle())
             .field("flags", &self.get_flags())
             .finish()
     }

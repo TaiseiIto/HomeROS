@@ -52,14 +52,14 @@ impl Debug for Affinity {
 }
 
 #[derive(Debug)]
-enum DeviceHandle {
+pub enum DeviceHandle {
     Acpi(Acpi),
     Pci(Pci),
 }
 
 #[derive(Clone, packed::Accessor)]
 #[repr(C, packed)]
-struct Acpi {
+pub struct Acpi {
     hid: u64,
     uid: u32,
     reserved: u32,
@@ -77,7 +77,7 @@ impl Debug for Acpi {
 
 #[derive(Clone, packed::Accessor)]
 #[repr(C, packed)]
-struct Pci {
+pub struct Pci {
     segment: u16,
     bdf_number: u16,
     reserved: [u8; 12],
@@ -94,7 +94,7 @@ impl Debug for Pci {
 }
 
 #[derive(Debug)]
-enum Type {
+pub enum Type {
     Acpi,
     Pci,
 }
