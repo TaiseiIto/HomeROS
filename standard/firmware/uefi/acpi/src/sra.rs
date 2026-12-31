@@ -1,3 +1,5 @@
+mod generic_initiator;
+mod generic_port;
 mod gic_its;
 mod gicc;
 mod memory;
@@ -135,6 +137,9 @@ impl<'a> Iterator for Affinities<'a> {
             Type::GicIts => Self::Item::GicIts(unsafe {
                 &*(header as *const Header as *const gic_its::Affinity)
             }),
+            Type::GenericInitiator => Self::Item::GenericInitiator(unsafe {
+                &*(header as *const Header as *const generic_initiator::Affinity)
+            }),
             _ => unimplemented!(),
         })
     }
@@ -147,4 +152,5 @@ enum Affinity<'a> {
     ProcessorLocalX2Apic(&'a processor_local::x2apic::Affinity),
     Gicc(&'a gicc::Affinity),
     GicIts(&'a gic_its::Affinity),
+    GenericInitiator(&'a generic_initiator::Affinity),
 }
