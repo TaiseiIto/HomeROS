@@ -12,6 +12,7 @@ members = [
 	"device/cpu/multiprocessor",
 	"device/memory",
 	"device/memory/allocator",
+	"device/pcie",
 	"device/timer/hpet",
 	"device/tree",
 	"device/uart",
