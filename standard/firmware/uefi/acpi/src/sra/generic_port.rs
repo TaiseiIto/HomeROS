@@ -1,7 +1,7 @@
 use {
     super::{
         Header,
-        generic_initiator::{Acpi, DeviceHandle, Pci, Type},
+        generic_initiator::{DeviceHandle, Type},
     },
     core::fmt::{Debug, Formatter, Result},
 };
@@ -23,12 +23,8 @@ pub struct Affinity {
 impl Affinity {
     fn get_device_handle(&self) -> DeviceHandle {
         match self.get_device_handle_type() {
-            Type::Acpi => DeviceHandle::Acpi(
-                unsafe { &*(&self.device_handle() as *const u128 as *const Acpi) }.clone(),
-            ),
-            Type::Pci => DeviceHandle::Pci(
-                unsafe { &*(&self.device_handle() as *const u128 as *const Pci) }.clone(),
-            ),
+            Type::Acpi => DeviceHandle::Acpi(self.device_handle().into()),
+            Type::Pci => DeviceHandle::Pci(self.device_handle().into()),
         }
     }
 

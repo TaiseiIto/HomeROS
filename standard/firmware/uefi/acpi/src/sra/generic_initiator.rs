@@ -21,12 +21,8 @@ pub struct Affinity {
 impl Affinity {
     fn get_device_handle(&self) -> DeviceHandle {
         match self.get_device_handle_type() {
-            Type::Acpi => DeviceHandle::Acpi(
-                unsafe { &*(&self.device_handle() as *const u128 as *const Acpi) }.clone(),
-            ),
-            Type::Pci => DeviceHandle::Pci(
-                unsafe { &*(&self.device_handle() as *const u128 as *const Pci) }.clone(),
-            ),
+            Type::Acpi => DeviceHandle::Acpi(self.device_handle().into()),
+            Type::Pci => DeviceHandle::Pci(self.device_handle().into()),
         }
     }
 
@@ -75,6 +71,12 @@ impl Debug for Acpi {
     }
 }
 
+impl From<u128> for Acpi {
+    fn from(acpi: u128) -> Self {
+        unsafe { &*(&acpi as *const u128 as *const Self) }.clone()
+    }
+}
+
 #[derive(Clone, packed::Accessor)]
 #[repr(C, packed)]
 pub struct Pci {
@@ -90,6 +92,12 @@ impl Debug for Pci {
             .field("segment", &self.segment())
             .field("bdf_number", &self.bdf_number())
             .finish()
+    }
+}
+
+impl From<u128> for Pci {
+    fn from(pci: u128) -> Self {
+        unsafe { &*(&pci as *const u128 as *const Self) }.clone()
     }
 }
 
