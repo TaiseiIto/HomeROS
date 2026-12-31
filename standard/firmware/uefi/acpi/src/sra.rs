@@ -140,6 +140,9 @@ impl<'a> Iterator for Affinities<'a> {
             Type::GenericInitiator => Self::Item::GenericInitiator(unsafe {
                 &*(header as *const Header as *const generic_initiator::Affinity)
             }),
+            Type::GenericPort => Self::Item::GenericPort(unsafe {
+                &*(header as *const Header as *const generic_port::Affinity)
+            }),
             _ => unimplemented!(),
         })
     }
@@ -153,4 +156,5 @@ enum Affinity<'a> {
     Gicc(&'a gicc::Affinity),
     GicIts(&'a gic_its::Affinity),
     GenericInitiator(&'a generic_initiator::Affinity),
+    GenericPort(&'a generic_port::Affinity),
 }
