@@ -19,6 +19,21 @@ pub struct Affinity {
 }
 
 impl Affinity {
+    fn get_device_handle(&self) -> DeviceHandle {
+        match self.get_device_handle_type() {
+            Type::Acpi => DeviceHandle::Acpi(
+                unsafe { &*(&self.device_handle() as *const u128 as *const Acpi) }.clone(),
+            ),
+            Type::Pci => DeviceHandle::Pci(
+                unsafe { &*(&self.device_handle() as *const u128 as *const Pci) }.clone(),
+            ),
+        }
+    }
+
+    fn get_device_handle_type(&self) -> Type {
+        self.device_handle_type().into()
+    }
+
     fn get_flags(&self) -> Flags {
         self.flags().into()
     }
@@ -29,10 +44,67 @@ impl Debug for Affinity {
         formatter
             .debug_struct("Affinity")
             .field("header", &self.header())
-            .field("device_handle_type", &self.device_handle_type())
             .field("proximity_domain", &self.proximity_domain())
-            .field("device_handle", &self.device_handle())
+            .field("device_handle", &self.get_device_handle())
             .field("flags", &self.get_flags())
             .finish()
+    }
+}
+
+#[derive(Debug)]
+enum DeviceHandle {
+    Acpi(Acpi),
+    Pci(Pci),
+}
+
+#[derive(Clone, packed::Accessor)]
+#[repr(C, packed)]
+struct Acpi {
+    hid: u64,
+    uid: u32,
+    reserved: u32,
+}
+
+impl Debug for Acpi {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        formatter
+            .debug_struct("Acpi")
+            .field("hid", &self.hid())
+            .field("uid", &self.uid())
+            .finish()
+    }
+}
+
+#[derive(Clone, packed::Accessor)]
+#[repr(C, packed)]
+struct Pci {
+    segment: u16,
+    bdf_number: u16,
+    reserved: [u8; 12],
+}
+
+impl Debug for Pci {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        formatter
+            .debug_struct("Pci")
+            .field("segment", &self.segment())
+            .field("bdf_number", &self.bdf_number())
+            .finish()
+    }
+}
+
+#[derive(Debug)]
+enum Type {
+    Acpi,
+    Pci,
+}
+
+impl From<u8> for Type {
+    fn from(typ: u8) -> Self {
+        match typ {
+            0 => Self::Acpi,
+            1 => Self::Pci,
+            _ => panic!("Unknown Type {:#x?}", typ),
+        }
     }
 }
