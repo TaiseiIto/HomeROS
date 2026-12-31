@@ -1,3 +1,4 @@
+mod gic_its;
 mod gicc;
 mod memory;
 mod processor_local;
@@ -131,6 +132,9 @@ impl<'a> Iterator for Affinities<'a> {
             Type::Gicc => {
                 Self::Item::Gicc(unsafe { &*(header as *const Header as *const gicc::Affinity) })
             }
+            Type::GicIts => Self::Item::GicIts(unsafe {
+                &*(header as *const Header as *const gic_its::Affinity)
+            }),
             _ => unimplemented!(),
         })
     }
@@ -142,4 +146,5 @@ enum Affinity<'a> {
     Memory(&'a memory::Affinity),
     ProcessorLocalX2Apic(&'a processor_local::x2apic::Affinity),
     Gicc(&'a gicc::Affinity),
+    GicIts(&'a gic_its::Affinity),
 }
