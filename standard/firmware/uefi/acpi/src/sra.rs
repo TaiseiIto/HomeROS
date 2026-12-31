@@ -1,3 +1,4 @@
+mod memory;
 mod processor_local;
 
 use core::{
@@ -120,6 +121,9 @@ impl<'a> Iterator for Affinities<'a> {
             Type::ProcessorLocalApicSapic => Self::Item::ProcessorLocalApicSapic(unsafe {
                 &*(header as *const Header as *const processor_local::apic_sapic::Affinity)
             }),
+            Type::Memory => Self::Item::Memory(unsafe {
+                &*(header as *const Header as *const memory::Affinity)
+            }),
             _ => unimplemented!(),
         })
     }
@@ -128,4 +132,5 @@ impl<'a> Iterator for Affinities<'a> {
 #[derive(Debug)]
 enum Affinity<'a> {
     ProcessorLocalApicSapic(&'a processor_local::apic_sapic::Affinity),
+    Memory(&'a memory::Affinity),
 }
