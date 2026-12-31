@@ -1,5 +1,5 @@
 //! # References
-//! * [PCI Express Base Specification Revision 4.0 Version 0.3](https://raw.githubusercontent.com/osdev-jp/spec/refs/heads/main/PCI_Express_Base_4.0_Rev0.3_February19-2014.pdf)
+//! * [PCI Express Base Specification Revision 5.0 Version 1.0](https://unibog.com/uvm/specs/PCI%205.pdf)
 
 #![no_std]
 
