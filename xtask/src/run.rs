@@ -169,7 +169,7 @@ impl Command {
         match arch {
             Arch::Aarch64 => "-machine virt,secure=on",
             Arch::RiscV64 => "-machine virt",
-            Arch::X64 => "",
+            Arch::X64 => "-machine q35",
         }
     }
 
