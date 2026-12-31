@@ -11,6 +11,7 @@ mod facs;
 pub mod generic;
 mod hpet;
 pub mod machine;
+mod mcfg;
 pub mod rsd;
 mod sra;
 mod ssd;
@@ -61,6 +62,7 @@ impl Header {
             "BGRT" => unsafe { &*(header as *const bgr::Table) },
             "FACP" => unsafe { &*(header as *const facp::Table) },
             "HPET" => unsafe { &*(header as *const hpet::Table) },
+            "MCFG" => unsafe { &*(header as *const mcfg::Table) },
             "RSDT" => unsafe { &*(header as *const rsd::Table) },
             "WAET" => unsafe { &*(header as *const wae::Table) },
             "SRAT" => unsafe { &*(header as *const sra::Table) },
