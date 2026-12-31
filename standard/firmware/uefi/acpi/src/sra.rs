@@ -1,3 +1,4 @@
+mod gicc;
 mod memory;
 mod processor_local;
 
@@ -127,6 +128,9 @@ impl<'a> Iterator for Affinities<'a> {
             Type::ProcessorLocalX2Apic => Self::Item::ProcessorLocalX2Apic(unsafe {
                 &*(header as *const Header as *const processor_local::x2apic::Affinity)
             }),
+            Type::Gicc => {
+                Self::Item::Gicc(unsafe { &*(header as *const Header as *const gicc::Affinity) })
+            }
             _ => unimplemented!(),
         })
     }
@@ -137,4 +141,5 @@ enum Affinity<'a> {
     ProcessorLocalApicSapic(&'a processor_local::apic_sapic::Affinity),
     Memory(&'a memory::Affinity),
     ProcessorLocalX2Apic(&'a processor_local::x2apic::Affinity),
+    Gicc(&'a gicc::Affinity),
 }
