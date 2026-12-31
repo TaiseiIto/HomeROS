@@ -124,6 +124,9 @@ impl<'a> Iterator for Affinities<'a> {
             Type::Memory => Self::Item::Memory(unsafe {
                 &*(header as *const Header as *const memory::Affinity)
             }),
+            Type::ProcessorLocalX2Apic => Self::Item::ProcessorLocalX2Apic(unsafe {
+                &*(header as *const Header as *const processor_local::x2apic::Affinity)
+            }),
             _ => unimplemented!(),
         })
     }
@@ -133,4 +136,5 @@ impl<'a> Iterator for Affinities<'a> {
 enum Affinity<'a> {
     ProcessorLocalApicSapic(&'a processor_local::apic_sapic::Affinity),
     Memory(&'a memory::Affinity),
+    ProcessorLocalX2Apic(&'a processor_local::x2apic::Affinity),
 }

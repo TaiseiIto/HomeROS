@@ -1,5 +1,5 @@
 use {
-    super::super::Header,
+    super::{super::Header, Flags, FlagsRaw},
     alloc::vec::Vec,
     core::{
         fmt::{Debug, Formatter, Result},
@@ -46,10 +46,4 @@ impl Debug for Affinity {
             .field("clock_domain", &self.clock_domain())
             .finish()
     }
-}
-
-#[io::register]
-struct Flags {
-    enabled: bool,
-    __: [bool; 31],
 }
