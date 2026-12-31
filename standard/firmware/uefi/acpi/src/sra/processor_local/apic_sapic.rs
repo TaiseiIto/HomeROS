@@ -48,8 +48,6 @@ impl Debug for Affinity {
     }
 }
 
-impl super::super::Affinity for Affinity {}
-
 #[io::register]
 struct Flags {
     enabled: bool,

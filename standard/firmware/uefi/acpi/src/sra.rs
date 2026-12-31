@@ -13,12 +13,12 @@ use core::{
 pub struct Table {
     header: super::Header,
     reserved: [u8; 12],
-    structures: PhantomData<u8>,
+    affinities: PhantomData<u8>,
 }
 
 impl Table {
-    fn get_structures(&self) -> &[u8] {
-        &self.header.bytes()[offset_of!(Self, structures)..]
+    fn get_affinities(&self) -> Affinities<'_> {
+        self.header.bytes()[offset_of!(Self, affinities)..].into()
     }
 }
 
@@ -27,7 +27,7 @@ impl Debug for Table {
         formatter
             .debug_struct("Table")
             .field("header", &self.header)
-            .field("structures", &self.get_structures())
+            .field("affinities", &self.get_affinities())
             .finish()
     }
 }
@@ -91,4 +91,41 @@ impl From<u8> for Type {
     }
 }
 
-trait Affinity: Debug {}
+#[derive(Clone)]
+struct Affinities<'a>(&'a [u8]);
+
+impl Debug for Affinities<'_> {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        formatter.debug_list().entries(self.clone()).finish()
+    }
+}
+
+impl<'a> From<&'a [u8]> for Affinities<'a> {
+    fn from(affinities: &'a [u8]) -> Self {
+        Self(affinities)
+    }
+}
+
+impl<'a> Iterator for Affinities<'a> {
+    type Item = Affinity<'a>;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        let Self(affinities) = self;
+        let (header, _): (&[u8], &[u8]) = affinities.split_at_checked(size_of::<Header>())?;
+        let header: &Header = unsafe { &*(header.as_ptr() as *const Header) };
+        let (affinity, remaining_affinities): (&[u8], &[u8]) =
+            affinities.split_at(header.get_length());
+        *affinities = remaining_affinities;
+        Some(match header.get_type() {
+            Type::ProcessorLocalApicSapic => Self::Item::ProcessorLocalApicSapic(unsafe {
+                &*(header as *const Header as *const processor_local::apic_sapic::Affinity)
+            }),
+            _ => unimplemented!(),
+        })
+    }
+}
+
+#[derive(Debug)]
+enum Affinity<'a> {
+    ProcessorLocalApicSapic(&'a processor_local::apic_sapic::Affinity),
+}
