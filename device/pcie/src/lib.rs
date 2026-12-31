@@ -3,6 +3,8 @@
 
 #![no_std]
 
+mod header;
+
 #[repr(transparent)]
 pub struct Ecam([Bus; 0x100]);
 

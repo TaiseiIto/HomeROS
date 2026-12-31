@@ -18,6 +18,9 @@ path = "machine/language"
 [dependencies.packed]
 path = "../../../../tool/macro/packed"
 
+[dependencies.pcie]
+path = "../../../../device/pcie"
+
 [dependencies.uuid]
 path = "../../../uuid"
 
