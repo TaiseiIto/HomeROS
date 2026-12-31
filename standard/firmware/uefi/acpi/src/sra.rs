@@ -1,3 +1,5 @@
+mod processor_local;
+
 use core::{
     fmt::{Debug, Formatter, Result},
     marker::PhantomData,
@@ -41,6 +43,27 @@ struct Header {
     length: u8,
 }
 
+impl Header {
+    fn get_length(&self) -> usize {
+        self.length().into()
+    }
+
+    fn get_type(&self) -> Type {
+        self.typ().into()
+    }
+}
+
+impl Debug for Header {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        formatter
+            .debug_struct("Header")
+            .field("type", &self.get_type())
+            .field("length", &self.get_length())
+            .finish()
+    }
+}
+
+#[derive(Debug)]
 enum Type {
     ProcessorLocalApicSapic,
     Memory,
@@ -68,4 +91,4 @@ impl From<u8> for Type {
     }
 }
 
-trait Structure: Debug {}
+trait Affinity: Debug {}
