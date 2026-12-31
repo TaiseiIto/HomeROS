@@ -4,6 +4,7 @@ mod gic_its;
 mod gicc;
 mod memory;
 mod processor_local;
+mod rintc;
 
 use core::{
     fmt::{Debug, Formatter, Result},
@@ -143,7 +144,9 @@ impl<'a> Iterator for Affinities<'a> {
             Type::GenericPort => Self::Item::GenericPort(unsafe {
                 &*(header as *const Header as *const generic_port::Affinity)
             }),
-            _ => unimplemented!(),
+            Type::Rintc => {
+                Self::Item::Rintc(unsafe { &*(header as *const Header as *const rintc::Affinity) })
+            }
         })
     }
 }
@@ -157,4 +160,5 @@ enum Affinity<'a> {
     GicIts(&'a gic_its::Affinity),
     GenericInitiator(&'a generic_initiator::Affinity),
     GenericPort(&'a generic_port::Affinity),
+    Rintc(&'a rintc::Affinity),
 }
