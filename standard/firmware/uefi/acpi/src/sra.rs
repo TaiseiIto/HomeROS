@@ -1,10 +1,7 @@
-use {
-    super::Header,
-    core::{
-        fmt::{Debug, Formatter, Result},
-        marker::PhantomData,
-        mem::offset_of,
-    },
+use core::{
+    fmt::{Debug, Formatter, Result},
+    marker::PhantomData,
+    mem::offset_of,
 };
 
 /// # References
@@ -12,7 +9,7 @@ use {
 #[derive(packed::Accessor)]
 #[repr(C, packed)]
 pub struct Table {
-    header: Header,
+    header: super::Header,
     reserved: [u8; 12],
     structures: PhantomData<u8>,
 }
@@ -36,3 +33,39 @@ impl Debug for Table {
 impl super::Table for Table {
     fn initialize(&self) {}
 }
+
+#[derive(packed::Accessor)]
+#[repr(C, packed)]
+struct Header {
+    typ: u8,
+    length: u8,
+}
+
+enum Type {
+    ProcessorLocalApicSapic,
+    Memory,
+    ProcessorLocalX2Apic,
+    Gicc,
+    GicIts,
+    GenericInitiator,
+    GenericPort,
+    Rintc,
+}
+
+impl From<u8> for Type {
+    fn from(typ: u8) -> Self {
+        match typ {
+            0 => Self::ProcessorLocalApicSapic,
+            1 => Self::Memory,
+            2 => Self::ProcessorLocalX2Apic,
+            3 => Self::Gicc,
+            4 => Self::GicIts,
+            5 => Self::GenericInitiator,
+            6 => Self::GenericPort,
+            7 => Self::Rintc,
+            _ => panic!("Unknown Type {:#x?}", typ),
+        }
+    }
+}
+
+trait Structure: Debug {}
