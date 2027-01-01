@@ -9,20 +9,59 @@ mod header;
 
 use {
     alloc::collections::btree_map::BTreeMap,
-    core::fmt::{Debug, DebugStruct, Formatter, Result},
+    core::{
+        fmt::{Debug, DebugStruct, Formatter, Result},
+        ops::Range,
+    },
     header::Common as Header,
 };
 
+pub struct EcamWithBusRange<'a> {
+    ecam: &'a Ecam,
+    bus: Range<usize>,
+}
+
+impl<'a> EcamWithBusRange<'a> {
+    fn new(ecam: &'a Ecam, bus: Range<usize>) -> Self {
+        Self { ecam, bus }
+    }
+}
+
+impl Debug for EcamWithBusRange<'_> {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        let buses: BTreeMap<usize, BTreeMap<usize, BTreeMap<usize, &Header>>> = self.into();
+        buses.fmt(formatter)
+    }
+}
+
+impl<'a> From<&'a EcamWithBusRange<'a>>
+    for BTreeMap<usize, BTreeMap<usize, BTreeMap<usize, &'a Header>>>
+{
+    fn from(
+        EcamWithBusRange {
+            ecam: Ecam(buses),
+            bus,
+        }: &'a EcamWithBusRange<'a>,
+    ) -> Self {
+        bus.clone()
+            .filter_map(|index| {
+                let bus: BTreeMap<usize, BTreeMap<usize, &Header>> = (&buses[index]).into();
+                (!bus.is_empty()).then_some((index, bus))
+            })
+            .collect()
+    }
+}
+
 #[repr(transparent)]
-pub struct Ecam([Bus; 0x100]);
+struct Ecam([Bus; 0x100]);
 
 #[repr(transparent)]
 struct Bus([Device; 0x20]);
 
 impl Debug for Bus {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
-        let headers: BTreeMap<usize, BTreeMap<usize, &Header>> = self.into();
-        headers.fmt(formatter)
+        let devices: BTreeMap<usize, BTreeMap<usize, &Header>> = self.into();
+        devices.fmt(formatter)
     }
 }
 
