@@ -1,10 +1,26 @@
-use core::slice::Iter;
+use core::{
+    fmt::{self, Debug, Formatter},
+    slice::Iter,
+};
 
 /// # References
 /// * [PCI Express Base Specification Revision 5.0 Version 1.0](https://unibog.com/uvm/specs/PCI%205.pdf) 7.5.1.2.1 Base Address Registers
 #[repr(transparent)]
 pub struct Registers<const N: usize>([RegisterRaw; N]);
 
+impl<const N: usize> Registers<N> {
+    fn iter(&self) -> PrettyIterator<'_> {
+        self.into()
+    }
+}
+
+impl<const N: usize> Debug for Registers<N> {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> fmt::Result {
+        formatter.debug_list().entries(self.iter()).finish()
+    }
+}
+
+#[derive(Debug)]
 enum Pretty {
     Memory { prefetchable: bool, address: usize },
     Io { address: u32 },
