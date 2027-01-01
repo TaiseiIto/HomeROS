@@ -79,7 +79,7 @@ impl TryFrom<&Function> for &Common {
     type Error = ();
 
     fn try_from(function: &Function) -> Result<Self, Self::Error> {
-        unsafe { &*(function as *const Function as *const Self) }
+        unsafe { &*(function as *const Function as *const Common) }
             .check()
             .ok_or(())
     }
