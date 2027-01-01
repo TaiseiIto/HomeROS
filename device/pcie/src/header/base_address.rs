@@ -45,6 +45,27 @@ impl<'a, const N: usize> From<&'a Registers<N>> for PrettyIterator<'a> {
     }
 }
 
+impl Iterator for PrettyIterator<'_> {
+    type Item = Pretty;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        let register: &RegisterRaw = self.0.next()?;
+        if let Ok(memory_32bit) = register.try_into() {
+            let memory_32bit: Memory32Bit = memory_32bit;
+            Some(memory_32bit.into())
+        } else if let Ok(memory_64bit_low) = register.try_into() {
+            let memory_64bit_low: Memory64BitLow = memory_64bit_low;
+            let memory_64bit_high: Memory64BitHigh = self.0.next().unwrap().into();
+            Some((memory_64bit_low, memory_64bit_high).into())
+        } else if let Ok(io) = register.try_into() {
+            let io: Io = io;
+            Some(io.into())
+        } else {
+            None
+        }
+    }
+}
+
 #[io::overlap]
 union Register {
     memory_32bit: Memory32Bit,
