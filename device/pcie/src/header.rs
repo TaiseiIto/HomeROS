@@ -103,6 +103,27 @@ struct Type0 {
 
 const _: () = assert!(size_of::<Type0>() == 0x40);
 
+impl Type0 {
+    fn get_expansion_rom(&self) -> ExpansionRom {
+        self.expansion_rom().into()
+    }
+}
+
+impl Debug for Type0 {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        formatter
+            .debug_struct("Type0")
+            .field("base_address_registers", &self.base_address_registers())
+            .field("cardbus_cis_pointer", &self.cardbus_cis_pointer())
+            .field("subsystem_vendor_id", &self.subsystem_vendor_id())
+            .field("subsystem_id", &self.subsystem_id())
+            .field("expansion_rom", &self.get_expansion_rom())
+            .field("min_gnt", &self.min_gnt())
+            .field("max_lat", &self.max_lat())
+            .finish()
+    }
+}
+
 /// # References
 /// * [PCI Express Base Specification Revision 5.0 Version 1.0](https://unibog.com/uvm/specs/PCI%205.pdf) 7.5.1.2.4 Expansion ROM Base Address Register
 #[io::register]
