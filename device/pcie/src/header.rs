@@ -72,7 +72,7 @@ struct HeaderType {
 }
 
 /// # References
-/// * [PCI Express Base Specification Revision 5.0 Version 1.0](https://unibog.com/uvm/specs/PCI%205.pdf) 7.5.1.1.10 BIST Regsiter
+/// * [PCI Express Base Specification Revision 5.0 Version 1.0](https://unibog.com/uvm/specs/PCI%205.pdf) 7.5.1.1.10 BIST Register
 #[io::register]
 struct Bist {
     completion_code: [bool; 4],
@@ -85,9 +85,9 @@ struct Bist {
 /// * [PCI Express Base Specification Revision 5.0 Version 1.0](https://unibog.com/uvm/specs/PCI%205.pdf) 7.5.1.2 Type 0 Configuration Space Header
 #[derive(packed::Accessor)]
 #[repr(C, packed)]
-pub struct Type0 {
+struct Type0 {
     reserved0: [u32; 4],
-    base_address_registers: [u32; 6],
+    base_address_registers: BaseAddressRegisters<6>,
     cardbus_cis_pointer: u32,
     subsystem_vendor_id: u16,
     subsystem_id: u16,
@@ -100,9 +100,14 @@ pub struct Type0 {
 const _: () = assert!(size_of::<Type0>() == 0x40);
 
 /// # References
+/// * [PCI Express Base Specification Revision 5.0 Version 1.0](https://unibog.com/uvm/specs/PCI%205.pdf) 7.5.1.2.1 Base Address Registers
+#[repr(transparent)]
+struct BaseAddressRegisters<const N: usize>([u32; N]);
+
+/// # References
 /// * [PCI Express Base Specification Revision 5.0 Version 1.0](https://unibog.com/uvm/specs/PCI%205.pdf) 7.5.1.2.4 Expansion ROM Base Address Register
 #[io::register]
-pub struct ExpansionRom {
+struct ExpansionRom {
     enable: bool,
     validation_status: [bool; 3],
     validation_details: [bool; 4],
