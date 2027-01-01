@@ -69,6 +69,8 @@ pub enum Code {
     OtherMultimedia,                             // 04 80 00
     Ram,                                         // 05 00 00
     Flash,                                       // 05 01 00
+    CxlMemoryVendorSpecific,                     // 05 02 00
+    CxlMemory,                                   // 05 02 10
     OtherMemory,                                 // 05 80 00
     HostBridge,                                  // 06 00 00
     IsaBridge,                                   // 06 01 00
@@ -151,6 +153,7 @@ pub enum Code {
     UsbOhc,                                      // 0c 03 10
     UsbEhc,                                      // 0c 03 20
     UsbXhc,                                      // 0c 03 30
+    Usb4,                                        // 0c 03 40
     UsbNoSpecificProgrammingInterface,           // 0c 03 80
     UsbNoHostController,                         // 0c 03 fe
     FibreChannel,                                // 0c 04 00
@@ -190,6 +193,7 @@ pub enum Code {
     ManagementCard,                              // 11 20 00
     OtherDataAcquisitionAndSignalProcessing,     // 11 80 00
     ProcessingAccelerator,                       // 12 00 00
+    Sdxi,                                        // 12 01 00
     NonEssentialInstrumentationFunction,         // 13 00 00
 }
 
@@ -252,6 +256,8 @@ impl From<&Register> for Code {
             (0x04, 0x80, 0x00) => Self::OtherMultimedia,         // 04 80 00
             (0x05, 0x00, 0x00) => Self::Ram,                     // 05 00 00
             (0x05, 0x01, 0x00) => Self::Flash,                   // 05 01 00
+            (0x05, 0x02, 0x00) => Self::CxlMemoryVendorSpecific, // 05 02 00
+            (0x05, 0x02, 0x10) => Self::CxlMemory,               // 05 02 10
             (0x05, 0x80, 0x00) => Self::OtherMemory,             // 05 80 00
             (0x06, 0x00, 0x00) => Self::HostBridge,              // 06 00 00
             (0x06, 0x01, 0x00) => Self::IsaBridge,               // 06 01 00
@@ -336,6 +342,7 @@ impl From<&Register> for Code {
             (0x0c, 0x03, 0x10) => Self::UsbOhc,                  // 0c 03 10
             (0x0c, 0x03, 0x20) => Self::UsbEhc,                  // 0c 03 20
             (0x0c, 0x03, 0x30) => Self::UsbXhc,                  // 0c 03 30
+            (0x0c, 0x03, 0x40) => Self::Usb4,                    // 0c 03 40
             (0x0c, 0x03, 0x80) => Self::UsbNoSpecificProgrammingInterface, // 0c 03 80
             (0x0c, 0x03, 0xfe) => Self::UsbNoHostController,     // 0c 03 fe
             (0x0c, 0x04, 0x00) => Self::FibreChannel,            // 0c 04 00
@@ -377,6 +384,7 @@ impl From<&Register> for Code {
             (0x11, 0x20, 0x00) => Self::ManagementCard,          // 11 20 00
             (0x11, 0x80, 0x00) => Self::OtherDataAcquisitionAndSignalProcessing, // 11 80 00
             (0x12, 0x00, 0x00) => Self::ProcessingAccelerator,   // 12 00 00
+            (0x12, 0x01, 0x00) => Self::Sdxi,                    // 12 01 00
             (0x13, 0x00, 0x00) => Self::NonEssentialInstrumentationFunction, // 13 00 00
             (base_class, sub_class, programming_interface) => panic!(
                 "Unknown class (base_class = {:#x?}, sub_class = {:#x?}, programming_interface = {:#x?})",
