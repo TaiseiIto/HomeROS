@@ -1,4 +1,5 @@
 mod base_address;
+mod class;
 
 use {
     super::Function,
@@ -15,9 +16,7 @@ pub struct Common {
     command: CommandRaw,
     status: StatusRaw,
     revision_id: u8,
-    programming_interface: u8,
-    sub_class_code: u8,
-    base_class_code: u8,
+    class_code: class::Register,
     cache_line_size: u8,
     master_latency_timer: u8,
     header_type: HeaderTypeRaw,
@@ -63,9 +62,7 @@ impl Debug for Common {
             .field("command", &self.get_command())
             .field("status", &self.get_status())
             .field("revision_id", &self.revision_id())
-            .field("programming_interface", &self.programming_interface())
-            .field("sub_class_code", &self.sub_class_code())
-            .field("base_class_code", &self.base_class_code())
+            .field("class_code", &self.class_code())
             .field("cache_line_size", &self.cache_line_size())
             .field("master_latency_timer", &self.master_latency_timer())
             .field("header_type", &self.get_header_type())
