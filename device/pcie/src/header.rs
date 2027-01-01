@@ -165,6 +165,55 @@ struct Type1 {
 
 const _: () = assert!(size_of::<Type1>() == 0x40);
 
+impl Type1 {
+    fn get_secondary_status(&self) -> SecondaryStatus {
+        self.secondary_status().into()
+    }
+
+    fn get_expansion_rom(&self) -> ExpansionRom {
+        self.expansion_rom().into()
+    }
+
+    fn get_bridge_control(&self) -> BridgeControl {
+        self.bridge_control().into()
+    }
+}
+
+impl Debug for Type1 {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        formatter
+            .debug_struct("Type1")
+            .field("base_address_registers", &self.base_address_registers())
+            .field("primary_bus_number", &self.primary_bus_number())
+            .field("secondary_bus_number", &self.secondary_bus_number())
+            .field("subordinate_bus_number", &self.subordinate_bus_number())
+            .field("secondary_latency_timer", &self.secondary_latency_timer())
+            .field("io_base", &self.io_base())
+            .field("io_limit", &self.io_limit())
+            .field("secondary_status", &self.get_secondary_status())
+            .field("memory_base", &self.memory_base())
+            .field("memory_limit", &self.memory_limit())
+            .field("prefetchable_memory_base", &self.prefetchable_memory_base())
+            .field(
+                "prefetchable_memory_limit",
+                &self.prefetchable_memory_limit(),
+            )
+            .field(
+                "prefetchable_memory_base_upper_32bits",
+                &self.prefetchable_memory_base_upper_32bits(),
+            )
+            .field(
+                "prefetchable_memory_limit_upper_32bits",
+                &self.prefetchable_memory_limit_upper_32bits(),
+            )
+            .field("io_base_upper_16bits", &self.io_base_upper_16bits())
+            .field("io_limit_upper_16bits", &self.io_limit_upper_16bits())
+            .field("expansion_rom", &self.get_expansion_rom())
+            .field("bridge_control", &self.get_bridge_control())
+            .finish()
+    }
+}
+
 /// # References
 /// * [PCI Express Base Specification Revision 5.0 Version 1.0](https://unibog.com/uvm/specs/PCI%205.pdf) 7.5.1.3.7 Secondary Status Register
 #[io::register]
