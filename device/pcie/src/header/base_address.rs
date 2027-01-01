@@ -1,3 +1,5 @@
+use core::slice::Iter;
+
 /// # References
 /// * [PCI Express Base Specification Revision 5.0 Version 1.0](https://unibog.com/uvm/specs/PCI%205.pdf) 7.5.1.2.1 Base Address Registers
 #[repr(transparent)]
@@ -35,7 +37,7 @@ impl From<(Memory64BitLow, Memory64BitHigh)> for Pretty {
     }
 }
 
-struct PrettyIterator<'a, T: Iterator<Item = &'a RegisterRaw>>(T);
+struct PrettyIterator<'a>(Iter<'a, RegisterRaw>);
 
 #[io::overlap]
 union Register {
