@@ -114,3 +114,33 @@ struct ExpansionRom {
     __: [bool; 3],
     base_address: [bool; 21],
 }
+
+/// # References
+/// * [PCI Express Base Specification Revision 5.0 Version 1.0](https://unibog.com/uvm/specs/PCI%205.pdf) 7.5.1.3 Type 1 Configuration Space Header
+#[derive(packed::Accessor)]
+#[repr(C, packed)]
+struct Type1 {
+    reserved0: [u32; 4],
+    base_address_registers: BaseAddressRegisters<2>,
+    primary_bus_number: u8,
+    secondary_bus_number: u8,
+    subordinate_bus_number: u8,
+    secondary_latency_timer: u8,
+    io_base: u8,
+    io_limit: u8,
+    secondary_status: u16,
+    memory_base: u16,
+    memory_limit: u16,
+    prefetchable_memory_base: u16,
+    prefetchable_memory_limit: u16,
+    prefetchable_memory_base_upper_32bits: u32,
+    prefetchable_memory_limit_upper_32bits: u32,
+    io_base_upper_16bits: u16,
+    io_limit_upper_16bits: u16,
+    reserved1: u32,
+    expansion_rom: ExpansionRomRaw,
+    reserved2: u16,
+    bridge_control: u16,
+}
+
+const _: () = assert!(size_of::<Type1>() == 0x40);
