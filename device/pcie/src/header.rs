@@ -6,13 +6,15 @@ pub struct Common {
     vendor_id: u16,
     device_id: u16,
     command: CommandRaw,
-    status: u16,
+    status: StatusRaw,
     revision_id: u8,
-    class_code: [u8; 3],
+    programming_interface: u8,
+    sub_class_code: u8,
+    base_class_code: u8,
     cache_line_size: u8,
     master_latency_timer: u8,
-    header_type: u8,
-    bist: u8,
+    header_type: HeaderTypeRaw,
+    bist: BistRaw,
     reserved0: [u32; 9],
     capabilities_pointer: u8,
     reserved1: [u8; 7],
@@ -37,4 +39,42 @@ struct Command {
     fast_back_to_back_transactions_enable: bool,
     interrupt_disable: bool,
     __: [bool; 5],
+}
+
+/// # References
+/// * [PCI Express Base Specification Revision 5.0 Version 1.0](https://unibog.com/uvm/specs/PCI%205.pdf) 7.5.1.1.4 StatusRegister
+#[io::register]
+struct Status {
+    immediate_readiness: bool,
+    __: [bool; 2],
+    interrupt_status: bool,
+    capabilities_list: bool,
+    capable_66mhz: bool,
+    __: bool,
+    fast_back_to_back_transactions_capable: bool,
+    master_data_parity_error: bool,
+    devsel_timing: [bool; 2],
+    signaled_target_abort: bool,
+    received_target_abort: bool,
+    received_master_abort: bool,
+    signaled_system_error: bool,
+    detected_parity_error: bool,
+}
+
+/// # References
+/// * [PCI Express Base Specification Revision 5.0 Version 1.0](https://unibog.com/uvm/specs/PCI%205.pdf) 7.5.1.1.9 Header Type Register
+#[io::register]
+struct HeaderType {
+    header_layout: [bool; 7],
+    multi_function_device: bool,
+}
+
+/// # References
+/// * [PCI Express Base Specification Revision 5.0 Version 1.0](https://unibog.com/uvm/specs/PCI%205.pdf) 7.5.1.1.10 BIST Regsiter
+#[io::register]
+struct Bist {
+    completion_code: [bool; 4],
+    __: [bool; 2],
+    start_bist: bool,
+    bist_capable: bool,
 }
