@@ -19,6 +19,27 @@ pub struct Ecam([Bus; 0x100]);
 #[repr(transparent)]
 struct Bus([Device; 0x20]);
 
+impl Debug for Bus {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        let headers: BTreeMap<usize, BTreeMap<usize, &Header>> = self.into();
+        headers.fmt(formatter)
+    }
+}
+
+impl<'a> From<&'a Bus> for BTreeMap<usize, BTreeMap<usize, &'a Header>> {
+    fn from(Bus(devices): &'a Bus) -> Self {
+        devices
+            .as_slice()
+            .iter()
+            .enumerate()
+            .filter_map(|(index, device)| {
+                let device: BTreeMap<usize, &Header> = device.into();
+                (!device.is_empty()).then_some((index, device))
+            })
+            .collect()
+    }
+}
+
 #[repr(transparent)]
 struct Device([Function; 0x8]);
 
