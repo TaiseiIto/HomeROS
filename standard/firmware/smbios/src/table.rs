@@ -1,4 +1,5 @@
 pub mod baseboard_information;
+pub mod cache_information;
 pub mod memory;
 pub mod oem;
 pub mod physical_memory_array;
