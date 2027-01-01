@@ -16,6 +16,7 @@ pub mod rsd;
 mod sra;
 mod ssd;
 mod wae;
+mod wsm;
 mod xsd;
 
 use core::{
@@ -64,9 +65,10 @@ impl Header {
             "HPET" => unsafe { &*(header as *const hpet::Table) },
             "MCFG" => unsafe { &*(header as *const mcfg::Table) },
             "RSDT" => unsafe { &*(header as *const rsd::Table) },
-            "WAET" => unsafe { &*(header as *const wae::Table) },
             "SRAT" => unsafe { &*(header as *const sra::Table) },
             "SSDT" => unsafe { &*(header as *const ssd::Table) },
+            "WAET" => unsafe { &*(header as *const wae::Table) },
+            "WSMT" => unsafe { &*(header as *const wsm::Table) },
             signature => panic!("Unknown type {:#x?}", signature),
         }
     }
