@@ -43,6 +43,16 @@ union Register {
     io: Io,
 }
 
+/// # References
+/// * [PCI Express Base Specification Revision 5.0 Version 1.0](https://unibog.com/uvm/specs/PCI%205.pdf) 7.5.1.2.1 Base Address Registers, Figure 7-11 Base Address Register for Memory
+#[io::register]
+struct Memory32Bit {
+    memory_space_indicator: bool,
+    memory_type: [bool; 2],
+    prefetchable: bool,
+    base_address: [bool; 28],
+}
+
 impl TryFrom<&RegisterRaw> for Memory32Bit {
     type Error = ();
 
@@ -58,21 +68,23 @@ impl TryFrom<&RegisterRaw> for Memory32Bit {
 /// # References
 /// * [PCI Express Base Specification Revision 5.0 Version 1.0](https://unibog.com/uvm/specs/PCI%205.pdf) 7.5.1.2.1 Base Address Registers, Figure 7-11 Base Address Register for Memory
 #[io::register]
-struct Memory32Bit {
+struct Memory64BitLow {
     memory_space_indicator: bool,
     memory_type: [bool; 2],
     prefetchable: bool,
     base_address: [bool; 28],
 }
 
-/// # References
-/// * [PCI Express Base Specification Revision 5.0 Version 1.0](https://unibog.com/uvm/specs/PCI%205.pdf) 7.5.1.2.1 Base Address Registers, Figure 7-11 Base Address Register for Memory
-#[io::register]
-struct Memory64BitLow {
-    memory_space_indicator: bool,
-    memory_type: [bool; 2],
-    prefetchable: bool,
-    base_address: [bool; 28],
+impl TryFrom<&RegisterRaw> for Memory64BitLow {
+    type Error = ();
+
+    fn try_from(register_raw: &RegisterRaw) -> Result<Self, Self::Error> {
+        let memory_64bit: Self = unsafe { register_raw.read_memory() }.read_memory_64bit_low();
+        (!memory_64bit.read_memory_space_indicator_bit()
+            && memory_64bit.read_memory_type_shift() == 0x10)
+            .then_some(memory_64bit)
+            .ok_or(())
+    }
 }
 
 #[io::register]
