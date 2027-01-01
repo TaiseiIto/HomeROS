@@ -1,6 +1,9 @@
 mod base_address;
 
-use core::fmt::{Debug, Formatter, Result};
+use {
+    super::Function,
+    core::fmt::{Debug, Formatter, Result},
+};
 
 /// # References
 /// * [PCI Express Base Specification Revision 5.0 Version 1.0](https://unibog.com/uvm/specs/PCI%205.pdf) 7.5.1.1 Type 0/1 Common Configuration Space
@@ -68,6 +71,12 @@ impl Debug for Common {
             .field("interrupt_pin", &self.interrupt_pin())
             .field("type_specific", &self.type_specific())
             .finish()
+    }
+}
+
+impl From<&Function> for &Common {
+    fn from(function: &Function) -> Self {
+        unsafe { &*(function as *const Function as *const Self) }
     }
 }
 

@@ -5,6 +5,11 @@
 
 mod header;
 
+use {
+    core::fmt::{Debug, Formatter, Result},
+    header::Common as Header,
+};
+
 #[repr(transparent)]
 pub struct Ecam([Bus; 0x100]);
 
@@ -16,3 +21,18 @@ struct Device([Function; 0x8]);
 
 #[repr(transparent)]
 struct Function([u8; 0x1000]);
+
+impl Function {
+    fn header(&self) -> &Header {
+        self.into()
+    }
+}
+
+impl Debug for Function {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        formatter
+            .debug_struct("Function")
+            .field("header", &self.header())
+            .finish()
+    }
+}
