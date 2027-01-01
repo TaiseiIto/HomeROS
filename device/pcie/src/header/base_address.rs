@@ -53,14 +53,23 @@ struct Memory32Bit {
     base_address: [bool; 28],
 }
 
+impl Memory32Bit {
+    fn check(self) -> Option<Self> {
+        matches!(
+            ((&self).into(), (&self).into()),
+            (Type::Memory, MemoryType::Bits32)
+        )
+        .then_some(self)
+    }
+}
+
 impl TryFrom<&RegisterRaw> for Memory32Bit {
     type Error = ();
 
     fn try_from(register_raw: &RegisterRaw) -> Result<Self, Self::Error> {
-        let memory_32bit: Self = unsafe { register_raw.read_memory() }.read_memory_32bit();
-        (!memory_32bit.read_memory_space_indicator_bit()
-            && memory_32bit.read_memory_type_shift() == 0b00)
-            .then_some(memory_32bit)
+        unsafe { register_raw.read_memory() }
+            .read_memory_32bit()
+            .check()
             .ok_or(())
     }
 }
@@ -75,14 +84,23 @@ struct Memory64BitLow {
     base_address: [bool; 28],
 }
 
+impl Memory64BitLow {
+    fn check(self) -> Option<Self> {
+        matches!(
+            ((&self).into(), (&self).into()),
+            (Type::Memory, MemoryType::Bits64)
+        )
+        .then_some(self)
+    }
+}
+
 impl TryFrom<&RegisterRaw> for Memory64BitLow {
     type Error = ();
 
     fn try_from(register_raw: &RegisterRaw) -> Result<Self, Self::Error> {
-        let memory_64bit: Self = unsafe { register_raw.read_memory() }.read_memory_64bit_low();
-        (!memory_64bit.read_memory_space_indicator_bit()
-            && memory_64bit.read_memory_type_shift() == 0x10)
-            .then_some(memory_64bit)
+        unsafe { register_raw.read_memory() }
+            .read_memory_64bit_low()
+            .check()
             .ok_or(())
     }
 }
@@ -99,4 +117,77 @@ struct Io {
     io_space_indicator: bool,
     __: bool,
     base_address: [bool; 30],
+}
+
+impl Io {
+    fn check(self) -> Option<Self> {
+        matches!((&self).into(), Type::Io).then_some(self)
+    }
+}
+
+impl TryFrom<&RegisterRaw> for Io {
+    type Error = ();
+
+    fn try_from(register_raw: &RegisterRaw) -> Result<Self, Self::Error> {
+        unsafe { register_raw.read_memory() }
+            .read_io()
+            .check()
+            .ok_or(())
+    }
+}
+
+enum Type {
+    Memory,
+    Io,
+}
+
+impl From<&Memory32Bit> for Type {
+    fn from(memory_32bit: &Memory32Bit) -> Self {
+        memory_32bit.read_memory_space_indicator_bit().into()
+    }
+}
+
+impl From<&Memory64BitLow> for Type {
+    fn from(memory_64bit_low: &Memory64BitLow) -> Self {
+        memory_64bit_low.read_memory_space_indicator_bit().into()
+    }
+}
+
+impl From<&Io> for Type {
+    fn from(io: &Io) -> Self {
+        io.read_io_space_indicator_bit().into()
+    }
+}
+
+impl From<bool> for Type {
+    fn from(typ: bool) -> Self {
+        if typ { Self::Io } else { Self::Memory }
+    }
+}
+
+enum MemoryType {
+    Bits32,
+    Bits64,
+}
+
+impl From<&Memory32Bit> for MemoryType {
+    fn from(memory_32bit: &Memory32Bit) -> Self {
+        memory_32bit.read_memory_type_shift().into()
+    }
+}
+
+impl From<&Memory64BitLow> for MemoryType {
+    fn from(memory_64bit_low: &Memory64BitLow) -> Self {
+        memory_64bit_low.read_memory_type_shift().into()
+    }
+}
+
+impl From<u32> for MemoryType {
+    fn from(typ: u32) -> Self {
+        match typ {
+            0b00 => Self::Bits32,
+            0b10 => Self::Bits64,
+            _ => panic!("Unknown Type {:#x?}", typ),
+        }
+    }
 }
