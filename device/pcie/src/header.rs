@@ -128,7 +128,7 @@ struct Type1 {
     secondary_latency_timer: u8,
     io_base: u8,
     io_limit: u8,
-    secondary_status: u16,
+    secondary_status: SecondaryStatusRaw,
     memory_base: u16,
     memory_limit: u16,
     prefetchable_memory_base: u16,
@@ -140,7 +140,43 @@ struct Type1 {
     reserved1: u32,
     expansion_rom: ExpansionRomRaw,
     reserved2: u16,
-    bridge_control: u16,
+    bridge_control: BridgeControlRaw,
 }
 
 const _: () = assert!(size_of::<Type1>() == 0x40);
+
+/// # References
+/// * [PCI Express Base Specification Revision 5.0 Version 1.0](https://unibog.com/uvm/specs/PCI%205.pdf) 7.5.1.3.7 Secondary Status Register
+#[io::register]
+struct SecondaryStatus {
+    __: [bool; 5],
+    capable_66mhz: bool,
+    __: bool,
+    fast_back_to_back_transactions_capable: bool,
+    master_data_parity_error: bool,
+    devsel_timing: [bool; 2],
+    signaled_target_abort: bool,
+    received_target_abort: bool,
+    received_master_abort: bool,
+    received_system_error: bool,
+    detected_parity_error: bool,
+}
+
+/// # References
+/// * [PCI Express Base Specification Revision 5.0 Version 1.0](https://unibog.com/uvm/specs/PCI%205.pdf) 7.5.1.3.13 Bridge Control Register
+#[io::register]
+struct BridgeControl {
+    parity_error_response_enable: bool,
+    serr_enable: bool,
+    isa_enable: bool,
+    vga_enable: bool,
+    vga_16bit_decode: bool,
+    master_abort_mode: bool,
+    secondary_bus_reset: bool,
+    fast_back_to_back_transactions_enable: bool,
+    primary_discard_timer: bool,
+    secondary_discard_timer: bool,
+    discard_timer_status: bool,
+    discard_timer_serr_enable: bool,
+    __: [bool; 4],
+}
