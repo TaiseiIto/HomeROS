@@ -39,6 +39,12 @@ impl From<(Memory64BitLow, Memory64BitHigh)> for Pretty {
 
 struct PrettyIterator<'a>(Iter<'a, RegisterRaw>);
 
+impl<'a, const N: usize> From<&'a Registers<N>> for PrettyIterator<'a> {
+    fn from(Registers(registers): &'a Registers<N>) -> Self {
+        Self(registers.as_slice().iter())
+    }
+}
+
 #[io::overlap]
 union Register {
     memory_32bit: Memory32Bit,
