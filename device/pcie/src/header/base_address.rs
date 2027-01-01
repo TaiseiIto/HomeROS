@@ -43,6 +43,18 @@ union Register {
     io: Io,
 }
 
+impl TryFrom<&RegisterRaw> for Memory32Bit {
+    type Error = ();
+
+    fn try_from(register_raw: &RegisterRaw) -> Result<Self, Self::Error> {
+        let memory_32bit: Self = unsafe { register_raw.read_memory() }.read_memory_32bit();
+        (!memory_32bit.read_memory_space_indicator_bit()
+            && memory_32bit.read_memory_type_shift() == 0b00)
+            .then_some(memory_32bit)
+            .ok_or(())
+    }
+}
+
 /// # References
 /// * [PCI Express Base Specification Revision 5.0 Version 1.0](https://unibog.com/uvm/specs/PCI%205.pdf) 7.5.1.2.1 Base Address Registers, Figure 7-11 Base Address Register for Memory
 #[io::register]
