@@ -23,6 +23,8 @@ pub struct Common {
     reserved2: u16,
 }
 
+const _: () = assert!(size_of::<Common>() == 0x40);
+
 /// # References
 /// * [PCI Express Base Specification Revision 5.0 Version 1.0](https://unibog.com/uvm/specs/PCI%205.pdf) 7.5.1.1.3 Command Register
 #[io::register]
@@ -78,3 +80,21 @@ struct Bist {
     start_bist: bool,
     bist_capable: bool,
 }
+
+/// # References
+/// * [PCI Express Base Specification Revision 5.0 Version 1.0](https://unibog.com/uvm/specs/PCI%205.pdf) 7.5.1.2 Type 0 Configuration Space Header
+#[derive(packed::Accessor)]
+#[repr(C, packed)]
+pub struct Type0 {
+    reserved0: [u32; 4],
+    base_address_registers: [u32; 6],
+    cardbus_cis_pointer: u32,
+    subsystem_vendor_id: u16,
+    subsystem_id: u16,
+    expansion_rom_base_address: u32,
+    reserved1: [u16; 5],
+    min_gnt: u8,
+    max_lat: u8,
+}
+
+const _: () = assert!(size_of::<Type0>() == 0x40);
