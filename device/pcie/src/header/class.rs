@@ -23,7 +23,11 @@ impl Debug for Register {
 pub enum Code {
     AllCurrentlyImplemented,                     // 00 00 00
     VgaCompatibleDevice,                         // 00 01 00
-    Scsi { programming_interface: u8 },          // 01 00 xx
+    ScsiControllerVendorSpecific,                // 01 00 00
+    ScsiStorageDeviceHddSsdRaid,                 // 01 00 11
+    ScsiControllerHostBusAdapter,                // 01 00 12
+    ScsiStorageDeviceAndScsiController,          // 01 00 13
+    ScsiStorageDevice,                           // 01 00 21
     Ide { programming_interface: u8 },           // 01 01 xx
     FloppyDisk,                                  // 01 02 00
     IpiBus,                                      // 01 03 00
@@ -198,9 +202,11 @@ impl From<&Register> for Code {
         ) {
             (0x00, 0x00, 0x00) => Self::AllCurrentlyImplemented, // 00 00 00
             (0x00, 0x01, 0x00) => Self::VgaCompatibleDevice,     // 00 01 00
-            (0x01, 0x00, programming_interface) => Self::Scsi {
-                programming_interface,
-            }, // 01 00 xx
+            (0x01, 0x00, 0x00) => Self::ScsiControllerVendorSpecific, // 01 00 00
+            (0x01, 0x00, 0x11) => Self::ScsiStorageDeviceHddSsdRaid, // 01 00 11
+            (0x01, 0x00, 0x12) => Self::ScsiControllerHostBusAdapter, // 01 00 12
+            (0x01, 0x00, 0x13) => Self::ScsiStorageDeviceAndScsiController, // 01 00 13
+            (0x01, 0x00, 0x21) => Self::ScsiStorageDevice,       // 01 00 21
             (0x01, 0x01, programming_interface) => Self::Ide {
                 programming_interface,
             }, // 01 01 xx
