@@ -27,6 +27,8 @@ pub struct Common {
     reserved2: u16,
 }
 
+const _: () = assert!(size_of::<Common>() == 0x40);
+
 impl Common {
     fn get_command(&self) -> Command {
         self.command().into()
@@ -39,9 +41,35 @@ impl Common {
     fn get_header_type(&self) -> HeaderType {
         self.header_type().into()
     }
+
+    fn type_specific(&self) -> TypeSpecific<'_> {
+        self.into()
+    }
 }
 
-const _: () = assert!(size_of::<Common>() == 0x40);
+impl Debug for Common {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        formatter
+            .debug_struct("Common")
+            .field("vendor_id", &self.vendor_id())
+            .field("device_id", &self.device_id())
+            .field("command", &self.get_command())
+            .field("status", &self.get_status())
+            .field("revision_id", &self.revision_id())
+            .field("programming_interface", &self.programming_interface())
+            .field("sub_class_code", &self.sub_class_code())
+            .field("base_class_code", &self.base_class_code())
+            .field("cache_line_size", &self.cache_line_size())
+            .field("master_latency_timer", &self.master_latency_timer())
+            .field("header_type", &self.get_header_type())
+            .field("bist", &self.bist())
+            .field("capabilities_pointer", &self.capabilities_pointer())
+            .field("interrupt_line", &self.interrupt_line())
+            .field("interrupt_pin", &self.interrupt_pin())
+            .field("type_specific", &self.type_specific())
+            .finish()
+    }
+}
 
 /// # References
 /// * [PCI Express Base Specification Revision 5.0 Version 1.0](https://unibog.com/uvm/specs/PCI%205.pdf) 7.5.1.1.3 Command Register
@@ -120,6 +148,7 @@ struct Bist {
     bist_capable: bool,
 }
 
+#[derive(Debug)]
 enum TypeSpecific<'a> {
     Type0(&'a Type0),
     Type1(&'a Type1),
