@@ -91,10 +91,21 @@ pub struct Type0 {
     cardbus_cis_pointer: u32,
     subsystem_vendor_id: u16,
     subsystem_id: u16,
-    expansion_rom_base_address: u32,
+    expansion_rom: ExpansionRomRaw,
     reserved1: [u16; 5],
     min_gnt: u8,
     max_lat: u8,
 }
 
 const _: () = assert!(size_of::<Type0>() == 0x40);
+
+/// # References
+/// * [PCI Express Base Specification Revision 5.0 Version 1.0](https://unibog.com/uvm/specs/PCI%205.pdf) 7.5.1.2.4 Expansion ROM Base Address Register
+#[io::register]
+pub struct ExpansionRom {
+    enable: bool,
+    validation_status: [bool; 3],
+    validation_details: [bool; 4],
+    __: [bool; 3],
+    base_address: [bool; 21],
+}
