@@ -27,6 +27,20 @@ pub struct Common {
     reserved2: u16,
 }
 
+impl Common {
+    fn get_command(&self) -> Command {
+        self.command().into()
+    }
+
+    fn get_status(&self) -> Status {
+        self.status().into()
+    }
+
+    fn get_header_type(&self) -> HeaderType {
+        self.header_type().into()
+    }
+}
+
 const _: () = assert!(size_of::<Common>() == 0x40);
 
 /// # References
@@ -75,6 +89,27 @@ struct HeaderType {
     multi_function_device: bool,
 }
 
+enum Type {
+    Zero,
+    One,
+}
+
+impl From<&Common> for Type {
+    fn from(common: &Common) -> Self {
+        (&common.get_header_type()).into()
+    }
+}
+
+impl From<&HeaderType> for Type {
+    fn from(header_type: &HeaderType) -> Self {
+        match header_type.read_header_layout_mask() {
+            0 => Self::Zero,
+            1 => Self::One,
+            _ => panic!("Unknown Type {:#x?}", header_type),
+        }
+    }
+}
+
 /// # References
 /// * [PCI Express Base Specification Revision 5.0 Version 1.0](https://unibog.com/uvm/specs/PCI%205.pdf) 7.5.1.1.10 BIST Register
 #[io::register]
@@ -83,6 +118,20 @@ struct Bist {
     __: [bool; 2],
     start_bist: bool,
     bist_capable: bool,
+}
+
+enum TypeSpecific<'a> {
+    Type0(&'a Type0),
+    Type1(&'a Type1),
+}
+
+impl<'a> From<&'a Common> for TypeSpecific<'a> {
+    fn from(common: &'a Common) -> Self {
+        match common.into() {
+            Type::Zero => Self::Type0(unsafe { &*(common as *const Common as *const Type0) }),
+            Type::One => Self::Type1(unsafe { &*(common as *const Common as *const Type1) }),
+        }
+    }
 }
 
 /// # References
