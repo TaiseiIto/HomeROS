@@ -6,7 +6,7 @@
 mod header;
 
 use {
-    core::fmt::{Debug, Formatter, Result},
+    core::fmt::{Debug, DebugStruct, Formatter, Result},
     header::Common as Header,
 };
 
@@ -30,9 +30,10 @@ impl Function {
 
 impl Debug for Function {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
-        formatter
-            .debug_struct("Function")
-            .field("header", &self.header())
-            .finish()
+        let mut debug_struct: DebugStruct = formatter.debug_struct("Function");
+        if let Some(header) = self.header() {
+            debug_struct.field("header", header);
+        }
+        debug_struct.finish()
     }
 }
