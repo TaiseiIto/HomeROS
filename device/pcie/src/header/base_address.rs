@@ -3,6 +3,38 @@
 #[repr(transparent)]
 pub struct Registers<const N: usize>([RegisterRaw; N]);
 
+enum Pretty {
+    Memory { prefetchable: bool, address: usize },
+    Io { address: u32 },
+}
+
+impl From<Io> for Pretty {
+    fn from(io: Io) -> Self {
+        Self::Io {
+            address: io.read_base_address_mask(),
+        }
+    }
+}
+
+impl From<Memory32Bit> for Pretty {
+    fn from(memory_32bit: Memory32Bit) -> Self {
+        Self::Memory {
+            prefetchable: memory_32bit.read_prefetchable_bit(),
+            address: memory_32bit.read_base_address_mask() as usize,
+        }
+    }
+}
+
+impl From<(Memory64BitLow, Memory64BitHigh)> for Pretty {
+    fn from((low, high): (Memory64BitLow, Memory64BitHigh)) -> Self {
+        Self::Memory {
+            prefetchable: low.read_prefetchable_bit(),
+            address: ((high.read_base_address_mask() as usize) << 32)
+                + (low.read_base_address_mask() as usize),
+        }
+    }
+}
+
 #[io::overlap]
 union Register {
     memory_32bit: Memory32Bit,
