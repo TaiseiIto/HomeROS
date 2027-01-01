@@ -5,6 +5,7 @@ use {
         marker::PhantomData,
         mem::{offset_of, size_of},
     },
+    pcie::{Ecam, EcamWithBusRange},
 };
 
 /// # References
@@ -50,14 +51,24 @@ struct Allocation {
     reserved: u32,
 }
 
+impl Allocation {
+    fn ecam<'a>(&'a self) -> EcamWithBusRange<'a> {
+        self.into()
+    }
+}
+
+impl<'a> From<&'a Allocation> for EcamWithBusRange<'a> {
+    fn from(allocation: &'a Allocation) -> Self {
+        let ecam: &Ecam = unsafe { &*(allocation.base_address() as usize as *const Ecam) };
+        let bus_number: Vec<usize> = ((allocation.start_pci_bus_number() as usize)
+            ..=(allocation.end_pci_bus_number() as usize))
+            .collect();
+        Self::new(ecam, bus_number)
+    }
+}
+
 impl Debug for Allocation {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
-        formatter
-            .debug_struct("Allocation")
-            .field("base_address", &self.base_address())
-            .field("pci_segment_group_number", &self.pci_segment_group_number())
-            .field("start_pci_bus_number", &self.start_pci_bus_number())
-            .field("end_pci_bus_number", &self.end_pci_bus_number())
-            .finish()
+        self.ecam().fmt(formatter)
     }
 }

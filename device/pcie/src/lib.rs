@@ -8,21 +8,21 @@ extern crate alloc;
 mod header;
 
 use {
-    alloc::collections::btree_map::BTreeMap,
-    core::{
-        fmt::{Debug, DebugStruct, Formatter, Result},
-        ops::Range,
-    },
+    alloc::{collections::btree_map::BTreeMap, vec::Vec},
+    core::fmt::{Debug, DebugStruct, Formatter, Result},
     header::Common as Header,
 };
 
+#[repr(transparent)]
+pub struct Ecam([Bus; 0x100]);
+
 pub struct EcamWithBusRange<'a> {
     ecam: &'a Ecam,
-    bus: Range<usize>,
+    bus: Vec<usize>,
 }
 
 impl<'a> EcamWithBusRange<'a> {
-    fn new(ecam: &'a Ecam, bus: Range<usize>) -> Self {
+    pub fn new(ecam: &'a Ecam, bus: Vec<usize>) -> Self {
         Self { ecam, bus }
     }
 }
@@ -43,7 +43,8 @@ impl<'a> From<&'a EcamWithBusRange<'a>>
             bus,
         }: &'a EcamWithBusRange<'a>,
     ) -> Self {
-        bus.clone()
+        bus.iter()
+            .copied()
             .filter_map(|index| {
                 let bus: BTreeMap<usize, BTreeMap<usize, &Header>> = (&buses[index]).into();
                 (!bus.is_empty()).then_some((index, bus))
@@ -51,9 +52,6 @@ impl<'a> From<&'a EcamWithBusRange<'a>>
             .collect()
     }
 }
-
-#[repr(transparent)]
-struct Ecam([Bus; 0x100]);
 
 #[repr(transparent)]
 struct Bus([Device; 0x20]);
