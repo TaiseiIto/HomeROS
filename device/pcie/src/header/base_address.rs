@@ -35,6 +35,8 @@ impl From<(Memory64BitLow, Memory64BitHigh)> for Pretty {
     }
 }
 
+struct PrettyIterator<'a, T: Iterator<Item = &'a RegisterRaw>>(T);
+
 #[io::overlap]
 union Register {
     memory_32bit: Memory32Bit,
