@@ -1,7 +1,7 @@
 use crate::command::{get_stdout, run};
 
 pub fn add_rust_sources() {
-    run("git add *.rs");
+    run("git add *.lock *.rs");
 }
 
 pub fn branch() -> String {
