@@ -23,8 +23,8 @@ struct Device([Function; 0x8]);
 struct Function([u8; 0x1000]);
 
 impl Function {
-    fn header(&self) -> &Header {
-        self.into()
+    fn header(&self) -> Option<&Header> {
+        self.try_into().ok()
     }
 }
 

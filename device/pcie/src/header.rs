@@ -2,7 +2,7 @@ mod base_address;
 
 use {
     super::Function,
-    core::fmt::{Debug, Formatter, Result},
+    core::fmt::{self, Debug, Formatter},
 };
 
 /// # References
@@ -33,6 +33,10 @@ pub struct Common {
 const _: () = assert!(size_of::<Common>() == 0x40);
 
 impl Common {
+    fn check(&self) -> Option<&Self> {
+        (self.vendor_id() != 0xffff).then_some(self)
+    }
+
     fn get_command(&self) -> Command {
         self.command().into()
     }
@@ -51,7 +55,7 @@ impl Common {
 }
 
 impl Debug for Common {
-    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> fmt::Result {
         formatter
             .debug_struct("Common")
             .field("vendor_id", &self.vendor_id())
@@ -74,9 +78,13 @@ impl Debug for Common {
     }
 }
 
-impl From<&Function> for &Common {
-    fn from(function: &Function) -> Self {
+impl TryFrom<&Function> for &Common {
+    type Error = ();
+
+    fn try_from(function: &Function) -> Result<Self, Self::Error> {
         unsafe { &*(function as *const Function as *const Self) }
+            .check()
+            .ok_or(())
     }
 }
 
@@ -197,7 +205,7 @@ impl Type0 {
 }
 
 impl Debug for Type0 {
-    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> fmt::Result {
         formatter
             .debug_struct("Type0")
             .field("base_address_registers", &self.base_address_registers())
@@ -267,7 +275,7 @@ impl Type1 {
 }
 
 impl Debug for Type1 {
-    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> fmt::Result {
         formatter
             .debug_struct("Type1")
             .field("base_address_registers", &self.base_address_registers())
