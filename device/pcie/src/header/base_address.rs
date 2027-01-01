@@ -110,6 +110,12 @@ struct Memory64BitHigh {
     base_address: u32,
 }
 
+impl From<&RegisterRaw> for Memory64BitHigh {
+    fn from(register_raw: &RegisterRaw) -> Self {
+        unsafe { register_raw.read_memory() }.read_memory_64bit_high()
+    }
+}
+
 /// # References
 /// * [PCI Express Base Specification Revision 5.0 Version 1.0](https://unibog.com/uvm/specs/PCI%205.pdf) 7.5.1.2.1 Base Address Registers, Figure 7-10 Base Address Register for I/O
 #[io::register]
