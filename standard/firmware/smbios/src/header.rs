@@ -63,6 +63,7 @@ impl Header {
             Type::PortConnectorInformation => unsafe {
                 &*(self as *const Self as *const port_connector_information::Table)
             },
+            Type::SystemSlot => unsafe { &*(self as *const Self as *const system::slot::Table) },
             Type::OemStrings => unsafe { &*(self as *const Self as *const oem::strings::Table) },
             Type::PhysicalMemoryArray => unsafe {
                 &*(self as *const Self as *const physical_memory_array::Table)
@@ -110,6 +111,7 @@ pub enum Type {
     ProcessorInformation,
     CacheInformation,
     PortConnectorInformation,
+    SystemSlot,
     OemStrings,
     PhysicalMemoryArray,
     MemoryDevice,
@@ -132,6 +134,7 @@ impl From<u8> for Type {
             4 => Self::ProcessorInformation,
             7 => Self::CacheInformation,
             8 => Self::PortConnectorInformation,
+            9 => Self::SystemSlot,
             11 => Self::OemStrings,
             16 => Self::PhysicalMemoryArray,
             17 => Self::MemoryDevice,
