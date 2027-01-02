@@ -4,6 +4,7 @@ pub mod memory;
 pub mod oem;
 pub mod physical_memory_array;
 pub mod platform_firmware_information;
+pub mod port_connector_information;
 pub mod processor_information;
 pub mod system;
 

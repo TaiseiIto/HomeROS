@@ -3,7 +3,8 @@ use {
         Strings, Table,
         table::{
             baseboard_information, cache_information, memory, oem, physical_memory_array,
-            platform_firmware_information, processor_information, system,
+            platform_firmware_information, port_connector_information, processor_information,
+            system,
         },
     },
     alloc::{string::String, vec::Vec},
@@ -59,6 +60,9 @@ impl Header {
             Type::CacheInformation => unsafe {
                 &*(self as *const Self as *const cache_information::Table)
             },
+            Type::PortConnectorInformation => unsafe {
+                &*(self as *const Self as *const port_connector_information::Table)
+            },
             Type::OemStrings => unsafe { &*(self as *const Self as *const oem::strings::Table) },
             Type::PhysicalMemoryArray => unsafe {
                 &*(self as *const Self as *const physical_memory_array::Table)
@@ -105,6 +109,7 @@ pub enum Type {
     SystemEnclosure,
     ProcessorInformation,
     CacheInformation,
+    PortConnectorInformation,
     OemStrings,
     PhysicalMemoryArray,
     MemoryDevice,
@@ -126,6 +131,7 @@ impl From<u8> for Type {
             3 => Self::SystemEnclosure,
             4 => Self::ProcessorInformation,
             7 => Self::CacheInformation,
+            8 => Self::PortConnectorInformation,
             11 => Self::OemStrings,
             16 => Self::PhysicalMemoryArray,
             17 => Self::MemoryDevice,
